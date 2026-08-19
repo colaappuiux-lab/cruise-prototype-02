@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>艙房介紹</title>
+<style>
+:root{--black:#111;--g1:#333;--g2:#555;--g3:#777;--g4:#999;--g5:#bbb;--g6:#f2f2f2;--white:#fff;--border:#e8e8e8;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;background:#f6f6f6;max-width:375px;margin:0 auto;min-height:100vh;}
+
+.status-bar{position:fixed;top:0;left:0;right:0;max-width:375px;margin:0 auto;height:44px;background:white;z-index:200;display:flex;align-items:center;padding:14px 16px 0;}
+.status-time{font-size:15px;font-weight:600;}
+.status-icons{margin-left:auto;display:flex;gap:6px;align-items:center;}
+
+.nav-bar{position:fixed;top:44px;left:0;right:0;max-width:375px;margin:0 auto;height:44px;background:white;z-index:200;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--border);}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.nav-title{flex:1;text-align:center;font-size:16px;font-weight:600;color:var(--black);}
+.nav-right{width:32px;}
+
+.header-spacer{height:88px;}
+
+/* Cabin tabs */
+.cabin-tab-bar{position:sticky;top:88px;background:white;border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none;z-index:100;}
+.cabin-tab-bar::-webkit-scrollbar{display:none;}
+.cabin-tab{flex-shrink:0;padding:0 16px;height:44px;font-size:13px;color:var(--g3);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;}
+.cabin-tab.active{color:var(--black);border-bottom-color:var(--black);font-weight:600;}
+
+/* Cabin content */
+.cabin-content{display:none;}
+.cabin-content.active{display:block;}
+
+/* Cabin image */
+.cabin-img{width:100%;aspect-ratio:4/3;background:linear-gradient(135deg,#ddd,#c0c0c0);display:flex;align-items:center;justify-content:center;color:#aaa;font-size:13px;}
+
+/* Cabin details */
+.cabin-details{background:white;margin:0 0 8px;padding:16px;}
+.cabin-detail-name{font-size:18px;font-weight:700;color:var(--black);margin-bottom:12px;}
+.cabin-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px;}
+.cabin-info-item{background:white;padding:12px 14px;}
+.cabin-info-label{font-size:11px;color:var(--g4);margin-bottom:4px;}
+.cabin-info-val{font-size:15px;font-weight:600;color:var(--black);}
+.cabin-bed-section{margin-top:4px;}
+.cabin-bed-title{font-size:13px;font-weight:600;color:var(--black);margin-bottom:6px;}
+.cabin-bed-desc{font-size:13px;color:var(--g2);line-height:1.6;}
+
+.page-bottom-pad{height:40px;}
+</style>
+</head>
+<body>
+
+<div class="status-bar">
+  <span class="status-time">9:41</span>
+  <div class="status-icons">
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><rect x="0" y="3" width="3" height="9" fill="#111" rx="0.5"/><rect x="4.5" y="2" width="3" height="10" fill="#111" rx="0.5"/><rect x="9" y="0" width="3" height="12" fill="#111" rx="0.5"/><rect x="13.5" y="0" width="2.5" height="12" fill="#ccc" rx="0.5"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 2C10.8 2 13.3 3.2 15 5.2L13.5 6.7C12.2 5.1 10.2 4 8 4C5.8 4 3.8 5.1 2.5 6.7L1 5.2C2.7 3.2 5.2 2 8 2Z" fill="#111"/><path d="M8 6C9.6 6 11 6.7 12 7.8L10.5 9.3C9.9 8.5 9 8 8 8C7 8 6.1 8.5 5.5 9.3L4 7.8C5 6.7 6.4 6 8 6Z" fill="#111"/><circle cx="8" cy="11" r="1.5" fill="#111"/></svg>
+    <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="#111" stroke-opacity="0.35"/><rect x="2" y="2" width="17" height="8" rx="2" fill="#111"/><path d="M23 4.5V7.5C23.8 7.2 24.5 6.5 24.5 6C24.5 5.5 23.8 4.8 23 4.5Z" fill="#111" fill-opacity="0.4"/></svg>
+  </div>
+</div>
+
+<div class="nav-bar">
+  <div class="nav-back" onclick="window.location.href='index.html'">
+    <svg width="10" height="18" viewBox="0 0 10 18" fill="none"><path d="M9 1L1 9L9 17" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="nav-title">艙房介紹</div>
+  <div class="nav-right"></div>
+</div>
+
+<div class="header-spacer"></div>
+
+<!-- Cabin type tabs -->
+<div class="cabin-tab-bar" id="cabin-tab-bar">
+  <button class="cabin-tab active" onclick="switchCabin(0,this)">內艙房</button>
+  <button class="cabin-tab" onclick="switchCabin(1,this)">海景房</button>
+  <button class="cabin-tab" onclick="switchCabin(2,this)">露台房</button>
+  <button class="cabin-tab" onclick="switchCabin(3,this)">禮賓級</button>
+</div>
+
+<!-- 內艙房 -->
+<div class="cabin-content active" id="cabin-0">
+  <div class="cabin-img">內艙房 圖片</div>
+  <div class="cabin-details">
+    <div class="cabin-detail-name">豪華內艙房<br>Deluxe Inside Stateroom</div>
+    <div class="cabin-info-grid">
+      <div class="cabin-info-item">
+        <div class="cabin-info-label">入住人數</div>
+        <div class="cabin-info-val">3 – 4 人</div>
+      </div>
+      <div class="cabin-info-item">
+        <div class="cabin-info-label">艙房面積</div>
+        <div class="cabin-info-val">209 sqft</div>
+      </div>
+    </div>
+    <div class="cabin-bed-section">
+      <div class="cabin-bed-title">床型配置</div>
+      <div class="cabin-bed-desc">
+        · 雙人床（可分拆為單人床 × 2）<br>
+        · 雙人折疊沙發床<br>
+        · 50 吋電視<br>
+        · 隱私隔板設計<br>
+        · 艙房代碼：10B / 10C / 10D
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 海景房 -->
+<div class="cabin-content" id="cabin-1">
+  <div class="cabin-img">海景房 圖片</div>
+  <div class="cabin-details">
+    <div class="cabin-detail-name">海景客房<br>Oceanview Stateroom</div>
+    <div class="cabin-info-grid">
+      <div class="cabin-info-item">
+        <div class="cabin-info-label">入住人數</div>
+        <div class="cabin-info-val">2 – 4 人</div>
+      </div>
+      <div class="cabin-info-item">
+        <div class="cabin-info-label">艙房面積</div>
+        <div class="cabin-info-val">186 sqft</div>
+      </div>
+    </div>
+    <div class="cabin-bed-section">
+      <div class="cabin-bed-title">床型配置</div>
+      <div class="cabin-bed-desc">
+        · 雙人床（可分拆為單人床 × 2）<br>
+        · 雙人折疊沙發床<br>
+        · 海景圓形舷窗<br>
+        · 50 吋電視<br>
+        · 艙房代碼：09A / 09B / 09C
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 露台房 -->
+<div class="cabin-content" id="cabin-2">
+  <div class="cabin-img">露台房 圖片</div>
+  <div class="cabin-details">
+    <div class="cabin-detail-name">豪華海景露台客房<br>Deluxe Oceanview with Verandah</div>
+    <div class="cabin-info-grid">
+      <div class="cabin-info-item">
+        <div class="cabin-info-label">入住人數</div>
+        <div class="cabin-info-val">4 人</div>
+      </div>
+      <div class="cabin-info-item">
+        <div class="cabin-info-label">艙房面積</div>
+        <div class="cabin-info-val">253 sqft</div>
+      </div>
+    </div>
+    <div class="cabin-bed-section">
+      <div class="cabin-bed-title">床型配置</div>
+      <div class="cabin-bed-desc">
+        · 雙人床（可分拆為單人床 × 2）<br>
+        · 雙人折疊沙發床<br>
+        · 私人海景露台<br>
+        · 50 吋電視<br>
+        · 艙房代碼：06A / 06B / 06C / 06D
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 禮賓級 -->
+<div class="cabin-content" id="cabin-3">
+  <div class="cabin-img">禮賓級 圖片</div>
+  <div class="cabin-details">
+    <div class="cabin-detail-name">禮賓園景露台客房<br>Concierge Garden View</div>
+    <div class="cabin-info-grid">
+      <div class="cabin-info-item">
+        <div class="cabin-info-label">入住人數</div>
+        <div class="cabin-info-val">最多 6 人</div>
+      </div>
+      <div class="cabin-info-item">
+        <div class="cabin-info-label">艙房面積</div>
+        <div class="cabin-info-val">507 sqft</div>
+      </div>
+    </div>
+    <div class="cabin-bed-section">
+      <div class="cabin-bed-title">床型配置</div>
+      <div class="cabin-bed-desc">
+        · 特大雙人床（主臥）<br>
+        · 雙人折疊沙發床<br>
+        · 次臥雙人床<br>
+        · 至少 65 吋電視<br>
+        · 私人管家服務<br>
+        · 艙房代碼：04A / 04B
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-bottom-pad"></div>
+
+<script>
+// Read tab param from URL
+const params = new URLSearchParams(location.search);
+const initTab = parseInt(params.get('tab') || '0');
+if (initTab > 0) {
+  const tabs = document.querySelectorAll('.cabin-tab');
+  const contents = document.querySelectorAll('.cabin-content');
+  tabs.forEach(t => t.classList.remove('active'));
+  contents.forEach(c => c.classList.remove('active'));
+  if (tabs[initTab]) tabs[initTab].classList.add('active');
+  if (contents[initTab]) contents[initTab].classList.add('active');
+}
+
+function switchCabin(idx, btn) {
+  document.querySelectorAll('.cabin-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.cabin-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('cabin-'+idx).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>

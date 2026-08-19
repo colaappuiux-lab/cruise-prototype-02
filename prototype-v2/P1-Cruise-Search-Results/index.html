@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=375, initial-scale=1.0">
+<title>P1 郵輪搜尋結果</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #111111; --g1: #333333; --g2: #666666; --g3: #999999;
+    --g4: #CCCCCC; --g5: #E8E8E8; --g6: #F5F5F5; --white: #FFFFFF; --border: #DDDDDD;
+  }
+  html, body {
+    width: 375px; min-height: 100vh; background: var(--g6);
+    font-family: -apple-system, 'PingFang TC', 'Helvetica Neue', sans-serif;
+    font-size: 14px; color: var(--black); overflow-x: hidden;
+  }
+
+  /* Fixed Bars */
+  .status-bar {
+    width: 375px; height: 44px; background: var(--white);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px 0; position: fixed; top: 0; z-index: 200;
+  }
+  .status-bar .time { font-size: 15px; font-weight: 600; }
+  .status-icons { display: flex; gap: 6px; align-items: center; }
+
+  /* Nav bar: 56px for 2-line search info */
+  .nav-bar {
+    width: 375px; height: 56px; background: var(--white);
+    display: flex; align-items: center;
+    padding: 0 12px; border-bottom: 1px solid var(--border);
+    position: fixed; top: 44px; z-index: 200;
+    gap: 10px;
+  }
+  .nav-back { display: flex; align-items: center; cursor: pointer; padding: 8px 0; flex-shrink: 0; }
+  .nav-back svg { width: 10px; height: 16px; }
+
+  /* Search info in nav bar (clickable) */
+  .nav-search-info {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    cursor: pointer; min-width: 0; text-align: center;
+  }
+  .nav-search-title {
+    font-size: 14px; font-weight: 600; color: var(--black);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .nav-search-date { font-size: 11px; color: var(--g3); margin-top: 1px; }
+
+  .nav-search-btn {
+    position: absolute; left: calc(100% + 4px); top: 50%; transform: translateY(-50%);
+    width: 34px; height: 34px; background: var(--g6); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .nav-search-btn svg { width: 16px; height: 16px; }
+
+  /* Header spacer: 44+56=100px, +40px banner=140px */
+  .header-spacer { height: 0; }
+  .header-spacer.no-banner { height: 0; }
+
+  /* Notification Banner - FIXED */
+  .notif-banner {
+    background: var(--g1); color: var(--white);
+    padding: 10px 16px; display: flex; align-items: center;
+    justify-content: space-between; gap: 8px; font-size: 13px;
+    position: fixed; top: 100px; z-index: 190; width: 375px;
+    cursor: pointer;
+  }
+  .notif-banner.hidden { display: none; }
+  .notif-text {
+    flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .notif-right {
+    display: flex; align-items: center; gap: 3px;
+    flex-shrink: 0; font-size: 12px; cursor: pointer; color: var(--g4);
+  }
+  .notif-right svg { width: 14px; height: 14px; }
+
+  /* Filter Bar - FIXED */
+  .filter-bar {
+    background: var(--white); border-bottom: 1px solid var(--border);
+    display: flex; align-items: stretch;
+    position: fixed; top: 140px; left: 0; z-index: 180; width: 375px;
+  }
+  .filter-bar.no-banner { top: 100px; }
+  .fbtn {
+    flex: 1; height: 40px; padding: 0 8px;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    font-size: 13px; font-weight: 500; color: var(--g1);
+    cursor: pointer; border: none; background: none;
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .fbtn:last-child { border-right: none; }
+  .fbtn svg { width: 12px; height: 12px; }
+
+  /* Search Expand Panel */
+  .search-expand {
+    position: fixed; top: 100px; left: 0; width: 375px;
+    background: var(--white); z-index: 195;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    display: none;
+  }
+  .search-expand.open { display: block; }
+  .expand-field {
+    display: flex; align-items: center; padding: 14px 16px;
+    cursor: pointer; gap: 12px; border-bottom: 1px solid var(--border);
+  }
+  .expand-field:active { background: var(--g6); }
+  .ef-icon { width: 18px; height: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .ef-icon svg { width: 18px; height: 18px; }
+  .ef-content { flex: 1; }
+  .ef-label { font-size: 11px; color: var(--g3); margin-bottom: 2px; }
+  .ef-value { font-size: 14px; font-weight: 500; }
+  .ef-chev { color: var(--g3); }
+  .ef-chev svg { width: 7px; height: 12px; }
+  .expand-search-btn {
+    margin: 12px 16px; background: var(--black); color: var(--white);
+    border: none; border-radius: 10px; width: calc(100% - 32px); height: 46px;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  /* Product list */
+  .product-list { padding: 196px 12px 0; display: flex; flex-direction: column; gap: 12px; }
+  .filter-bar.no-banner ~ .header-spacer + .product-list { padding-top: 156px; }
+
+  /* Skeleton */
+  .skeleton-screen { display: none; padding: 196px 12px 0; flex-direction: column; gap: 12px; }
+  .filter-bar.no-banner ~ .skeleton-screen { padding-top: 156px; }
+  .skeleton-screen.show { display: flex; }
+  .skel-card { background: white; border-radius: 14px; overflow: hidden; }
+  .skel-img { height: 125px; background: var(--g5); animation: shimmer 1.2s infinite; }
+  .skel-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .skel-line { height: 13px; border-radius: 4px; background: var(--g5); animation: shimmer 1.2s infinite; }
+  @keyframes shimmer { 0%{background:var(--g5)} 50%{background:var(--g4)} 100%{background:var(--g5)} }
+
+  /* Product Card */
+  .product-card {
+    background: var(--white); border-radius: 14px; overflow: hidden;
+    cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .product-card:active { opacity: 0.95; }
+
+  /* Image: 3:1 ratio (375-24)/1 = 351px wide inside list, height = 117px) */
+  .card-img {
+    width: 100%; padding-top: 33.33%; /* 3:1 */
+    position: relative; background: var(--g5);
+  }
+  .card-img .img-placeholder-diag {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(135deg, var(--g5), var(--g5) 8px, var(--g6) 8px, var(--g6) 16px);
+  }
+
+  /* Marketing tags row (above title) */
+  .card-tags-row {
+    display: flex; gap: 6px; padding: 10px 12px 0;
+    overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap;
+  }
+  .card-tags-row::-webkit-scrollbar { display: none; }
+  .mtag {
+    flex-shrink: 0; font-size: 10px; font-weight: 600;
+    padding: 3px 7px; border-radius: 4px; white-space: nowrap;
+  }
+  .mtag-deal { background: var(--g5); color: var(--g1); }
+  .mtag-period { background: var(--g5); color: var(--g1); }
+  .mtag-hot { background: var(--black); color: white; }
+
+  /* Card body */
+  .card-body { padding: 8px 12px 0; }
+  .card-brand-row { font-size: 11px; color: var(--g3); margin-bottom: 3px; }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--black); line-height: 1.4; margin-bottom: 7px; }
+  .card-features { margin-bottom: 8px; }
+  .feature-item {
+    font-size: 11px; color: var(--g2); line-height: 1.5;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .card-route {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--g2); margin-bottom: 8px;
+  }
+  .card-route svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+  /* Date tiles row */
+  .dates-row {
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch; flex-wrap: nowrap;
+    margin-bottom: 12px; justify-content: flex-start;
+  }
+  .dates-row::-webkit-scrollbar { display: none; }
+  .date-tile {
+    flex-shrink: 0; padding: 5px 8px;
+    border-radius: 6px; border: 1px solid var(--border);
+    text-align: center; line-height: 1.35; min-width: 68px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .date-tile .tile-date { font-size: 11px; font-weight: 500; color: var(--black); }
+  .date-tile .tile-status { font-size: 10px; color: var(--g3); margin-top: 1px; }
+  .date-tile.coming-soon { border-color: var(--g4); }
+  .date-tile.coming-soon .tile-date { color: var(--g3); }
+  .dates-more {
+    flex-shrink: 0; font-size: 11px; color: var(--g3);
+    padding: 5px 2px; white-space: nowrap; align-self: center;
+    cursor: pointer; text-align: center;
+  }
+
+  /* Price footer (no CTA) */
+  .card-footer {
+    border-top: 1px solid var(--g5); padding: 10px 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .price-label { font-size: 11px; color: var(--g3); }
+  .price-num { font-size: 18px; font-weight: 700; color: var(--black); }
+  .price-unit { font-size: 11px; font-weight: 600; color: var(--black); margin-left: 2px; vertical-align: baseline; }
+
+  .bottom-spacer { height: calc(24px + env(safe-area-inset-bottom, 20px)); }
+
+  /* Overlay */
+  .overlay { display: none; position: fixed; top: 0; left: 0; width: 375px; height: 100%; background: rgba(0,0,0,0.5); z-index: 300; }
+  .overlay.active { display: block; }
+
+  /* Bottom Sheet */
+  .bottom-sheet {
+    position: fixed; bottom: -100%; left: 0; width: 375px; background: var(--white);
+    border-radius: 20px 20px 0 0; z-index: 301; transition: bottom 0.3s ease;
+    max-height: 85vh; overflow-y: auto;
+  }
+  .bottom-sheet.open { bottom: 0; }
+  .sheet-handle { width: 36px; height: 4px; background: var(--g4); border-radius: 2px; margin: 12px auto 0; }
+
+  /* Sheet header: X left, title center */
+  .sheet-header {
+    display: flex; align-items: center; justify-content: center;
+    padding: 14px 20px 12px; border-bottom: 1px solid var(--border);
+    position: relative; min-height: 50px;
+  }
+  .sheet-close-x {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--g2);
+  }
+  .sheet-close-x svg { width: 16px; height: 16px; }
+  .sheet-title { font-size: 17px; font-weight: 600; }
+  .sheet-action-right {
+    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+    border: none; background: none; font-size: 14px; color: var(--g1);
+    font-weight: 600; cursor: pointer;
+  }
+  .sheet-footer {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 16px));
+    display: flex; gap: 10px; border-top: 1px solid var(--border);
+    background: white; position: sticky; bottom: 0;
+  }
+  .sheet-apply-btn { flex: 2; height: 48px; border: none; border-radius: 12px; background: var(--black); color: white; font-size: 15px; font-weight: 600; cursor: pointer; }
+
+  /* Sort option */
+  .sort-option {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; border-bottom: 1px solid var(--g5); cursor: pointer;
+  }
+  .sort-option:active { background: var(--g6); }
+  .sort-option-text { font-size: 15px; }
+  .sort-option.selected .sort-option-text { font-weight: 600; }
+
+  /* Price option */
+  .price-option {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; border-bottom: 1px solid var(--g5); cursor: pointer;
+  }
+  .price-option:active { background: var(--g6); }
+  .price-option-text { font-size: 15px; }
+  .price-option.selected .price-option-text { font-weight: 600; }
+
+  /* Filter sections */
+  .filter-section { padding: 16px 20px; border-bottom: 1px solid var(--g5); }
+  .filter-section-title { font-size: 13px; font-weight: 600; color: var(--g3); margin-bottom: 12px; letter-spacing: 0.5px; }
+  .filter-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filter-chip { padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border); font-size: 13px; cursor: pointer; color: var(--g1); }
+  .filter-chip.selected { background: var(--black); color: white; border-color: var(--black); }
+  .price-filter-values { display: flex; justify-content: space-between; font-size: 12px; color: var(--g2); margin-bottom: 10px; }
+  .range-wrap { position: relative; height: 34px; margin-bottom: 12px; }
+  .range-track {
+    position: absolute; left: 0; right: 0; top: 15px; height: 4px;
+    border-radius: 999px; background: var(--g5);
+  }
+  .range-input {
+    position: absolute; left: 0; top: 6px; width: 100%; height: 22px;
+    appearance: none; -webkit-appearance: none; background: transparent;
+    pointer-events: none;
+  }
+  .range-input::-webkit-slider-thumb {
+    appearance: none; -webkit-appearance: none; width: 20px; height: 20px;
+    border-radius: 50%; background: var(--black); border: 2px solid white;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.24); pointer-events: auto; cursor: pointer;
+  }
+  .range-input::-moz-range-thumb {
+    width: 20px; height: 20px; border-radius: 50%; background: var(--black);
+    border: 2px solid white; box-shadow: 0 1px 4px rgba(0,0,0,0.24); pointer-events: auto; cursor: pointer;
+  }
+  .price-quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .price-quick {
+    min-width: 0; min-height: 38px; padding: 5px 4px; border-radius: 8px;
+    border: 1px solid var(--border); background: white; color: var(--g1);
+    font-size: 10px; line-height: 1.25; cursor: pointer;
+  }
+  .price-quick.selected { background: var(--black); color: white; border-color: var(--black); }
+
+  .empty-results {
+    display: none; background: var(--white); border-radius: 12px;
+    margin: 16px 12px 0; padding: 28px 16px; text-align: center;
+    color: var(--g3); font-size: 14px;
+  }
+
+  /* Destination options in sheets */
+  .opt-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; border-bottom: 1px solid var(--g5); cursor: pointer;
+  }
+  .opt-row:active { background: var(--g6); }
+  .opt-name { font-size: 15px; font-weight: 500; }
+  .opt-check svg { width: 18px; height: 18px; }
+  .sheet-cat-label { font-size: 12px; color: var(--g3); font-weight: 500; padding: 12px 20px 8px; }
+
+  /* Price select sheet */
+  .price-option {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; border-bottom: 1px solid var(--g5); cursor: pointer;
+  }
+  .price-option:active { background: var(--g6); }
+  .price-option-text { font-size: 15px; }
+  .price-option.selected .price-option-text { font-weight: 600; }
+
+  /* Full-Page Date Picker (for sub-fields) */
+  .date-fullpage {
+    position: fixed; top: 0; left: 0; width: 375px; height: 100%;
+    background: var(--white); z-index: 350; display: none; flex-direction: column;
+  }
+  .date-fullpage.open { display: flex; }
+  .date-fp-top { flex-shrink: 0; border-bottom: 1px solid var(--border); }
+  .date-fp-nav {
+    display: flex; align-items: center; justify-content: center;
+    padding: 14px 20px 12px; position: relative;
+  }
+  .date-fp-close {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--g2);
+  }
+  .date-fp-close svg { width: 16px; height: 16px; }
+  .date-fp-title { font-size: 17px; font-weight: 600; }
+  .date-range-bar { display: flex; align-items: center; gap: 10px; padding: 0 16px 14px; }
+  .date-range-item { flex: 1; background: var(--g6); border-radius: 10px; padding: 10px 12px; text-align: center; }
+  .date-range-label { font-size: 11px; color: var(--g3); margin-bottom: 4px; }
+  .date-range-value { font-size: 14px; font-weight: 600; color: var(--black); }
+  .date-range-arrow { color: var(--g4); flex-shrink: 0; }
+  .date-fp-scroll { flex: 1; overflow-y: auto; padding: 4px 0 8px; }
+  .cal-month { padding: 14px 16px 4px; }
+  .cal-month-label { font-size: 15px; font-weight: 600; margin-bottom: 10px; text-align: center; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .cal-weekday { text-align: center; font-size: 11px; color: var(--g3); padding-bottom: 8px; }
+  .cal-day {
+    display: flex; align-items: center; justify-content: center;
+    height: 40px; font-size: 13px; cursor: pointer; border-radius: 50%;
+  }
+  .cal-day:not(.empty):not(.disabled):hover { background: var(--g5); border-radius: 50%; }
+  .cal-day.selected { background: var(--black); color: white; border-radius: 50%; }
+  .cal-day.in-range { background: var(--g5); border-radius: 0; }
+  .cal-day.range-start { background: var(--black); color: white; border-radius: 50% 0 0 50%; }
+  .cal-day.range-end { background: var(--black); color: white; border-radius: 0 50% 50% 0; }
+  .cal-day.empty { cursor: default; }
+  .cal-day.disabled { color: var(--g4); cursor: default; }
+  .date-fp-footer {
+    flex-shrink: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--border); background: var(--white);
+  }
+  .date-fp-confirm {
+    width: 100%; height: 50px; background: var(--black); color: var(--white);
+    border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.75); color: white; font-size: 14px;
+    padding: 10px 18px; border-radius: 20px; z-index: 400;
+    opacity: 0; transition: opacity 0.25s; pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- Status Bar -->
+<div class="status-bar">
+  <span class="time">9:41</span>
+  <div class="status-icons">
+    <svg viewBox="0 0 17 12" fill="none" width="17" height="12"><rect x="0" y="6" width="3" height="6" rx="1" fill="#111"/><rect x="4.5" y="4" width="3" height="8" rx="1" fill="#111"/><rect x="9" y="2" width="3" height="10" rx="1" fill="#111"/><rect x="13.5" y="0" width="3" height="12" rx="1" fill="#111"/></svg>
+    <svg viewBox="0 0 16 12" fill="none" width="16" height="12"><path d="M8 9.5V11.5" stroke="#111" stroke-width="2" stroke-linecap="round"/><path d="M5.5 7.5C6.4 6.6 7 6.2 8 6.2C9 6.2 9.6 6.6 10.5 7.5" stroke="#111" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M3 5C4.6 3.4 6.2 2.5 8 2.5C9.8 2.5 11.4 3.4 13 5" stroke="#111" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M0.5 2.5C2.8 0.9 5.3 0 8 0C10.7 0 13.2 0.9 15.5 2.5" stroke="#111" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+    <svg viewBox="0 0 25 12" fill="none" width="25" height="12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="#111" stroke-opacity="0.35"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#111"/><path d="M23 4V8C23.8 7.5 24.5 6.8 24.5 6C24.5 5.2 23.8 4.5 23 4Z" fill="#111" fill-opacity="0.4"/></svg>
+  </div>
+</div>
+
+<!-- Nav Bar: shows search condition -->
+<div class="nav-bar">
+  <div class="nav-back" onclick="window.location.href='../P0-Cruise-Search-Home/index.html'">
+    <svg viewBox="0 0 10 16" fill="none" width="10" height="16"><path d="M8.5 1L1.5 8L8.5 15" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="nav-search-info" onclick="toggleSearchPanel()">
+    <div class="nav-search-title" id="nav-title">海外登船 迪士尼探險號</div>
+    <div class="nav-search-date" id="nav-date">2026/10/01 – 2027/10/01</div>
+    <div class="nav-search-btn">
+      <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="#111" stroke-width="1.5"/><path d="M11 11L14 14" stroke="#111" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+</div>
+
+<!-- Notification Banner: no close, has 詳情 -->
+<div class="notif-banner" id="notif-banner" onclick="openSheet('notice-sheet')">
+  <div class="notif-text">📢 春節期間（2/6–2/12）客服受理時間調整，急件請來電洽詢</div>
+  <div class="notif-right">
+    詳情
+    <svg viewBox="0 0 14 14" fill="none"><path d="M5 3L10 7L5 11" stroke="#CCC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+
+<!-- Filter Bar: 3 equal buttons -->
+<div class="filter-bar" id="filter-bar">
+  <button class="fbtn" onclick="openSheet('filter-sheet')">
+    <svg viewBox="0 0 12 12" fill="none"><path d="M1 2H11L8 6.5V11L4 9V6.5L1 2Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    篩選
+  </button>
+  <button class="fbtn" id="sort-btn" onclick="openSheet('sort-sheet')">
+    可樂推薦
+  </button>
+  <button class="fbtn" id="price-mode-btn" onclick="openSheet('price-sheet')">價格（每人）</button>
+</div>
+
+<!-- Search Expand Panel -->
+<div class="search-expand" id="search-expand">
+  <div class="expand-field" onclick="openSheet('es-dept-sheet')">
+    <div class="ef-icon"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="#666" stroke-width="1.5"/><path d="M10 6V10L13 12" stroke="#666" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+    <div class="ef-content">
+      <div class="ef-label">出發地</div>
+      <div class="ef-value" id="es-dept">海外登船</div>
+    </div>
+    <div class="ef-chev"><svg viewBox="0 0 8 14" fill="none"><path d="M1 1L7 7L1 13" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <div class="expand-field" onclick="openSheet('es-dest-sheet')">
+    <div class="ef-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2C6.7 2 4 4.7 4 8C4 12 10 18 10 18C10 18 16 12 16 8C16 4.7 13.3 2 10 2Z" stroke="#666" stroke-width="1.5"/><circle cx="10" cy="8" r="2.5" stroke="#666" stroke-width="1.5"/></svg></div>
+    <div class="ef-content">
+      <div class="ef-label">目的地</div>
+      <div class="ef-value" id="es-dest">迪士尼探險號</div>
+    </div>
+    <div class="ef-chev"><svg viewBox="0 0 8 14" fill="none"><path d="M1 1L7 7L1 13" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <div class="expand-field" onclick="openDateFP()">
+    <div class="ef-icon"><svg viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="14" rx="2" stroke="#666" stroke-width="1.5"/><path d="M2 8H18" stroke="#666" stroke-width="1.5"/><path d="M6 2V5M14 2V5" stroke="#666" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+    <div class="ef-content">
+      <div class="ef-label">理想出發區間</div>
+      <div class="ef-value" id="es-date">2026/10/01 – 2027/10/01</div>
+    </div>
+    <div class="ef-chev"><svg viewBox="0 0 8 14" fill="none"><path d="M1 1L7 7L1 13" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <button class="expand-search-btn" onclick="doSearch()">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="white" stroke-width="1.8"/><path d="M11 11L14 14" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
+    搜尋
+  </button>
+</div>
+
+<!-- Skeleton -->
+<div class="skeleton-screen" id="skeleton">
+  <div class="skel-card"><div class="skel-img"></div><div class="skel-body"><div class="skel-line" style="width:40%"></div><div class="skel-line" style="width:85%"></div><div class="skel-line" style="width:65%"></div></div></div>
+  <div class="skel-card"><div class="skel-img"></div><div class="skel-body"><div class="skel-line" style="width:40%"></div><div class="skel-line" style="width:90%"></div><div class="skel-line" style="width:70%"></div></div></div>
+</div>
+
+<!-- Product List -->
+<div class="header-spacer" id="header-spacer"></div>
+<div class="product-list" id="product-list" style="display:none">
+
+  <!-- Card 1 -->
+  <div class="product-card" onclick="gotoP2()" data-rec="2" data-person="28800" data-room="57600" data-days="3" data-date="2026-10-15" data-tags="deal,period" data-brand="disney" data-ship="adventure" data-renovation="1">
+    <div class="card-img"><div class="img-placeholder-diag"></div></div>
+    <div class="card-tags-row">
+      <span class="mtag mtag-deal">優惠代碼折扣</span>
+      <span class="mtag mtag-period">親子首選</span>
+    </div>
+    <div class="card-body">
+      <div class="card-brand-row">迪士尼郵輪 · 迪士尼探險號</div>
+      <div class="card-title">迪士尼探險號｜新加坡出發 3 晚海上假期</div>
+      <div class="card-features">
+        <div class="feature-item">· 迪士尼探險號｜含 Wi-Fi 與精選飲品</div>
+        <div class="feature-item">· 明星見面會｜與喜愛的迪士尼、皮克斯和漫威角色見面</div>
+        <div class="feature-item">· 6 間主題餐廳｜享受獨特的主題餐飲體驗</div>
+      </div>
+      <div class="card-route">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M6 1.5C4.1 1.5 2.6 3 2.6 4.9C2.6 7.4 6 10.5 6 10.5C6 10.5 9.4 7.4 9.4 4.9C9.4 3 7.9 1.5 6 1.5Z" stroke="#666" stroke-width="1.2" stroke-linejoin="round"/><circle cx="6" cy="4.9" r="1.2" stroke="#666" stroke-width="1.2"/></svg>
+        亞洲航線・新加坡 → 新加坡
+      </div>
+      <div class="dates-row">
+        <div class="date-tile" onclick="gotoP2Sailing(event)"><div class="tile-date">2026/10/15</div></div>
+        <div class="date-tile" onclick="gotoP2Sailing(event)"><div class="tile-date">2026/11/20</div></div>
+        <div class="date-tile coming-soon" onclick="gotoP2Sailing(event)"><div class="tile-date">2027/12/12</div><div class="tile-status">23:59 即將開賣</div></div>
+        <div class="dates-more">更多</div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="price-label" id="c0-label">每位大人（未稅）</div>
+      <div class="price-num"><span id="c0-price">$28,800</span><span class="price-unit">起</span></div>
+    </div>
+  </div>
+
+  <!-- Card 2 -->
+  <div class="product-card" onclick="gotoP2()" data-rec="1" data-person="32500" data-room="65000" data-days="3" data-date="2026-10-29" data-tags="hot,deal" data-brand="disney" data-ship="adventure" data-renovation="3">
+    <div class="card-img"><div class="img-placeholder-diag"></div></div>
+    <div class="card-tags-row">
+      <span class="mtag mtag-hot">可樂推薦</span>
+      <span class="mtag mtag-deal">優惠代碼折扣</span>
+    </div>
+    <div class="card-body">
+      <div class="card-brand-row">迪士尼郵輪 · 迪士尼探險號</div>
+      <div class="card-title">迪士尼探險號｜新加坡出發 3 晚海上假期</div>
+      <div class="card-features">
+        <div class="feature-item">· 迪士尼探險號｜含 Wi-Fi 與精選飲品</div>
+        <div class="feature-item">· 明星見面會｜與喜愛的迪士尼、皮克斯和漫威角色見面</div>
+        <div class="feature-item">· 6 間主題餐廳｜享受獨特的主題餐飲體驗</div>
+      </div>
+      <div class="card-route">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M6 1.5C4.1 1.5 2.6 3 2.6 4.9C2.6 7.4 6 10.5 6 10.5C6 10.5 9.4 7.4 9.4 4.9C9.4 3 7.9 1.5 6 1.5Z" stroke="#666" stroke-width="1.2" stroke-linejoin="round"/><circle cx="6" cy="4.9" r="1.2" stroke="#666" stroke-width="1.2"/></svg>
+        亞洲航線・新加坡 → 新加坡
+      </div>
+      <div class="dates-row">
+        <div class="date-tile" onclick="gotoP2Sailing(event)"><div class="tile-date">2026/10/29</div></div>
+        <div class="date-tile coming-soon" onclick="gotoP2Sailing(event)"><div class="tile-date">2027/12/12</div><div class="tile-status">23:59 即將開賣</div></div>
+        <div class="date-tile" onclick="gotoP2Sailing(event)"><div class="tile-date">2027/02/05</div></div>
+        <div class="dates-more">更多</div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="price-label" id="c1-label">每位大人（未稅）</div>
+      <div class="price-num"><span id="c1-price">$32,500</span><span class="price-unit">起</span></div>
+    </div>
+  </div>
+
+  <!-- Card 3 -->
+  <div class="product-card" onclick="gotoP2()" data-rec="3" data-person="45200" data-room="90400" data-days="3" data-date="2026-10-08" data-tags="period,hot" data-brand="disney" data-ship="adventure" data-renovation="5">
+    <div class="card-img"><div class="img-placeholder-diag"></div></div>
+    <div class="card-tags-row">
+      <span class="mtag mtag-period">親子首選</span>
+      <span class="mtag mtag-hot">可樂推薦</span>
+    </div>
+    <div class="card-body">
+      <div class="card-brand-row">迪士尼郵輪 · 迪士尼探險號</div>
+      <div class="card-title">迪士尼探險號｜新加坡出發 3 晚海上假期</div>
+      <div class="card-features">
+        <div class="feature-item">· 迪士尼探險號｜含 Wi-Fi 與精選飲品</div>
+        <div class="feature-item">· 明星見面會｜與喜愛的迪士尼、皮克斯和漫威角色見面</div>
+        <div class="feature-item">· 6 間主題餐廳｜享受獨特的主題餐飲體驗</div>
+      </div>
+      <div class="card-route">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M6 1.5C4.1 1.5 2.6 3 2.6 4.9C2.6 7.4 6 10.5 6 10.5C6 10.5 9.4 7.4 9.4 4.9C9.4 3 7.9 1.5 6 1.5Z" stroke="#666" stroke-width="1.2" stroke-linejoin="round"/><circle cx="6" cy="4.9" r="1.2" stroke="#666" stroke-width="1.2"/></svg>
+        亞洲航線・新加坡 → 新加坡
+      </div>
+      <div class="dates-row">
+        <div class="date-tile coming-soon" onclick="gotoP2Sailing(event)"><div class="tile-date">2027/12/12</div><div class="tile-status">23:59 即將開賣</div></div>
+        <div class="date-tile" onclick="gotoP2Sailing(event)"><div class="tile-date">2026/12/24</div></div>
+        <div class="date-tile" onclick="gotoP2Sailing(event)"><div class="tile-date">2027/03/18</div></div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="price-label" id="c2-label">每位大人（未稅）</div>
+      <div class="price-num"><span id="c2-price">$45,200</span><span class="price-unit">起</span></div>
+    </div>
+  </div>
+
+  <!-- Card 4 -->
+  <div class="product-card" onclick="gotoP2()" data-rec="4" data-person="36800" data-room="73600" data-days="3" data-date="2027-04-03" data-tags="hot" data-brand="disney" data-ship="adventure" data-renovation="3">
+    <div class="card-img"><div class="img-placeholder-diag"></div></div>
+    <div class="card-tags-row">
+      <span class="mtag mtag-hot">可樂推薦</span>
+    </div>
+    <div class="card-body">
+      <div class="card-brand-row">迪士尼郵輪 · 迪士尼探險號</div>
+      <div class="card-title">迪士尼探險號｜新加坡出發 3 晚海上假期</div>
+      <div class="card-features">
+        <div class="feature-item">· 迪士尼探險號｜含 Wi-Fi 與精選飲品</div>
+        <div class="feature-item">· 明星見面會｜與喜愛的迪士尼、皮克斯和漫威角色見面</div>
+        <div class="feature-item">· 6 間主題餐廳｜享受獨特的主題餐飲體驗</div>
+      </div>
+      <div class="card-route">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M6 1.5C4.1 1.5 2.6 3 2.6 4.9C2.6 7.4 6 10.5 6 10.5C6 10.5 9.4 7.4 9.4 4.9C9.4 3 7.9 1.5 6 1.5Z" stroke="#666" stroke-width="1.2" stroke-linejoin="round"/><circle cx="6" cy="4.9" r="1.2" stroke="#666" stroke-width="1.2"/></svg>
+        亞洲航線・新加坡 → 新加坡
+      </div>
+      <div class="dates-row">
+        <div class="date-tile" onclick="gotoP2Sailing(event)"><div class="tile-date">2027/04/03</div></div>
+        <div class="date-tile" onclick="gotoP2Sailing(event)"><div class="tile-date">2027/06/12</div></div>
+        <div class="date-tile coming-soon" onclick="gotoP2Sailing(event)"><div class="tile-date">2027/12/12</div><div class="tile-status">23:59 即將開賣</div></div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="price-label" id="c3-label">每位大人（未稅）</div>
+      <div class="price-num"><span id="c3-price">$36,800</span><span class="price-unit">起</span></div>
+    </div>
+  </div>
+
+  <!-- Card 5 -->
+  <div class="product-card" onclick="gotoP2()" data-rec="5" data-person="29900" data-room="59800" data-days="3" data-date="2026-11-05" data-tags="deal,period,hot" data-brand="disney" data-ship="adventure" data-renovation="1">
+    <div class="card-img"><div class="img-placeholder-diag"></div></div>
+    <div class="card-tags-row">
+      <span class="mtag mtag-deal">優惠代碼折扣</span>
+      <span class="mtag mtag-period">親子首選</span>
+      <span class="mtag mtag-hot">可樂推薦</span>
+    </div>
+    <div class="card-body">
+      <div class="card-brand-row">迪士尼郵輪 · 迪士尼探險號</div>
+      <div class="card-title">迪士尼探險號｜新加坡出發 3 晚海上假期</div>
+      <div class="card-features">
+        <div class="feature-item">· 迪士尼探險號｜含 Wi-Fi 與精選飲品</div>
+        <div class="feature-item">· 明星見面會｜與喜愛的迪士尼、皮克斯和漫威角色見面</div>
+        <div class="feature-item">· 6 間主題餐廳｜享受獨特的主題餐飲體驗</div>
+      </div>
+      <div class="card-route">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M6 1.5C4.1 1.5 2.6 3 2.6 4.9C2.6 7.4 6 10.5 6 10.5C6 10.5 9.4 7.4 9.4 4.9C9.4 3 7.9 1.5 6 1.5Z" stroke="#666" stroke-width="1.2" stroke-linejoin="round"/><circle cx="6" cy="4.9" r="1.2" stroke="#666" stroke-width="1.2"/></svg>
+        亞洲航線・新加坡 → 新加坡
+      </div>
+      <div class="dates-row">
+        <div class="date-tile" onclick="gotoP2Sailing(event)"><div class="tile-date">2026/11/05</div></div>
+        <div class="date-tile coming-soon" onclick="gotoP2Sailing(event)"><div class="tile-date">2027/12/12</div><div class="tile-status">23:59 即將開賣</div></div>
+        <div class="date-tile" onclick="gotoP2Sailing(event)"><div class="tile-date">2027/05/20</div></div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="price-label" id="c4-label">每位大人（未稅）</div>
+      <div class="price-num"><span id="c4-price">$29,900</span><span class="price-unit">起</span></div>
+    </div>
+  </div>
+
+</div>
+<div class="empty-results" id="empty-results">目前沒有符合條件的搜尋結果</div>
+<div class="bottom-spacer"></div>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay" onclick="closeAllSheets()"></div>
+
+<!-- Expand panel overlay (dimmer when panel open) -->
+<div class="overlay" id="expand-overlay" onclick="closeSearchPanel()" style="z-index:194;"></div>
+
+<!-- Notice Detail Sheet -->
+<div class="bottom-sheet" id="notice-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close-x" onclick="closeAllSheets()"><svg viewBox="0 0 16 16" fill="none"><path d="M2 2L14 14M14 2L2 14" stroke="#666" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-title">公告詳情</div>
+  </div>
+  <div style="padding:16px 20px 28px;font-size:14px;line-height:1.8;color:var(--g1);">
+    春節期間（2/6–2/12）客服受理時間調整，急件請來電洽詢。若需確認訂位、付款、旅客資料或特殊需求，建議提早與客服聯繫，以利後續作業安排。
+  </div>
+</div>
+
+<!-- Sort Sheet -->
+<div class="bottom-sheet" id="sort-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close-x" onclick="closeAllSheets()"><svg viewBox="0 0 16 16" fill="none"><path d="M2 2L14 14M14 2L2 14" stroke="#666" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-title">排序</div>
+  </div>
+  <div class="sort-option selected" data-sort="recommended" onclick="selectSort('recommended','可樂推薦',this)">
+    <span class="sort-option-text">可樂推薦</span>
+    <svg class="sort-check" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="sort-option" data-sort="priceAsc" onclick="selectSort('priceAsc','總價低到高',this)">
+    <span class="sort-option-text">總價低到高</span>
+    <svg class="sort-check" width="18" height="18" viewBox="0 0 18 18" fill="none" style="opacity:0"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="sort-option" data-sort="priceDesc" onclick="selectSort('priceDesc','總價高到低',this)">
+    <span class="sort-option-text">總價高到低</span>
+    <svg class="sort-check" width="18" height="18" viewBox="0 0 18 18" fill="none" style="opacity:0"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="sort-option" data-sort="daysDesc" onclick="selectSort('daysDesc','天數多到少',this)">
+    <span class="sort-option-text">天數多到少</span>
+    <svg class="sort-check" width="18" height="18" viewBox="0 0 18 18" fill="none" style="opacity:0"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="sort-option" data-sort="daysAsc" onclick="selectSort('daysAsc','天數少到多',this)">
+    <span class="sort-option-text">天數少到多</span>
+    <svg class="sort-check" width="18" height="18" viewBox="0 0 18 18" fill="none" style="opacity:0"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="sort-option" data-sort="dateAsc" onclick="selectSort('dateAsc','出發日近到遠',this)">
+    <span class="sort-option-text">出發日近到遠</span>
+    <svg class="sort-check" width="18" height="18" viewBox="0 0 18 18" fill="none" style="opacity:0"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="sort-option" data-sort="dateDesc" onclick="selectSort('dateDesc','出發日遠到近',this)">
+    <span class="sort-option-text">出發日遠到近</span>
+    <svg class="sort-check" width="18" height="18" viewBox="0 0 18 18" fill="none" style="opacity:0"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+
+<!-- Price Toggle Sheet -->
+<div class="bottom-sheet" id="price-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close-x" onclick="closeAllSheets()"><svg viewBox="0 0 16 16" fill="none"><path d="M2 2L14 14M14 2L2 14" stroke="#666" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-title">價格切換</div>
+  </div>
+  <div class="price-option selected" id="price-option-person" onclick="selectPriceMode('person')">
+    <span class="price-option-text">價格（每人）</span>
+    <svg class="price-check" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="price-option" id="price-option-room" onclick="selectPriceMode('room')">
+    <span class="price-option-text">價格（每房）</span>
+    <svg class="price-check" width="18" height="18" viewBox="0 0 18 18" fill="none" style="opacity:0"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+
+<!-- Filter Sheet -->
+<div class="bottom-sheet" id="filter-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close-x" onclick="closeAllSheets()"><svg viewBox="0 0 16 16" fill="none"><path d="M2 2L14 14M14 2L2 14" stroke="#666" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-title">篩選條件</div>
+    <button class="sheet-action-right" onclick="clearFilters()">清除</button>
+  </div>
+  <div class="filter-section">
+    <div class="filter-section-title">產品價格</div>
+    <div class="price-filter-values">
+      <span id="price-min-label">$28,800</span>
+      <span id="price-max-label">$45,200</span>
+    </div>
+    <div class="range-wrap">
+      <div class="range-track"></div>
+      <input class="range-input" id="price-min-range" type="range" min="28800" max="45200" value="28800" step="100" oninput="changePriceRange('min')">
+      <input class="range-input" id="price-max-range" type="range" min="28800" max="45200" value="45200" step="100" oninput="changePriceRange('max')">
+    </div>
+    <div class="price-quick-grid" id="price-quick-grid"></div>
+  </div>
+  <div class="filter-section">
+    <div class="filter-section-title">直航／翻新</div>
+    <div class="filter-chips">
+      <div class="filter-chip" data-filter-group="renovation" data-filter-value="1" onclick="toggleFilterChip(this)">1 年內</div>
+      <div class="filter-chip" data-filter-group="renovation" data-filter-value="3" onclick="toggleFilterChip(this)">3 年內</div>
+      <div class="filter-chip" data-filter-group="renovation" data-filter-value="5" onclick="toggleFilterChip(this)">5 年內</div>
+    </div>
+  </div>
+  <div class="filter-section">
+    <div class="filter-section-title">行程天數</div>
+    <div class="filter-chips">
+      <div class="filter-chip" data-filter-group="days" data-filter-value="1-5" onclick="toggleFilterChip(this)">1–5 天</div>
+      <div class="filter-chip" data-filter-group="days" data-filter-value="6-8" onclick="toggleFilterChip(this)">6–8 天</div>
+      <div class="filter-chip" data-filter-group="days" data-filter-value="9-11" onclick="toggleFilterChip(this)">9–11 天</div>
+      <div class="filter-chip" data-filter-group="days" data-filter-value="12+" onclick="toggleFilterChip(this)">12 天以上</div>
+    </div>
+  </div>
+  <div class="filter-section">
+    <div class="filter-section-title">行銷標籤</div>
+    <div class="filter-chips">
+      <div class="filter-chip" data-filter-group="tag" data-filter-value="hot" onclick="toggleFilterChip(this)">可樂推薦</div>
+      <div class="filter-chip" data-filter-group="tag" data-filter-value="period" onclick="toggleFilterChip(this)">親子首選</div>
+      <div class="filter-chip" data-filter-group="tag" data-filter-value="deal" onclick="toggleFilterChip(this)">優惠代碼折扣</div>
+    </div>
+  </div>
+  <div class="sheet-footer">
+    <button class="sheet-apply-btn" onclick="closeAllSheets()">確定</button>
+  </div>
+</div>
+
+<!-- Expand sub: 出發地 -->
+<div class="bottom-sheet" id="es-dept-sheet" style="z-index:400;">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close-x" onclick="closeSheet('es-dept-sheet')"><svg viewBox="0 0 16 16" fill="none"><path d="M2 2L14 14M14 2L2 14" stroke="#666" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-title">選擇出發地</div>
+  </div>
+  <div class="opt-row" onclick="selectEsDept('海外登船')">
+    <span class="opt-name">海外登船</span>
+    <div class="opt-check"><svg viewBox="0 0 18 18" fill="none"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+</div>
+
+<!-- Expand sub: 目的地 -->
+<div class="bottom-sheet" id="es-dest-sheet" style="z-index:400;">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close-x" onclick="closeSheet('es-dest-sheet')"><svg viewBox="0 0 16 16" fill="none"><path d="M2 2L14 14M14 2L2 14" stroke="#666" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-title">選擇目的地</div>
+  </div>
+  <div class="sheet-cat-label">主題郵輪</div>
+  <div class="opt-row" onclick="selectEsDest('迪士尼探險號')">
+    <span class="opt-name">迪士尼探險號</span>
+    <div class="opt-check"><svg viewBox="0 0 18 18" fill="none"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <div style="height: 28px;"></div>
+</div>
+
+<!-- Full-Page Date Picker -->
+<div class="date-fullpage" id="date-fullpage">
+  <div class="date-fp-top">
+    <div class="date-fp-nav">
+      <div class="date-fp-close" onclick="closeDateFP()"><svg viewBox="0 0 16 16" fill="none"><path d="M2 2L14 14M14 2L2 14" stroke="#666" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <span class="date-fp-title">理想出發區間</span>
+    </div>
+    <div class="date-range-bar">
+      <div class="date-range-item"><div class="date-range-label">出發日期</div><div class="date-range-value" id="fp-start">2026/10/01</div></div>
+      <div class="date-range-arrow"><svg viewBox="0 0 18 12" fill="none" width="18" height="12"><path d="M0 6H16M16 6L11 1M16 6L11 11" stroke="#CCC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="date-range-item"><div class="date-range-label">回程日期</div><div class="date-range-value" id="fp-end">2027/10/01</div></div>
+    </div>
+  </div>
+  <div class="date-fp-scroll" id="fp-cal"></div>
+  <div class="date-fp-footer"><button class="date-fp-confirm" onclick="confirmDateFP()">確認</button></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// Price data
+const pricesPerPerson = ['$28,800','$32,500','$45,200','$36,800','$29,900'];
+const pricesPerRoom   = ['$57,600','$65,000','$90,400','$73,600','$59,800'];
+let priceMode = 'person';
+let currentSort = 'recommended';
+let priceFilter = { min: 0, max: 0, floor: 0, ceiling: 0, quickIndex: null };
+
+// Calendar state
+let calState = { startDate: new Date(2026,9,1), endDate: new Date(2027,9,1), selecting: 'start' };
+
+// Init: show skeleton then cards
+document.addEventListener('DOMContentLoaded', function() {
+  initPriceFilter();
+  var sk = document.getElementById('skeleton');
+  sk.classList.add('show');
+  // Move skeleton inside proper place
+  var spacer = document.getElementById('header-spacer');
+  spacer.parentNode.insertBefore(sk, spacer);
+  setTimeout(function() {
+    sk.classList.remove('show');
+    sk.style.display = 'none';
+    document.getElementById('product-list').style.display = 'flex';
+    updateResults();
+  }, 1400);
+});
+
+// Sheet control
+function openSheet(id) {
+  document.getElementById('overlay').classList.add('active');
+  document.getElementById(id).classList.add('open');
+}
+function closeSheet(id) {
+  document.getElementById(id).classList.remove('open');
+  if (!document.querySelector('.bottom-sheet.open')) {
+    document.getElementById('overlay').classList.remove('active');
+  }
+}
+function closeAllSheets() {
+  document.getElementById('overlay').classList.remove('active');
+  document.querySelectorAll('.bottom-sheet').forEach(function(s) { s.classList.remove('open'); });
+}
+
+function getCards() {
+  return Array.from(document.querySelectorAll('.product-card'));
+}
+
+function getCardPrice(card) {
+  return parseInt(card.dataset.room || '0', 10);
+}
+
+function getFilterPrice(card) {
+  var key = priceMode === 'person' ? 'person' : 'room';
+  return parseInt(card.dataset[key] || '0', 10);
+}
+
+function isInDayRange(days, value) {
+  if (value === '1-5') return days >= 1 && days <= 5;
+  if (value === '6-8') return days >= 6 && days <= 8;
+  if (value === '9-11') return days >= 9 && days <= 11;
+  if (value === '12+') return days >= 12;
+  return true;
+}
+
+function getSelectedFilterValues(group) {
+  return Array.from(document.querySelectorAll('.filter-chip.selected[data-filter-group="' + group + '"]')).map(function(el) {
+    return el.dataset.filterValue;
+  });
+}
+
+function cardMatchesFilters(card) {
+  var selectedRenovations = getSelectedFilterValues('renovation').map(function(v) { return parseInt(v, 10); });
+  var selectedDays = getSelectedFilterValues('days');
+  var selectedTags = getSelectedFilterValues('tag');
+  var price = getFilterPrice(card);
+  var days = parseInt(card.dataset.days || '0', 10);
+  var tags = (card.dataset.tags || '').split(',');
+  var renovation = parseInt(card.dataset.renovation || '99', 10);
+  var matchPrice = priceFilter.min === 0 && priceFilter.max === 0 ? true : price >= priceFilter.min && price <= priceFilter.max;
+  var matchRenovation = !selectedRenovations.length || selectedRenovations.some(function(v) { return renovation <= v; });
+  var matchDays = !selectedDays.length || selectedDays.some(function(v) { return isInDayRange(days, v); });
+  var matchTags = !selectedTags.length || selectedTags.some(function(v) { return tags.indexOf(v) >= 0; });
+  return matchPrice && matchRenovation && matchDays && matchTags;
+}
+
+function sortCards(cards) {
+  return cards.sort(function(a, b) {
+    if (currentSort === 'priceAsc') return getCardPrice(a) - getCardPrice(b);
+    if (currentSort === 'priceDesc') return getCardPrice(b) - getCardPrice(a);
+    if (currentSort === 'daysDesc') return parseInt(b.dataset.days, 10) - parseInt(a.dataset.days, 10);
+    if (currentSort === 'daysAsc') return parseInt(a.dataset.days, 10) - parseInt(b.dataset.days, 10);
+    if (currentSort === 'dateAsc') return new Date(a.dataset.date) - new Date(b.dataset.date);
+    if (currentSort === 'dateDesc') return new Date(b.dataset.date) - new Date(a.dataset.date);
+    return parseInt(a.dataset.rec, 10) - parseInt(b.dataset.rec, 10);
+  });
+}
+
+function updateResults() {
+  var list = document.getElementById('product-list');
+  var visibleCount = 0;
+  sortCards(getCards()).forEach(function(card) {
+    list.appendChild(card);
+    var show = cardMatchesFilters(card);
+    card.style.display = show ? '' : 'none';
+    if (show) visibleCount++;
+  });
+  document.getElementById('empty-results').style.display = visibleCount ? 'none' : 'block';
+}
+
+function formatCurrency(num) {
+  return '$' + num.toLocaleString('en-US');
+}
+
+function getFilterPriceBounds() {
+  var prices = getCards().map(getFilterPrice);
+  return {
+    min: Math.min.apply(null, prices),
+    max: Math.max.apply(null, prices)
+  };
+}
+
+function initPriceFilter() {
+  var bounds = getFilterPriceBounds();
+  priceFilter.floor = bounds.min;
+  priceFilter.ceiling = bounds.max;
+  priceFilter.min = bounds.min;
+  priceFilter.max = bounds.max;
+  priceFilter.quickIndex = null;
+  var minRange = document.getElementById('price-min-range');
+  var maxRange = document.getElementById('price-max-range');
+  if (!minRange || !maxRange) return;
+  [minRange, maxRange].forEach(function(input) {
+    input.min = bounds.min;
+    input.max = bounds.max;
+    input.step = 100;
+  });
+  minRange.value = bounds.min;
+  maxRange.value = bounds.max;
+  renderPriceQuickOptions();
+  updatePriceFilterUI();
+}
+
+function updatePriceFilterUI() {
+  var minRange = document.getElementById('price-min-range');
+  var maxRange = document.getElementById('price-max-range');
+  if (!minRange || !maxRange) return;
+  minRange.value = priceFilter.min;
+  maxRange.value = priceFilter.max;
+  document.getElementById('price-min-label').textContent = formatCurrency(priceFilter.min);
+  document.getElementById('price-max-label').textContent = formatCurrency(priceFilter.max);
+  document.querySelectorAll('.price-quick').forEach(function(btn, idx) {
+    btn.classList.toggle('selected', priceFilter.quickIndex === idx);
+  });
+}
+
+function renderPriceQuickOptions() {
+  var grid = document.getElementById('price-quick-grid');
+  if (!grid) return;
+  var min = priceFilter.floor;
+  var max = priceFilter.ceiling;
+  var span = max - min;
+  var html = '';
+  for (var i = 0; i < 4; i++) {
+    var start = Math.round((min + span * i / 4) / 100) * 100;
+    var end = i === 3 ? max : Math.round((min + span * (i + 1) / 4) / 100) * 100;
+    html += '<button class="price-quick" data-min="' + start + '" data-max="' + end + '" onclick="selectPriceQuick(' + i + ',this)">' + formatCurrency(start) + '<br>' + formatCurrency(end) + '</button>';
+  }
+  grid.innerHTML = html;
+}
+
+function changePriceRange(which) {
+  var minRange = document.getElementById('price-min-range');
+  var maxRange = document.getElementById('price-max-range');
+  var minVal = parseInt(minRange.value, 10);
+  var maxVal = parseInt(maxRange.value, 10);
+  if (minVal > maxVal) {
+    if (which === 'min') maxVal = minVal;
+    else minVal = maxVal;
+  }
+  priceFilter.min = minVal;
+  priceFilter.max = maxVal;
+  priceFilter.quickIndex = null;
+  updatePriceFilterUI();
+  updateResults();
+}
+
+function selectPriceQuick(index, btn) {
+  priceFilter.min = parseInt(btn.dataset.min, 10);
+  priceFilter.max = parseInt(btn.dataset.max, 10);
+  priceFilter.quickIndex = index;
+  updatePriceFilterUI();
+  updateResults();
+}
+
+// Search panel
+var searchPanelOpen = false;
+function toggleSearchPanel() {
+  searchPanelOpen ? closeSearchPanel() : openSearchPanel();
+}
+function openSearchPanel() {
+  searchPanelOpen = true;
+  document.getElementById('search-expand').classList.add('open');
+  document.getElementById('expand-overlay').classList.add('active');
+}
+function closeSearchPanel() {
+  searchPanelOpen = false;
+  document.getElementById('search-expand').classList.remove('open');
+  document.getElementById('expand-overlay').classList.remove('active');
+}
+function doSearch() {
+  var dept = document.getElementById('es-dept').textContent;
+  var dest = document.getElementById('es-dest').textContent;
+  var date = document.getElementById('es-date').textContent;
+  document.getElementById('nav-title').textContent = dept + ' ' + dest;
+  document.getElementById('nav-date').textContent = date;
+  closeSearchPanel();
+}
+
+// Expand sub-sheets
+function selectEsDept(val) {
+  document.getElementById('es-dept').textContent = val;
+  closeSheet('es-dept-sheet');
+}
+function selectEsDest(val) {
+  document.getElementById('es-dest').textContent = val;
+  closeSheet('es-dest-sheet');
+}
+
+// Full-page date picker
+function openDateFP() {
+  renderFPCal();
+  document.getElementById('date-fullpage').classList.add('open');
+}
+function closeDateFP() {
+  document.getElementById('date-fullpage').classList.remove('open');
+}
+
+function fmtDate(d) {
+  if (!d) return '選擇日期';
+  return d.getFullYear() + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0');
+}
+
+function updateFPDisp() {
+  document.getElementById('fp-start').textContent = calState.startDate ? fmtDate(calState.startDate) : '選擇日期';
+  document.getElementById('fp-end').textContent = calState.endDate ? fmtDate(calState.endDate) : '選擇日期';
+}
+
+function renderFPCal() {
+  updateFPDisp();
+  var c = document.getElementById('fp-cal');
+  var wds = ['日','一','二','三','四','五','六'];
+  var mns = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  var html = '';
+  var baseY = 2026, baseM = 7;
+  for (var m = 0; m < 15; m++) {
+    var tot = baseM + m;
+    var yr = baseY + Math.floor(tot / 12);
+    var mo = tot % 12;
+    var fd = new Date(yr, mo, 1).getDay();
+    var dim = new Date(yr, mo+1, 0).getDate();
+    html += '<div class="cal-month"><div class="cal-month-label">' + yr + ' 年 ' + mns[mo] + '</div><div class="cal-grid">';
+    wds.forEach(function(w) { html += '<div class="cal-weekday">' + w + '</div>'; });
+    for (var i = 0; i < fd; i++) html += '<div class="cal-day empty"></div>';
+    for (var d = 1; d <= dim; d++) {
+      var cur = new Date(yr, mo, d);
+      var sd = calState.startDate, ed = calState.endDate;
+      var iS = sd && cur.toDateString() === sd.toDateString();
+      var iE = ed && cur.toDateString() === ed.toDateString();
+      var iR = sd && ed && cur > sd && cur < ed;
+      var cls = 'cal-day';
+      if (iS && ed) cls += ' range-start';
+      else if (iE && sd) cls += ' range-end';
+      else if (iS || iE) cls += ' selected';
+      else if (iR) cls += ' in-range';
+      html += '<div class="' + cls + '" onclick="pickFP(' + yr + ',' + mo + ',' + d + ')">' + d + '</div>';
+    }
+    html += '</div></div>';
+  }
+  c.innerHTML = html;
+}
+
+function pickFP(y, m, d) {
+  var p = new Date(y, m, d);
+  if (calState.selecting === 'start' || (calState.startDate && calState.endDate)) {
+    calState.startDate = p; calState.endDate = null; calState.selecting = 'end';
+  } else {
+    if (p <= calState.startDate) { calState.endDate = calState.startDate; calState.startDate = p; }
+    else { calState.endDate = p; }
+    calState.selecting = 'start';
+  }
+  renderFPCal();
+}
+
+function confirmDateFP() {
+  if (!calState.startDate || !calState.endDate) {
+    showToast('請選擇出發與回程日期'); return;
+  }
+  var range = fmtDate(calState.startDate) + ' – ' + fmtDate(calState.endDate);
+  document.getElementById('es-date').textContent = range;
+  closeDateFP();
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2500);
+}
+
+// Price mode
+function selectPriceMode(mode) {
+  priceMode = mode;
+  var isP = mode === 'person';
+  document.getElementById('price-mode-btn').textContent = isP ? '價格（每人）' : '價格（每房）';
+  document.getElementById('price-option-person').classList.toggle('selected', isP);
+  document.getElementById('price-option-room').classList.toggle('selected', !isP);
+  document.querySelector('#price-option-person .price-check').style.opacity = isP ? '1' : '0';
+  document.querySelector('#price-option-room .price-check').style.opacity = isP ? '0' : '1';
+  var prices = isP ? pricesPerPerson : pricesPerRoom;
+  var lbl = isP ? '每位大人（未稅）' : '每間艙房（未稅）';
+  for (var i = 0; i < 5; i++) {
+    document.getElementById('c' + i + '-price').textContent = prices[i];
+    document.getElementById('c' + i + '-label').textContent = lbl;
+  }
+  initPriceFilter();
+  updateResults();
+  closeAllSheets();
+}
+
+function selectSort(sortKey, label, el) {
+  currentSort = sortKey;
+  document.getElementById('sort-btn').textContent = label;
+  document.querySelectorAll('.sort-option').forEach(function(option) {
+    var selected = option === el;
+    option.classList.toggle('selected', selected);
+    var check = option.querySelector('.sort-check');
+    if (check) check.style.opacity = selected ? '1' : '0';
+  });
+  updateResults();
+  closeAllSheets();
+}
+
+function toggleFilterChip(el) {
+  el.classList.toggle('selected');
+  updateResults();
+}
+
+function clearFilters() {
+  document.querySelectorAll('.filter-chip.selected').forEach(function(el) { el.classList.remove('selected'); });
+  initPriceFilter();
+  updateResults();
+}
+
+function gotoP2() { window.location.href = '../P2-Cruise-Details/index.html'; }
+function gotoP2Sailing(event) {
+  if (event) event.stopPropagation();
+  window.location.href = '../P2-Cruise-Details/index.html#sec-sailings';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=375, initial-scale=1.0">
+<title>艙房圖片</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:375px;height:100vh;background:#000;color:white;font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;overflow:hidden}
+.top{height:88px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 12px}.back{font-size:28px;cursor:pointer}.count{font-size:13px;color:rgba(255,255,255,.75)}
+.slides{display:flex;height:calc(100vh - 88px);transition:transform .25s ease}.slide{width:375px;flex-shrink:0;display:flex;align-items:center;justify-content:center}.ph{width:100%;height:260px;background:#222;display:flex;align-items:center;justify-content:center;color:#777}
+</style>
+</head>
+<body>
+<div class="top"><div class="back" onclick="history.back()">×</div><div class="count" id="count">1 / 4</div></div>
+<div class="slides" id="slides"></div>
+<script>
+const label=new URLSearchParams(location.search).get('label')||'艙房';
+let idx=0,startX=0,total=4;
+slides.innerHTML=Array.from({length:total},(_,i)=>`<div class="slide"><div class="ph">${label} 圖片 ${i+1}</div></div>`).join('');
+function render(){slides.style.transform=`translateX(${-idx*375}px)`;count.textContent=`${idx+1} / ${total}`}
+document.addEventListener('touchstart',e=>startX=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(dx<-40&&idx<total-1)idx++;if(dx>40&&idx>0)idx--;render()},{passive:true});
+</script>
+</body>
+</html>

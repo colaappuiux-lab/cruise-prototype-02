@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>迪士尼探險號 - 航程詳情</title>
+<style>
+:root{--black:#111;--g1:#333;--g2:#555;--g3:#777;--g4:#999;--g5:#bbb;--g6:#f2f2f2;--white:#fff;--border:#e8e8e8;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;background:#f6f6f6;max-width:375px;margin:0 auto;min-height:100vh;overflow-x:hidden;}
+
+/* Status bar */
+.status-bar{position:fixed;top:0;left:0;right:0;max-width:375px;margin:0 auto;height:44px;background:white;z-index:200;display:flex;align-items:center;padding:14px 16px 0;}
+.status-time{font-size:15px;font-weight:600;}
+.status-icons{margin-left:auto;display:flex;gap:6px;align-items:center;}
+
+/* Nav bar */
+.nav-bar{position:fixed;top:44px;left:0;right:0;max-width:375px;margin:0 auto;height:44px;background:white;z-index:200;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--border);}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.nav-title{flex:1;text-align:center;font-size:16px;font-weight:600;color:var(--black);}
+.nav-right{width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.nav-right svg{width:18px;height:18px;}
+
+/* Header spacer */
+.header-spacer{height:88px;}
+
+/* Hero */
+.hero-wrap{position:relative;overflow:hidden;background:var(--g6);cursor:pointer;}
+.hero-slides{display:flex;transition:transform 0.3s ease;height:240px;}
+.hero-slide{flex-shrink:0;width:100%;position:relative;}
+.img-ph{width:100%;height:100%;background:linear-gradient(135deg,#ddd,#c0c0c0);display:flex;align-items:center;justify-content:center;color:#aaa;font-size:13px;}
+.hero-dots{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);display:flex;gap:4px;}
+.hdot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.5);cursor:pointer;}
+.hdot.active{background:white;}
+.hero-cat-overlay{position:absolute;bottom:8px;left:8px;right:8px;display:flex;gap:6px;z-index:2;overflow-x:auto;scrollbar-width:none;}
+.hero-cat-overlay::-webkit-scrollbar{display:none;}
+.hero-cat-btn{flex:0 0 auto;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,0.45);background:rgba(0,0,0,0.42);color:white;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;padding:0 10px;}
+.hero-cat-btn.active{background:white;color:var(--black);border-color:white;}
+
+/* Image modal */
+.img-modal{position:fixed;top:0;left:0;right:0;bottom:0;max-width:375px;margin:0 auto;background:black;z-index:400;display:none;flex-direction:column;}
+.img-modal.show{display:flex;}
+.img-modal-topbar{height:88px;display:flex;align-items:flex-end;padding:0 16px 10px;justify-content:space-between;}
+.img-modal-close{width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:white;}
+.img-modal-count{font-size:13px;color:rgba(255,255,255,0.7);}
+.img-modal-tabs{display:flex;border-bottom:1px solid rgba(255,255,255,0.15);overflow-x:auto;scrollbar-width:none;flex-shrink:0;}
+.img-modal-tabs::-webkit-scrollbar{display:none;}
+.img-modal-tab{flex-shrink:0;padding:10px 16px;font-size:13px;color:rgba(255,255,255,0.5);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;}
+.img-modal-tab.active{color:white;border-bottom-color:white;}
+.img-modal-content{flex:1;display:flex;align-items:center;justify-content:center;}
+.img-modal-ph{width:100%;height:240px;background:#222;display:flex;align-items:center;justify-content:center;color:#555;font-size:14px;}
+
+/* Section */
+.section{background:white;padding:16px 16px 8px;margin-bottom:8px;}
+.section-title{font-size:16px;font-weight:700;color:var(--black);margin-bottom:12px;}
+
+/* Product info */
+.product-section{margin-bottom:8px;}
+.prod-ship-line{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--g3);margin-bottom:6px;}
+.prod-brand{font-size:14px;color:var(--g3);font-weight:600;margin-bottom:0;}
+.prod-ship-btn{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--g3);cursor:pointer;text-decoration:none;}
+.prod-ship-btn svg{width:14px;height:14px;flex-shrink:0;}
+.prod-name{font-size:16px;font-weight:700;color:var(--black);margin-bottom:8px;line-height:1.4;}
+.prod-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.tag{font-size:11px;padding:3px 8px;border-radius:4px;background:var(--g6);color:var(--g1);font-weight:600;}
+.tag.outline{background:white;border:1px solid var(--g5);color:var(--g3);}
+.prod-feature{font-size:13px;color:var(--g2);line-height:1.6;margin-bottom:10px;}
+.prod-feature-list{font-size:13px;color:var(--g2);line-height:1.6;margin-bottom:10px;list-style:none;}
+.prod-feature-list li{margin-bottom:2px;}
+.prod-feature-list li::before{content:'· ';color:var(--g3);}
+.route-row{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--g2);padding-bottom:8px;}
+.route-row svg{width:16px;height:16px;flex-shrink:0;}
+.route-row.route-label{padding-bottom:4px;font-weight:600;color:var(--g1);}
+
+/* Anchor nav (Tab Bar) - starts in flow, becomes fixed */
+.anchor-nav{background:white;border-bottom:1px solid var(--border);z-index:190;overflow-x:auto;scrollbar-width:none;display:flex;white-space:nowrap;}
+.anchor-nav::-webkit-scrollbar{display:none;}
+.anchor-nav.is-fixed{position:fixed;top:88px;left:0;right:0;max-width:375px;margin:0 auto;}
+.anchor-btn{flex-shrink:0;padding:0 14px;height:40px;font-size:13px;color:var(--g3);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;}
+.anchor-btn.active{color:var(--black);border-bottom-color:var(--black);font-weight:600;}
+
+/* Terms accordion (single) */
+.terms-section{background:white;padding:0 16px;margin-bottom:8px;}
+.terms-section+.terms-section{margin-top:-8px;}
+.terms-accordion{border:none;border-radius:0;overflow:visible;}
+.terms-header{display:flex;align-items:center;justify-content:space-between;padding:16px 0;cursor:pointer;border-bottom:1px solid var(--border);}
+.terms-title{font-size:14px;font-weight:600;color:var(--black);}
+.terms-chevron svg{width:16px;height:16px;transition:transform 0.2s;}
+.terms-accordion.open .terms-chevron svg{transform:rotate(180deg);}
+.terms-body{display:none;padding:12px 0 16px;font-size:13px;color:var(--g2);line-height:1.7;}
+.terms-accordion.open .terms-body{display:block;}
+
+/* Query bar */
+.query-bar{background:white;border-bottom:1px solid var(--border);margin-bottom:8px;}
+.query-row{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;}
+.query-row:last-child{border-bottom:none;}
+.query-icon{width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.query-icon svg{width:18px;height:18px;}
+.query-label{font-size:11px;color:var(--g3);margin-bottom:2px;}
+.query-val{font-size:14px;font-weight:600;color:var(--black);}
+.query-chevron svg{width:8px;height:14px;}
+
+/* Simplified sailing cards */
+.sailings-section{background:white;padding:16px 16px 8px;margin-bottom:8px;}
+.sailing-mini{border:1px solid var(--border);border-radius:10px;margin-bottom:8px;display:flex;align-items:center;padding:12px 14px;gap:10px;}
+.sailing-mini-date{flex:1;min-width:0;}
+.sailing-mini-d{font-size:14px;font-weight:700;color:var(--black);}
+.sailing-mini-cabin{font-size:11px;color:var(--g3);margin-top:2px;}
+.sailing-mini-price{text-align:right;font-size:12px;color:var(--g3);white-space:nowrap;}
+.sailing-mini-price strong{display:block;font-size:15px;font-weight:700;color:var(--black);}
+.sailing-mini-btn{padding:7px 12px;border-radius:7px;background:var(--black);color:white;font-size:12px;font-weight:600;border:none;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.sailing-mini-btn.soldout{background:var(--g6);color:var(--g4);cursor:default;}
+
+/* 行程特色 */
+.hl-section{background:white;padding:16px 16px 8px;margin-bottom:8px;}
+.hl-card{position:relative;background:white;border:none;border-radius:0;overflow:hidden;margin:0;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 0;}
+.hl-card:not(:last-child){border-bottom:1px solid var(--border);}
+.hl-img{width:80px;height:80px;flex:0 0 80px;position:relative;overflow:hidden;background:var(--g6);border-radius:8px;}
+.hl-img .img-ph{position:absolute;inset:0;border-radius:0;}
+.hl-card-body{position:relative;flex:1;min-width:0;padding-right:28px;}
+.hl-title{font-size:14px;font-weight:700;color:var(--black);margin-bottom:6px;}
+.hl-text{font-size:13px;color:var(--g1);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.hl-card-arrow{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--g3);}
+.hl-feature-item{padding:12px 0;border-bottom:1px solid var(--border);}
+.hl-feature-item:last-child{border-bottom:none;}
+.hl-sheet-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 16px;background:white;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2;}
+.hl-sheet-tabs::-webkit-scrollbar{display:none;}
+.hl-sheet-tab{flex:0 0 auto;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:white;color:var(--g2);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.hl-sheet-tab.active{background:var(--black);border-color:var(--black);color:white;}
+.hl-sheet-img{width:100%;aspect-ratio:16/9;background:var(--g6);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#999;font-size:13px;margin-bottom:10px;}
+.highlight-sheet-body{margin:0;padding:0;background:#f6f6f6;}
+.highlight-section{background:white;margin:0;padding:16px;border-bottom:8px solid #f6f6f6;scroll-margin-top:58px;}
+.highlight-section:last-child{border-bottom:none;}
+.highlight-section-title{font-size:16px;font-weight:700;color:var(--black);margin-bottom:12px;}
+.highlight-item{padding:0 0 16px;margin-bottom:16px;border-bottom:1px solid var(--border);}
+.highlight-item:last-child{padding-bottom:0;margin-bottom:0;border-bottom:none;}
+.highlight-item-title{font-size:15px;font-weight:700;color:var(--black);margin-bottom:6px;}
+.highlight-item-text{font-size:13px;color:var(--g2);line-height:1.7;}
+
+/* Route info */
+.route-info-section{background:white;padding:16px;margin-bottom:8px;}
+.route-summary{font-size:13px;color:var(--g2);line-height:1.6;margin-bottom:12px;}
+.route-card-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;}
+.route-card-row::-webkit-scrollbar{display:none;}
+.route-card{flex:0 0 44%;border:1px solid var(--border);border-radius:10px;background:white;padding:12px;}
+.route-card-day{font-size:15px;font-weight:700;color:var(--black);margin-bottom:10px;}
+.route-field{margin-bottom:8px;}
+.route-field:last-child{margin-bottom:0;}
+.route-field-label{font-size:11px;color:var(--g4);margin-bottom:2px;}
+.route-field-val{font-size:13px;color:var(--g1);line-height:1.45;}
+.route-notes{font-size:11px;color:var(--g4);line-height:1.6;margin-top:10px;}
+
+/* 每日安排 */
+.itinerary-section{background:white;padding:16px 16px 8px;margin-bottom:8px;}
+.section-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.section-title-row .section-title{margin-bottom:0;}
+.section-title-action{border:none;background:none;color:var(--g1);font-size:13px;font-weight:600;cursor:pointer;padding:4px 0;}
+.day-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px 2px;background:white;z-index:180;}
+.day-tabs.is-fixed{position:fixed;top:128px;left:0;right:0;max-width:375px;margin:0 auto;padding:8px 16px;border-bottom:1px solid var(--border);z-index:185;}
+.day-tabs::-webkit-scrollbar{display:none;}
+.day-tabs-spacer{height:0;}
+.day-tab{flex:0 0 auto;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:white;color:var(--g2);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.day-tab.active{background:var(--black);border-color:var(--black);color:white;}
+.day-item{margin-bottom:18px;}
+.day-content{padding-bottom:8px;}
+.day-img{width:100%;padding-top:56.25%;position:relative;border-radius:8px;overflow:hidden;background:var(--g6);margin-bottom:8px;}
+.day-img .img-ph{position:absolute;inset:0;border-radius:0;}
+.day-title{font-size:14px;font-weight:700;color:var(--black);margin-bottom:8px;}
+.day-sub{font-size:12px;color:var(--g3);line-height:1.5;}
+
+/* 艙房 left-right cards */
+.cabin-section{background:white;padding:16px 16px 8px;margin-bottom:8px;}
+.cabin-lr-card{display:flex;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:8px;cursor:pointer;min-height:90px;}
+.cabin-lr-img{width:120px;flex-shrink:0;background:var(--g6);}
+.cabin-lr-img .img-ph{height:100%;min-height:90px;border-radius:0;}
+.cabin-lr-info{flex:1;padding:12px 12px 12px 12px;display:flex;flex-direction:column;justify-content:space-between;}
+.cabin-lr-name{font-size:13px;font-weight:600;color:var(--black);margin-bottom:4px;line-height:1.4;}
+.cabin-lr-meta{font-size:11px;color:var(--g3);line-height:1.5;}
+.cabin-lr-arrow{font-size:16px;color:var(--g5);margin-top:auto;text-align:right;}
+
+/* Accordion */
+.accordion{border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.accordion+.accordion{margin-top:8px;}
+.accordion-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;}
+.accordion-title{font-size:14px;font-weight:600;color:var(--black);}
+.accordion-chevron svg{width:16px;height:16px;transition:transform 0.2s;}
+.accordion.open .accordion-chevron svg{transform:rotate(180deg);}
+.accordion-body{display:none;padding:12px 16px 14px;font-size:13px;color:var(--g2);line-height:1.7;border-top:1px solid var(--border);}
+.accordion.open .accordion-body{display:block;}
+
+/* Promo link */
+.promo-card{display:flex;align-items:center;gap:8px;margin:10px 0 16px;padding:14px 16px;background:white;border:1px solid var(--border);border-radius:10px;font-size:14px;color:var(--g1);cursor:pointer;}
+.promo-card svg{flex-shrink:0;}
+
+/* Sailing date cards */
+.sailing-scroll{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:8px;margin-right:-16px;padding-right:16px;}
+.sailing-scroll::-webkit-scrollbar{display:none;}
+.sailing-card{flex:0 0 140px;border:1px solid var(--border);border-radius:12px;background:white;padding:8px;display:flex;flex-direction:column;gap:10px;}
+.sailing-card.disabled{opacity:0.55;}
+.sailing-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.sailing-date-main{font-size:12px;font-weight:700;color:var(--black);white-space:nowrap;}
+.sailing-price-row{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--g2);border-top:1px solid var(--g6);padding-top:7px;}
+.sailing-price-row:first-of-type{border-top:none;padding-top:0;}
+.sailing-price-row strong{font-size:13px;color:var(--black);font-weight:400;}
+.price-suffix{font-size:10px;color:var(--g3);margin-left:2px;}
+.sailing-card-btn{min-height:26px;border-radius:8px;border:none;background:var(--black);color:white;font-size:12px;font-weight:700;cursor:pointer;padding:5px 8px;white-space:nowrap;flex-shrink:0;}
+.sailing-card-btn.disabled{background:var(--g6);color:var(--g4);cursor:default;}
+.coming-soon-status{display:flex;flex-direction:column;align-items:center;line-height:1.25;}
+.coming-soon-status span:first-child{font-size:11px;}
+.coming-soon-status span:last-child{font-size:12px;}
+
+/* Ship info sheet */
+.ship-photo-scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:16px 16px 10px;}
+.ship-photo-scroll::-webkit-scrollbar{display:none;}
+.ship-photo{flex:0 0 240px;height:150px;border-radius:10px;background:linear-gradient(135deg,#ddd,#c0c0c0);display:flex;align-items:center;justify-content:center;color:#999;font-size:13px;}
+.ship-sheet-name{padding:0 16px 12px;font-size:18px;font-weight:700;color:var(--black);}
+.ship-specs-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:0 16px 18px;}
+.ship-spec-item{background:white;padding:12px 14px;}
+.ship-spec-label{font-size:11px;color:var(--g4);margin-bottom:4px;}
+.ship-spec-val{font-size:15px;font-weight:700;color:var(--black);}
+
+/* Cabin intro full sheet */
+.full-sheet{height:100vh;max-height:100vh;border-radius:0;display:flex;flex-direction:column;overflow:hidden;}
+.full-sheet .sheet-handle{display:none;}
+.full-sheet .sheet-header{height:56px;}
+.full-sheet-body{flex:1;overflow-y:auto;background:#f6f6f6;}
+.cabin-sheet-tabs{position:sticky;top:0;background:white;border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none;z-index:2;width:100%;padding:12px 16px;gap:8px;}
+.cabin-sheet-tabs::-webkit-scrollbar{display:none;}
+.cabin-sheet-content{display:none;}
+.cabin-sheet-content.active{display:block;}
+.cabin-type-list{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;background:white;}
+.cabin-type-list::-webkit-scrollbar{display:none;}
+.cabin-type-btn{flex:0 0 auto;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:white;color:var(--g2);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.cabin-type-btn.active{background:var(--black);border-color:var(--black);color:white;}
+.cabin-sheet-img{width:100%;aspect-ratio:4/3;background:linear-gradient(135deg,#ddd,#c0c0c0);display:flex;align-items:center;justify-content:center;color:#999;font-size:13px;}
+.cabin-sheet-details{background:white;padding:16px;margin-bottom:8px;}
+.cabin-sheet-name{font-size:18px;font-weight:700;color:var(--black);line-height:1.35;margin-bottom:12px;}
+.cabin-sheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px;}
+.cabin-sheet-cell{background:white;padding:12px 14px;}
+.cabin-sheet-label{font-size:11px;color:var(--g4);margin-bottom:4px;}
+.cabin-sheet-val{font-size:15px;font-weight:700;color:var(--black);}
+.cabin-sheet-subtitle{font-size:13px;font-weight:700;color:var(--black);margin-bottom:6px;}
+.cabin-sheet-text{font-size:13px;color:var(--g2);line-height:1.7;}
+
+/* Bottom bar */
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;max-width:375px;margin:0 auto;background:white;border-top:1px solid var(--border);padding:8px 20px;padding-bottom:calc(8px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:0;z-index:200;}
+.bottom-service{font-size:12px;color:var(--g1);font-weight:600;cursor:pointer;white-space:nowrap;padding:0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:52px;}
+.service-icon-ph{width:24px;height:24px;border:1.5px dashed var(--g4);border-radius:6px;}
+.bottom-price{min-width:96px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;text-align:right;align-self:stretch;margin-left:auto;margin-right:16px;}
+.bottom-price-label{font-size:10px;color:var(--g4);line-height:1.2;margin-bottom:2px;}
+.bottom-price-num{font-size:16px;font-weight:700;color:var(--black);line-height:1.2;white-space:nowrap;}
+.bottom-price-num .price-suffix{font-size:10px;font-weight:500;}
+.bottom-cta{flex:0 0 152px;width:152px;height:50px;border-radius:12px;background:var(--black);color:white;font-size:15px;font-weight:700;border:none;cursor:pointer;white-space:nowrap;}
+.page-bottom-pad{height:90px;}
+
+/* Overlay */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:250;opacity:0;pointer-events:none;transition:opacity 0.2s;max-width:375px;margin:0 auto;}
+.overlay.active{opacity:1;pointer-events:auto;}
+
+/* Bottom sheets */
+.bottom-sheet{position:fixed;bottom:-100%;left:0;right:0;max-width:375px;margin:0 auto;background:white;border-radius:16px 16px 0 0;z-index:300;transition:bottom 0.3s ease;max-height:90vh;overflow-y:auto;}
+.bottom-sheet.open{bottom:0;}
+.sheet-handle{width:36px;height:4px;border-radius:2px;background:var(--g5);margin:10px auto 0;}
+.sheet-header{position:relative;display:flex;align-items:center;justify-content:center;height:52px;border-bottom:1px solid var(--border);padding:0 48px;flex-shrink:0;}
+.sheet-close{position:absolute;left:12px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.sheet-title{font-size:16px;font-weight:700;color:var(--black);}
+.sheet-footer{display:flex;gap:12px;padding:16px;border-top:1px solid var(--border);}
+.sheet-clear-btn{flex:1;height:48px;border-radius:12px;border:1.5px solid var(--border);background:white;font-size:15px;color:var(--g1);cursor:pointer;}
+.sheet-apply-btn{flex:2;height:48px;border-radius:12px;border:none;background:var(--black);color:white;font-size:15px;font-weight:700;cursor:pointer;}
+
+/* Pax sheet */
+.pax-row{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--border);}
+.pax-sheet{display:flex;flex-direction:column;overflow:hidden;}
+.pax-sheet-body{flex:1;overflow-y:auto;padding-bottom:88px;}
+.pax-sheet .sheet-footer{flex-shrink:0;background:white;position:sticky;bottom:0;}
+.pax-row.checkbox-row{align-items:center;gap:10px;justify-content:flex-start;}
+.pax-row-main{display:flex;align-items:center;justify-content:space-between;width:100%;}
+.pax-section-label{padding:12px 20px 6px;font-size:12px;color:var(--g4);font-weight:600;letter-spacing:0.5px;border-top:6px solid var(--g6);}
+.room-needs-block{border-bottom:1px solid var(--border);}
+.room-count-row{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--border);}
+.room-stepper{display:flex;align-items:center;gap:14px;}
+.room-stepper-btn{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--g5);background:white;font-size:18px;color:var(--black);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.room-stepper-num{font-size:16px;font-weight:700;color:var(--black);min-width:18px;text-align:center;}
+.pax-check{width:18px;height:18px;accent-color:var(--black);flex-shrink:0;}
+.pax-label{font-size:15px;color:var(--black);font-weight:500;}
+.pax-sublabel{font-size:12px;color:var(--g4);margin-top:2px;}
+.pax-control{display:flex;align-items:center;gap:16px;}
+.pax-btn{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--g5);background:white;font-size:18px;color:var(--black);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.pax-num{font-size:16px;font-weight:600;color:var(--black);min-width:20px;text-align:center;}
+.room-divider{padding:10px 20px 6px;font-size:12px;color:var(--g4);font-weight:600;letter-spacing:0.5px;border-top:6px solid var(--g6);}
+
+/* Alert */
+.alert-modal{position:fixed;left:50%;top:50%;width:310px;transform:translate(-50%,-50%);background:white;border-radius:14px;z-index:420;display:none;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.24);}
+.alert-modal.show{display:block;}
+.alert-body{padding:20px 18px 16px;text-align:center;}
+.alert-title{font-size:16px;font-weight:700;color:var(--black);margin-bottom:8px;}
+.alert-text{font-size:13px;color:var(--g2);line-height:1.6;text-align:left;}
+.alert-actions{display:flex;border-top:1px solid var(--border);}
+.alert-btn{flex:1;height:46px;border:none;background:white;font-size:15px;font-weight:600;cursor:pointer;color:var(--g1);}
+.alert-btn+.alert-btn{border-left:1px solid var(--border);}
+.alert-btn.primary{color:var(--black);}
+
+/* Voyage time sheet */
+.voyage-item{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;}
+.voyage-item:last-child{border-bottom:none;}
+.voyage-item.soldout{opacity:0.4;pointer-events:none;}
+.voyage-date{flex:1;}
+.voyage-d{font-size:15px;font-weight:700;color:var(--black);}
+.voyage-price{font-size:14px;color:var(--black);font-weight:400;margin-right:12px;}
+.voyage-sold{font-size:12px;color:var(--g4);background:var(--g6);padding:4px 8px;border-radius:4px;}
+.voyage-select-btn{min-height:32px;padding:5px 12px;border:none;border-radius:8px;background:var(--black);color:white;font-size:13px;font-weight:700;cursor:pointer;}
+
+.attractions-sheet-body{flex:1;overflow-y:auto;background:#f6f6f6;padding:12px 16px 24px;}
+.attraction-day{background:white;border-radius:10px;padding:14px;margin-bottom:10px;}
+.attraction-title{font-size:15px;font-weight:700;color:var(--black);margin-bottom:8px;}
+.attraction-text{font-size:13px;color:var(--g2);line-height:1.7;}
+
+/* Full-page date picker */
+.date-fullpage{position:fixed;left:0;right:0;bottom:-100%;height:82vh;max-width:375px;margin:0 auto;background:white;z-index:300;display:flex;flex-direction:column;border-radius:16px 16px 0 0;transition:bottom 0.3s ease;overflow:hidden;}
+.date-fullpage.show{bottom:0;}
+.date-fp-top{flex-shrink:0;background:white;border-bottom:1px solid var(--border);}
+.date-fp-nav{height:56px;display:flex;align-items:center;padding:0 16px;position:relative;}
+.date-fp-close{width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.date-fp-title{position:absolute;left:50%;transform:translateX(-50%);font-size:16px;font-weight:700;color:var(--black);}
+.date-fp-boxes{display:flex;gap:8px;padding:12px 16px;}
+.date-fp-box{flex:1;padding:10px 12px;border-radius:8px;border:1px solid var(--border);}
+.date-fp-box.active{border-color:var(--black);}
+.date-fp-lbl{font-size:11px;color:var(--g4);margin-bottom:4px;}
+.date-fp-val{font-size:14px;font-weight:600;color:var(--black);}
+.date-fp-scroll{flex:1;overflow-y:auto;padding:0 16px;}
+.date-fp-footer{flex-shrink:0;padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);}
+.date-fp-confirm{width:100%;height:50px;border-radius:12px;background:var(--black);color:white;font-size:16px;font-weight:700;border:none;cursor:pointer;}
+
+/* Calendar */
+.fp-month-block{margin-bottom:24px;}
+.fp-month-label{font-size:15px;font-weight:700;color:var(--black);text-align:center;padding:16px 0 8px;}
+.fp-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.fp-weekday{text-align:center;font-size:11px;color:var(--g4);padding:4px 0;}
+.fp-day{text-align:center;font-size:14px;color:var(--black);padding:10px 0;cursor:pointer;border-radius:8px;}
+.fp-day.empty{cursor:default;}
+.fp-day.selected{background:var(--black);color:white;}
+.fp-day.range-start{background:var(--black);color:white;border-radius:8px 0 0 8px;}
+.fp-day.range-end{background:var(--black);color:white;border-radius:0 8px 8px 0;}
+.fp-day.in-range{background:var(--g6);border-radius:0;}
+
+/* Toast */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.8);color:white;font-size:13px;padding:10px 20px;border-radius:20px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 0.3s;z-index:500;}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- Status Bar -->
+<div class="status-bar">
+  <span class="status-time">9:41</span>
+  <div class="status-icons">
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><rect x="0" y="3" width="3" height="9" fill="#111" rx="0.5"/><rect x="4.5" y="2" width="3" height="10" fill="#111" rx="0.5"/><rect x="9" y="0" width="3" height="12" fill="#111" rx="0.5"/><rect x="13.5" y="0" width="2.5" height="12" fill="#ccc" rx="0.5"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 2C10.8 2 13.3 3.2 15 5.2L13.5 6.7C12.2 5.1 10.2 4 8 4C5.8 4 3.8 5.1 2.5 6.7L1 5.2C2.7 3.2 5.2 2 8 2Z" fill="#111"/><path d="M8 6C9.6 6 11 6.7 12 7.8L10.5 9.3C9.9 8.5 9 8 8 8C7 8 6.1 8.5 5.5 9.3L4 7.8C5 6.7 6.4 6 8 6Z" fill="#111"/><circle cx="8" cy="11" r="1.5" fill="#111"/></svg>
+    <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="#111" stroke-opacity="0.35"/><rect x="2" y="2" width="17" height="8" rx="2" fill="#111"/><path d="M23 4.5V7.5C23.8 7.2 24.5 6.5 24.5 6C24.5 5.5 23.8 4.8 23 4.5Z" fill="#111" fill-opacity="0.4"/></svg>
+  </div>
+</div>
+
+<!-- Nav Bar -->
+<div class="nav-bar">
+  <div class="nav-back" onclick="window.history.back()">
+    <svg width="10" height="18" viewBox="0 0 10 18" fill="none"><path d="M9 1L1 9L9 17" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="nav-title">迪士尼探險號</div>
+  <div class="nav-right" onclick="showToast('分享連結已複製')">
+    <svg viewBox="0 0 20 20" fill="none"><path d="M7.5 11.2L12.6 14.1M12.5 5.9L7.5 8.8" stroke="#111" stroke-width="1.6" stroke-linecap="round"/><circle cx="5.5" cy="10" r="2.2" stroke="#111" stroke-width="1.6"/><circle cx="14.5" cy="4.8" r="2.2" stroke="#111" stroke-width="1.6"/><circle cx="14.5" cy="15.2" r="2.2" stroke="#111" stroke-width="1.6"/></svg>
+  </div>
+</div>
+
+<div class="header-spacer"></div>
+
+<!-- Hero Image -->
+<div class="hero-wrap" onclick="openImgModal(currentCat)">
+  <div class="hero-slides" id="hero-slides">
+    <div class="hero-slide"><div class="img-ph">郵輪圖片</div></div>
+    <div class="hero-slide"><div class="img-ph">艙房圖片</div></div>
+    <div class="hero-slide"><div class="img-ph">餐廳圖片</div></div>
+    <div class="hero-slide"><div class="img-ph">設施圖片</div></div>
+  </div>
+  <div class="hero-dots" id="hero-dots">
+    <div class="hdot active" onclick="event.stopPropagation();setHero(0)"></div>
+    <div class="hdot" onclick="event.stopPropagation();setHero(1)"></div>
+    <div class="hdot" onclick="event.stopPropagation();setHero(2)"></div>
+    <div class="hdot" onclick="event.stopPropagation();setHero(3)"></div>
+  </div>
+  <div class="hero-cat-overlay">
+    <button class="hero-cat-btn active" onclick="event.stopPropagation();selectCat(0,this)">郵輪圖片</button>
+    <button class="hero-cat-btn" onclick="event.stopPropagation();selectCat(1,this)">艙房圖片</button>
+    <button class="hero-cat-btn" onclick="event.stopPropagation();selectCat(2,this)">餐廳圖片</button>
+    <button class="hero-cat-btn" onclick="event.stopPropagation();selectCat(3,this)">設施圖片</button>
+  </div>
+</div>
+
+<!-- 產品資訊 -->
+<div class="section product-section">
+  <div class="prod-ship-line">
+    <span class="prod-brand">迪士尼郵輪</span>
+    <span class="prod-ship-btn" onclick="openSheet('ship-info-sheet')">
+      迪士尼探險號
+      <svg viewBox="0 0 8 14" fill="none"><path d="M1 1L7 7L1 13" stroke="#777" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+  </div>
+  <div class="prod-name">迪士尼探險號 Disney Adventure｜新加坡登船 3 晚海上假期</div>
+  <div class="prod-tags">
+    <span class="tag">可樂推薦</span>
+    <span class="tag">親子首選</span>
+    <span class="tag">優惠代碼折扣</span>
+  </div>
+  <ul class="prod-feature-list">
+    <li>迪士尼探險號｜含 Wi-Fi 與精選飲品</li>
+    <li>明星見面會｜與喜愛的迪士尼、皮克斯和漫威角色見面</li>
+    <li>6 間主題餐廳｜享受獨特的主題餐飲體驗</li>
+  </ul>
+  <div class="route-row route-label">
+    <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#666" stroke-width="1.4"/><path d="M2.5 8H13.5M8 2C9.5 3.6 10.3 5.6 10.3 8C10.3 10.4 9.5 12.4 8 14M8 2C6.5 3.6 5.7 5.6 5.7 8C5.7 10.4 6.5 12.4 8 14" stroke="#666" stroke-width="1.2" stroke-linecap="round"/></svg>
+    亞洲航線
+  </div>
+  <div class="route-row">
+    <svg viewBox="0 0 16 16" fill="none"><path d="M8 2C5.8 2 4 3.8 4 6C4 9 8 14 8 14C8 14 12 9 12 6C12 3.8 10.2 2 8 2Z" stroke="#666" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="6" r="1.6" stroke="#666" stroke-width="1.5"/></svg>
+    新加坡 → 海上巡航 → 新加坡
+  </div>
+  <div class="promo-card" onclick="openSheet('promo-sheet')">
+    <svg viewBox="0 0 16 16" fill="none" style="width:16px;height:16px;"><path d="M3 4H13C13.6 4 14 4.4 14 5V7C13.2 7 12.5 7.7 12.5 8.5C12.5 9.3 13.2 10 14 10V12C14 12.6 13.6 13 13 13H3C2.4 13 2 12.6 2 12V10C2.8 10 3.5 9.3 3.5 8.5C3.5 7.7 2.8 7 2 7V5C2 4.4 2.4 4 3 4Z" stroke="#333" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 5.5V11.5" stroke="#333" stroke-width="1.2" stroke-dasharray="1.5 1.5"/></svg>
+    查看適用優惠代碼
+    <svg viewBox="0 0 8 14" fill="none" style="margin-left:auto;width:8px;height:14px;"><path d="M1 1L7 7L1 13" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+
+<!-- Tab Bar Sentinel -->
+<div id="tab-sentinel" style="height:0;"></div>
+
+<!-- Anchor Nav (Tab Bar) -->
+<div class="anchor-nav" id="anchor-nav">
+  <button class="anchor-btn active" onclick="goSection('sec-sailings',this)">可訂購航次</button>
+  <button class="anchor-btn" onclick="goSection('sec-terms',this)">訂購須知</button>
+  <button class="anchor-btn" onclick="goSection('sec-prereq',this)">行前須知</button>
+  <button class="anchor-btn" onclick="goSection('sec-highlights',this)">行程特色</button>
+  <button class="anchor-btn" onclick="goSection('sec-itinerary',this)">每日安排</button>
+  <button class="anchor-btn" onclick="goSection('sec-cabin',this)">艙房資訊</button>
+  <button class="anchor-btn" onclick="goSection('sec-route-info',this)">航線資訊</button>
+  <button class="anchor-btn" onclick="goSection('sec-faq',this)">常見問題</button>
+</div>
+<div id="anchor-spacer" style="height:0;"></div>
+
+<!-- 可訂購航次 -->
+<div class="query-bar" id="sec-sailings">
+  <div class="query-row" onclick="openDateFP()">
+    <div class="query-icon"><svg viewBox="0 0 18 18" fill="none"><rect x="1" y="3" width="16" height="14" rx="2" stroke="#666" stroke-width="1.5"/><path d="M1 7H17" stroke="#666" stroke-width="1.5"/><path d="M5 1V4M13 1V4" stroke="#666" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+    <div style="flex:1;">
+      <div class="query-label">理想出發區間</div>
+      <div class="query-val" id="q-date">2026/10/01 – 2027/10/01</div>
+    </div>
+    <div class="query-chevron"><svg viewBox="0 0 8 14" fill="none"><path d="M1 1L7 7L1 13" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <div class="query-row" onclick="openSheet('pax-sheet')">
+    <div class="query-icon"><svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="6" r="3.5" stroke="#666" stroke-width="1.5"/><path d="M2 16C2 13.2 5.1 11 9 11C12.9 11 16 13.2 16 16" stroke="#666" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+    <div style="flex:1;">
+      <div class="query-label">房間／人數</div>
+      <div class="query-val" id="q-pax">1 間・大人 2 位</div>
+    </div>
+    <div class="query-chevron"><svg viewBox="0 0 8 14" fill="none"><path d="M1 1L7 7L1 13" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+</div>
+
+<div class="sailings-section">
+  <div class="section-title">可訂購航次</div>
+  <div class="sailing-scroll">
+    <div class="sailing-card">
+      <div class="sailing-card-top">
+        <div class="sailing-date-main">2026/10/22</div>
+        <button class="sailing-card-btn" onclick="gotoP3()">訂購</button>
+      </div>
+      <div class="sailing-price-row"><span>內艙房</span><strong>$22,900<span class="price-suffix">起</span></strong></div>
+      <div class="sailing-price-row"><span>海景房</span><strong>$27,500<span class="price-suffix">起</span></strong></div>
+      <div class="sailing-price-row"><span>陽台房</span><strong>$33,800<span class="price-suffix">起</span></strong></div>
+      <div class="sailing-price-row"><span>禮賓級艙房</span><strong>$58,900<span class="price-suffix">起</span></strong></div>
+    </div>
+    <div class="sailing-card">
+      <div class="sailing-card-top">
+        <div class="sailing-date-main">2026/10/26</div>
+        <button class="sailing-card-btn" onclick="gotoP3()">訂購</button>
+      </div>
+      <div class="sailing-price-row"><span>內艙房</span><strong>$24,300<span class="price-suffix">起</span></strong></div>
+      <div class="sailing-price-row"><span>海景房</span><strong>$29,100<span class="price-suffix">起</span></strong></div>
+      <div class="sailing-price-row"><span>陽台房</span><strong>$35,200<span class="price-suffix">起</span></strong></div>
+      <div class="sailing-price-row"><span>禮賓級艙房</span><strong>$61,800<span class="price-suffix">起</span></strong></div>
+    </div>
+    <div class="sailing-card disabled">
+      <div class="sailing-card-top">
+        <div class="sailing-date-main">2026/10/29</div>
+        <button class="sailing-card-btn disabled" disabled><span class="coming-soon-status"><span>23:59</span><span>即將開賣</span></span></button>
+      </div>
+      <div class="sailing-price-row"><span>內艙房</span><strong>$25,800<span class="price-suffix">起</span></strong></div>
+      <div class="sailing-price-row"><span>海景房</span><strong>$30,500<span class="price-suffix">起</span></strong></div>
+      <div class="sailing-price-row"><span>陽台房</span><strong>$36,900<span class="price-suffix">起</span></strong></div>
+      <div class="sailing-price-row"><span>禮賓級艙房</span><strong>$63,200<span class="price-suffix">起</span></strong></div>
+    </div>
+    <div class="sailing-card disabled">
+      <div class="sailing-card-top">
+        <div class="sailing-date-main">2026/11/02</div>
+        <button class="sailing-card-btn disabled" disabled><span class="coming-soon-status"><span>23:59</span><span>即將開賣</span></span></button>
+      </div>
+      <div class="sailing-price-row"><span>內艙房</span><strong>$26,600<span class="price-suffix">起</span></strong></div>
+      <div class="sailing-price-row"><span>海景房</span><strong>$31,900<span class="price-suffix">起</span></strong></div>
+      <div class="sailing-price-row"><span>陽台房</span><strong>$38,800<span class="price-suffix">起</span></strong></div>
+      <div class="sailing-price-row"><span>禮賓級艙房</span><strong>$65,000<span class="price-suffix">起</span></strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- 訂購須知 -->
+<div class="terms-section" id="sec-terms">
+  <div class="terms-accordion" id="terms-acc">
+    <div class="terms-header" onclick="toggleTerms()">
+      <span class="terms-title">訂購須知</span>
+      <span class="terms-chevron"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </div>
+    <div class="terms-body">
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span class="accordion-title">購買資格</span>
+          <span class="accordion-chevron"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="accordion-body">XXXXX，XXX。</div>
+      </div>
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span class="accordion-title">改票與取消政策</span>
+          <span class="accordion-chevron"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="accordion-body">XXXXX，XXX。</div>
+      </div>
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span class="accordion-title">注意事項</span>
+          <span class="accordion-chevron"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="accordion-body">XXXXX，XXX。</div>
+      </div>
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span class="accordion-title">契約條款內文</span>
+          <span class="accordion-chevron"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="accordion-body">XXXXX，XXX。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 行前須知 -->
+<div class="terms-section" id="sec-prereq">
+  <div class="terms-accordion" id="prereq-acc">
+    <div class="terms-header" onclick="toggleOuterAccordion('prereq-acc')">
+      <span class="terms-title">行前須知</span>
+      <span class="terms-chevron"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </div>
+    <div class="terms-body">
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span class="accordion-title">小費說明</span>
+          <span class="accordion-chevron"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="accordion-body">XXXXX，XXX。</div>
+      </div>
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span class="accordion-title">護照簽證</span>
+          <span class="accordion-chevron"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="accordion-body">XXXXX，XXX。</div>
+      </div>
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span class="accordion-title">出入境須知</span>
+          <span class="accordion-chevron"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="accordion-body">XXXXX，XXX。</div>
+      </div>
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span class="accordion-title">其他注意事項</span>
+          <span class="accordion-chevron"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="accordion-body">XXXXX，XXX。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 行程特色 -->
+<div class="hl-section" id="sec-highlights">
+  <div class="section-title-row">
+    <div class="section-title">行程特色</div>
+    <button class="section-title-action" onclick="openHighlightSheet(0)">查看全部</button>
+  </div>
+  <div class="hl-card" onclick="openHighlightSheet(0)">
+    <div class="hl-img"><div class="img-ph">景點圖片</div></div>
+    <div class="hl-card-body">
+      <div class="hl-title">景點特色</div>
+      <div class="hl-text">七大主題區．沉浸式海上樂園，從漫威英雄到海洋奇緣，帶你走入不同的迪士尼世界。</div>
+      <div class="hl-card-arrow">›</div>
+    </div>
+  </div>
+  <div class="hl-card" onclick="openHighlightSheet(1)">
+    <div class="hl-img"><div class="img-ph">餐飲圖片</div></div>
+    <div class="hl-card-body">
+      <div class="hl-title">餐飲特色</div>
+      <div class="hl-text">主題餐廳、休閒餐飲與餐飲費用說明，整理船上用餐的重點資訊。</div>
+      <div class="hl-card-arrow">›</div>
+    </div>
+  </div>
+  <div class="hl-card" onclick="openHighlightSheet(2)">
+    <div class="hl-img"><div class="img-ph">交通圖片</div></div>
+    <div class="hl-card-body">
+      <div class="hl-title">交通特色</div>
+      <div class="hl-text">航線說明、登船地點與機票安排，協助旅客掌握前往港口與航程資訊。</div>
+      <div class="hl-card-arrow">›</div>
+    </div>
+  </div>
+  <div class="hl-card" onclick="openHighlightSheet(3)">
+    <div class="hl-img"><div class="img-ph">攻略圖片</div></div>
+    <div class="hl-card-body">
+      <div class="hl-title">郵輪攻略</div>
+      <div class="hl-text">延伸閱讀、登船準備、船上消費與搭乘限制，快速掌握出發前注意事項。</div>
+      <div class="hl-card-arrow">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- 每日安排 -->
+<div class="itinerary-section" id="sec-itinerary">
+  <div class="section-title">每日安排</div>
+  <div class="day-tabs" id="day-tabs">
+    <button class="day-tab active" onclick="goDay('day-1',this)">DAY 1</button>
+    <button class="day-tab" onclick="goDay('day-2',this)">DAY 2</button>
+    <button class="day-tab" onclick="goDay('day-3',this)">DAY 3</button>
+    <button class="day-tab" onclick="goDay('day-4',this)">DAY 4</button>
+  </div>
+  <div class="day-tabs-spacer" id="day-tabs-spacer"></div>
+  <div class="day-item" id="day-1">
+    <div class="day-content">
+      <div class="day-title">DAY 1｜新加坡登船</div>
+      <div class="day-img"><div class="img-ph">Day 1 圖片</div></div>
+      <div class="day-sub">於濱海灣郵輪中心辦理登船手續，探索船上設施，晚間欣賞 Avengers Assemble 開幕演出</div>
+    </div>
+  </div>
+  <div class="day-item" id="day-2">
+    <div class="day-content">
+      <div class="day-title">DAY 2｜海上巡航</div>
+      <div class="day-img"><div class="img-ph">Day 2 圖片</div></div>
+      <div class="day-sub">全天海上航行，Ironcycle Test Run 過山車、Toy Story Place 水上樂區、Marvel Landing 主題區全日開放；晚間 Remember 限定新劇首演</div>
+    </div>
+  </div>
+  <div class="day-item" id="day-3">
+    <div class="day-content">
+      <div class="day-title">DAY 3｜海上巡航</div>
+      <div class="day-img"><div class="img-ph">Day 3 圖片</div></div>
+      <div class="day-sub">Disney Imagination Garden 戶外表演、Wayfinder Bay 池畔休閒；晚間 Disney Seas Your Adventure 歌舞演出與煙火秀</div>
+    </div>
+  </div>
+  <div class="day-item" id="day-4">
+    <div class="day-content">
+      <div class="day-title">DAY 4｜新加坡抵達</div>
+      <div class="day-img"><div class="img-ph">Day 4 圖片</div></div>
+      <div class="day-sub">享用早餐後辦理離船手續，返回新加坡濱海灣郵輪中心（預計上午抵達）</div>
+    </div>
+  </div>
+</div>
+
+<!-- 艙房資訊 -->
+<div class="cabin-section" id="sec-cabin">
+  <div class="section-title">艙房資訊</div>
+  <div class="cabin-lr-card" onclick="gotoCabin(0)">
+    <div class="cabin-lr-img"><div class="img-ph">內艙房</div></div>
+    <div class="cabin-lr-info">
+      <div>
+        <div class="cabin-lr-name">內艙房</div>
+        <div class="cabin-lr-meta">145–209 平方尺<br>入住 2–4 人<br>3 種房型</div>
+      </div>
+      <div class="cabin-lr-arrow">›</div>
+    </div>
+  </div>
+  <div class="cabin-lr-card" onclick="gotoCabin(1)">
+    <div class="cabin-lr-img"><div class="img-ph">海景房</div></div>
+    <div class="cabin-lr-info">
+      <div>
+        <div class="cabin-lr-name">海景房</div>
+        <div class="cabin-lr-meta">145–209 平方尺<br>入住 2–4 人<br>2 種房型</div>
+      </div>
+      <div class="cabin-lr-arrow">›</div>
+    </div>
+  </div>
+  <div class="cabin-lr-card" onclick="gotoCabin(2)">
+    <div class="cabin-lr-img"><div class="img-ph">露台房</div></div>
+    <div class="cabin-lr-info">
+      <div>
+        <div class="cabin-lr-name">露台房</div>
+        <div class="cabin-lr-meta">209–253 平方尺<br>入住 4 人<br>4 種房型</div>
+      </div>
+      <div class="cabin-lr-arrow">›</div>
+    </div>
+  </div>
+  <div class="cabin-lr-card" onclick="gotoCabin(3)">
+    <div class="cabin-lr-img"><div class="img-ph">禮賓級</div></div>
+    <div class="cabin-lr-info">
+      <div>
+        <div class="cabin-lr-name">禮賓級艙房</div>
+        <div class="cabin-lr-meta">419–2,461 平方尺<br>入住 5–6 人<br>12 種房型</div>
+      </div>
+      <div class="cabin-lr-arrow">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- 航線資訊 -->
+<div class="route-info-section" id="sec-route-info">
+  <div class="section-title">航線資訊</div>
+  <div class="route-summary">5 天 4 晚｜新加坡原港往返．全程公海巡航無停靠港</div>
+  <div class="route-card-row">
+    <div class="route-card">
+      <div class="route-card-day">Day 1</div>
+      <div class="route-field"><div class="route-field-label">日期</div><div class="route-field-val">2026/05/21（四）</div></div>
+      <div class="route-field"><div class="route-field-label">停靠港口</div><div class="route-field-val">新加坡 Singapore</div></div>
+      <div class="route-field"><div class="route-field-label">行程</div><div class="route-field-val">登船 Boarding</div></div>
+      <div class="route-field"><div class="route-field-label">抵達／啟航</div><div class="route-field-val">啟航 17:00</div></div>
+    </div>
+    <div class="route-card">
+      <div class="route-card-day">Day 2</div>
+      <div class="route-field"><div class="route-field-label">日期</div><div class="route-field-val">2026/05/22（五）</div></div>
+      <div class="route-field"><div class="route-field-label">停靠港口</div><div class="route-field-val">公海巡航 Cruising</div></div>
+      <div class="route-field"><div class="route-field-label">行程</div><div class="route-field-val">海上航行</div></div>
+      <div class="route-field"><div class="route-field-label">抵達／啟航</div><div class="route-field-val">—</div></div>
+    </div>
+    <div class="route-card">
+      <div class="route-card-day">Day 3</div>
+      <div class="route-field"><div class="route-field-label">日期</div><div class="route-field-val">2026/05/23（六）</div></div>
+      <div class="route-field"><div class="route-field-label">停靠港口</div><div class="route-field-val">公海巡航 Cruising</div></div>
+      <div class="route-field"><div class="route-field-label">行程</div><div class="route-field-val">海上航行</div></div>
+      <div class="route-field"><div class="route-field-label">抵達／啟航</div><div class="route-field-val">—</div></div>
+    </div>
+    <div class="route-card">
+      <div class="route-card-day">Day 4</div>
+      <div class="route-field"><div class="route-field-label">日期</div><div class="route-field-val">2026/05/24（日）</div></div>
+      <div class="route-field"><div class="route-field-label">停靠港口</div><div class="route-field-val">公海巡航 Cruising</div></div>
+      <div class="route-field"><div class="route-field-label">行程</div><div class="route-field-val">海上航行</div></div>
+      <div class="route-field"><div class="route-field-label">抵達／啟航</div><div class="route-field-val">—</div></div>
+    </div>
+    <div class="route-card">
+      <div class="route-card-day">Day 5</div>
+      <div class="route-field"><div class="route-field-label">日期</div><div class="route-field-val">2026/05/25（一）</div></div>
+      <div class="route-field"><div class="route-field-label">停靠港口</div><div class="route-field-val">新加坡 Singapore</div></div>
+      <div class="route-field"><div class="route-field-label">行程</div><div class="route-field-val">下船 Disembark</div></div>
+      <div class="route-field"><div class="route-field-label">抵達／啟航</div><div class="route-field-val">抵達 07:00</div></div>
+    </div>
+  </div>
+  <div class="route-notes">
+    ＊3 晚航次為 Day 1 登船、Day 2–3 公海巡航、Day 4 返回新加坡。<br>
+    ＊實際抵離時間可能因天候與海象調整，以船公司公告為準。
+  </div>
+</div>
+
+<!-- 常見問題 -->
+<div class="section" id="sec-faq">
+  <div class="section-title">常見問題</div>
+  <div class="accordion">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+      <span class="accordion-title">郵輪費用包含哪些項目？</span>
+      <span class="accordion-chevron"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </div>
+    <div class="accordion-body">費用包含所選艙房住宿、指定餐廳餐食及船上部分娛樂設施；其他付費服務依現場公告為準。</div>
+  </div>
+  <div class="accordion">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+      <span class="accordion-title">小孩及嬰兒可以搭乘郵輪嗎？</span>
+      <span class="accordion-chevron"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </div>
+    <div class="accordion-body">可以，但不同郵輪對嬰兒最低年齡及同行成人有不同限制，請依實際訂購規則確認。</div>
+  </div>
+  <div class="accordion">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+      <span class="accordion-title">登船時需要準備哪些證件？</span>
+      <span class="accordion-chevron"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </div>
+    <div class="accordion-body">旅客需準備有效護照、簽證及訂購憑證；實際證件需求依航線與停靠國家規定為準。</div>
+  </div>
+  <div class="accordion">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+      <span class="accordion-title">兒童與嬰兒是否需要另外計算？</span>
+      <span class="accordion-chevron"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </div>
+    <div class="accordion-body">兒童與嬰兒皆需列入旅客人數，實際票價與港務稅費會依郵輪公司及艙房設定計算。</div>
+  </div>
+</div>
+
+<div class="page-bottom-pad"></div>
+
+<!-- Bottom Bar -->
+<div class="bottom-bar">
+  <div class="bottom-service" onclick="alert('聯絡客服')">
+    <div class="service-icon-ph"></div>
+    <div>聯絡客服</div>
+  </div>
+  <div class="bottom-price">
+    <div class="bottom-price-label">每位大人未稅價格</div>
+    <div class="bottom-price-num">$57,600<span class="price-suffix">起</span></div>
+  </div>
+  <button class="bottom-cta" onclick="openSheet('voyage-sheet')">查看可訂日期</button>
+</div>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay" onclick="closeAllSheets()"></div>
+
+<!-- Pregnant Alert -->
+<div class="alert-modal" id="pregnant-alert">
+  <div class="alert-body">
+    <div class="alert-title">孕婦搭乘限制提醒</div>
+    <div class="alert-text">依郵輪公司規定，孕婦於航程期間懷孕滿 24 週（含）以上，恕無法搭乘。</div>
+  </div>
+  <div class="alert-actions">
+    <button class="alert-btn" onclick="confirmPregnant(false)">取消</button>
+    <button class="alert-btn primary" onclick="confirmPregnant(true)">確認</button>
+  </div>
+</div>
+
+<!-- 郵輪資訊 Sheet -->
+<div class="bottom-sheet" id="ship-info-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close" onclick="closeAllSheets()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="sheet-title">郵輪資訊</div>
+  </div>
+  <div class="ship-photo-scroll">
+    <div class="ship-photo">郵輪照片 1</div>
+    <div class="ship-photo">郵輪照片 2</div>
+    <div class="ship-photo">郵輪照片 3</div>
+    <div class="ship-photo">郵輪照片 4</div>
+    <div class="ship-photo">郵輪照片 5</div>
+  </div>
+  <div class="ship-sheet-name">迪士尼探險號</div>
+  <div class="ship-specs-grid">
+    <div class="ship-spec-item">
+      <div class="ship-spec-label">總噸位</div>
+      <div class="ship-spec-val">208,000 噸</div>
+    </div>
+    <div class="ship-spec-item">
+      <div class="ship-spec-label">載客數</div>
+      <div class="ship-spec-val">約 6,700 人</div>
+    </div>
+    <div class="ship-spec-item">
+      <div class="ship-spec-label">船員數</div>
+      <div class="ship-spec-val">約 2,500 人</div>
+    </div>
+    <div class="ship-spec-item">
+      <div class="ship-spec-label">建造年份</div>
+      <div class="ship-spec-val">2025 年</div>
+    </div>
+    <div class="ship-spec-item">
+      <div class="ship-spec-label">首航日</div>
+      <div class="ship-spec-val">2026/03/10</div>
+    </div>
+    <div class="ship-spec-item">
+      <div class="ship-spec-label">翻新年份</div>
+      <div class="ship-spec-val">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- 艙房介紹 Full Sheet -->
+<div class="bottom-sheet full-sheet" id="cabin-intro-sheet">
+  <div class="sheet-header">
+    <div class="sheet-close" onclick="closeAllSheets()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="sheet-title" id="cabin-sheet-title">內艙房</div>
+  </div>
+  <div class="full-sheet-body">
+    <div class="cabin-sheet-tabs cabin-type-list" id="cabin-type-list"></div>
+    <div class="cabin-sheet-content active" id="cabin-sheet-content"></div>
+  </div>
+</div>
+
+<!-- 查看可訂日期 Sheet -->
+<div class="bottom-sheet" id="voyage-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close" onclick="closeAllSheets()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="sheet-title">查看可訂日期</div>
+  </div>
+  <div class="voyage-item">
+    <div class="voyage-date">
+      <div class="voyage-d">2026/10/22</div>
+    </div>
+    <div class="voyage-price">$22,900<span class="price-suffix">起</span></div>
+    <button class="voyage-select-btn" onclick="gotoP3()">訂購</button>
+  </div>
+  <div class="voyage-item">
+    <div class="voyage-date">
+      <div class="voyage-d">2026/10/26</div>
+    </div>
+    <div class="voyage-price">$24,300<span class="price-suffix">起</span></div>
+    <button class="voyage-select-btn" onclick="gotoP3()">訂購</button>
+  </div>
+  <div class="voyage-item">
+    <div class="voyage-date">
+      <div class="voyage-d">2026/11/02</div>
+    </div>
+    <div class="voyage-price">$26,600<span class="price-suffix">起</span></div>
+    <button class="voyage-select-btn" disabled style="background:var(--g6);color:var(--g4);cursor:default;"><span class="coming-soon-status"><span>23:59</span><span>即將開賣</span></span></button>
+  </div>
+  <div style="height:20px;"></div>
+</div>
+
+<!-- 旅客人數 Sheet -->
+<div class="bottom-sheet pax-sheet" id="pax-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close" onclick="closeAllSheets()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="sheet-title">房間／人數</div>
+  </div>
+  <div class="pax-sheet-body">
+  <div class="room-needs-block">
+    <div class="room-count-row">
+      <span class="pax-label">房間數</span>
+      <div class="room-stepper">
+        <button class="room-stepper-btn" onclick="changeRoomCount(-1)">－</button>
+        <span class="room-stepper-num" id="room-count-num">1</span>
+        <button class="room-stepper-btn" onclick="changeRoomCount(1)">＋</button>
+      </div>
+    </div>
+    <div class="pax-section-label" style="border-top:none;">房間相關需求</div>
+    <label class="pax-row checkbox-row">
+      <input class="pax-check" type="checkbox" id="connected-room-check">
+      <span class="pax-label">需求相連房間</span>
+    </label>
+    <label class="pax-row checkbox-row">
+      <input class="pax-check" type="checkbox" id="pregnant-check" onchange="handlePregnantChange(this)">
+      <span class="pax-label">同行旅客中有孕婦</span>
+    </label>
+  </div>
+  <div class="pax-section-label">人數</div>
+  <div class="room-divider" style="border-top:none;">房間 1</div>
+  <div class="pax-row">
+    <div class="pax-row-main">
+      <div><div class="pax-label">大人</div><div class="pax-sublabel">18 歲以上（含）</div></div>
+      <div class="pax-control">
+        <button class="pax-btn" onclick="changePax('a1',-1)">－</button>
+        <span class="pax-num" id="a1-num">2</span>
+        <button class="pax-btn" onclick="changePax('a1',1)">＋</button>
+      </div>
+    </div>
+  </div>
+  <div class="pax-row">
+    <div><div class="pax-label">小孩</div><div class="pax-sublabel">2–17 歲</div></div>
+    <div class="pax-control">
+      <button class="pax-btn" onclick="changePax('c1',-1)">－</button>
+      <span class="pax-num" id="c1-num">0</span>
+      <button class="pax-btn" onclick="changePax('c1',1)">＋</button>
+    </div>
+  </div>
+  <div class="pax-row">
+    <div><div class="pax-label">嬰兒</div><div class="pax-sublabel">未滿 2 歲</div></div>
+    <div class="pax-control">
+      <button class="pax-btn" onclick="changePax('b1',-1)">－</button>
+      <span class="pax-num" id="b1-num">0</span>
+      <button class="pax-btn" onclick="changePax('b1',1)">＋</button>
+    </div>
+  </div>
+  <label class="pax-row checkbox-row">
+    <input class="pax-check" type="checkbox" id="accessible-1">
+    <span class="pax-label">需要無障礙房間</span>
+  </label>
+  <div id="room2-section" style="display:none;">
+    <div class="room-divider">房間 2</div>
+    <div class="pax-row">
+      <div class="pax-row-main">
+        <div><div class="pax-label">大人</div><div class="pax-sublabel">18 歲以上（含）</div></div>
+        <div class="pax-control">
+          <button class="pax-btn" onclick="changePax('a2',-1)">－</button>
+          <span class="pax-num" id="a2-num">2</span>
+          <button class="pax-btn" onclick="changePax('a2',1)">＋</button>
+        </div>
+      </div>
+    </div>
+    <div class="pax-row">
+      <div><div class="pax-label">小孩</div><div class="pax-sublabel">2–17 歲</div></div>
+      <div class="pax-control">
+        <button class="pax-btn" onclick="changePax('c2',-1)">－</button>
+        <span class="pax-num" id="c2-num">0</span>
+        <button class="pax-btn" onclick="changePax('c2',1)">＋</button>
+      </div>
+    </div>
+    <div class="pax-row">
+      <div><div class="pax-label">嬰兒</div><div class="pax-sublabel">未滿 2 歲</div></div>
+      <div class="pax-control">
+        <button class="pax-btn" onclick="changePax('b2',-1)">－</button>
+        <span class="pax-num" id="b2-num">0</span>
+        <button class="pax-btn" onclick="changePax('b2',1)">＋</button>
+      </div>
+    </div>
+    <label class="pax-row checkbox-row">
+      <input class="pax-check" type="checkbox" id="accessible-2">
+      <span class="pax-label">需要無障礙房間</span>
+    </label>
+  </div>
+  </div>
+  <div class="sheet-footer">
+    <button class="sheet-clear-btn" onclick="resetPax()">重設</button>
+    <button class="sheet-apply-btn" onclick="confirmPax()">確認</button>
+  </div>
+</div>
+
+<!-- 優惠代碼 Sheet -->
+<div class="bottom-sheet" id="promo-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close" onclick="closeAllSheets()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="sheet-title">適用優惠代碼</div>
+  </div>
+  <div style="padding:16px;">
+    <div style="border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;">
+      <div style="font-size:15px;font-weight:700;color:var(--black);margin-bottom:4px;">KALA2026</div>
+      <div style="font-size:13px;color:var(--g2);margin-bottom:4px;">可樂旅遊限定早鳥優惠 — 訂購折扣 $2,000 / 人</div>
+      <div style="font-size:11px;color:var(--g4);">有效期限：2026/08/31 前訂購</div>
+    </div>
+    <div style="border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;">
+      <div style="font-size:15px;font-weight:700;color:var(--black);margin-bottom:4px;">DISNEY10</div>
+      <div style="font-size:13px;color:var(--g2);margin-bottom:4px;">Disney Cruise Line 官方合作優惠 — 訂購折扣 10%</div>
+      <div style="font-size:11px;color:var(--g4);">有效期限：2026/12/31 前出發</div>
+    </div>
+    <div style="border:1px solid var(--border);border-radius:10px;padding:14px;">
+      <div style="font-size:15px;font-weight:700;color:var(--black);margin-bottom:4px;">FAMILY4</div>
+      <div style="font-size:13px;color:var(--g2);margin-bottom:4px;">四人同行優惠 — 第四位旅客票價 9 折</div>
+      <div style="font-size:11px;color:var(--g4);">有效期限：2027/03/31 前出發</div>
+    </div>
+  </div>
+<div style="height:20px;"></div>
+</div>
+
+<!-- 行程特色 Sheet -->
+<div class="bottom-sheet full-sheet" id="highlights-sheet">
+  <div class="sheet-header">
+    <div class="sheet-close" onclick="closeAllSheets()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="sheet-title">行程特色</div>
+  </div>
+  <div class="full-sheet-body">
+    <div class="hl-sheet-tabs" id="highlight-tabs"></div>
+    <div class="highlight-sheet-body" id="highlight-sheet-content"></div>
+  </div>
+</div>
+
+<!-- Full-Page Date Picker -->
+<div class="date-fullpage" id="date-fullpage">
+  <div class="date-fp-top">
+    <div class="date-fp-nav">
+      <div class="date-fp-close" onclick="closeDateFP()">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="date-fp-title">理想出發區間</div>
+    </div>
+    <div class="date-fp-boxes">
+      <div class="date-fp-box active" id="fp-start-box">
+        <div class="date-fp-lbl">出發日期</div>
+        <div class="date-fp-val" id="fp-start-val">請選擇</div>
+      </div>
+      <div class="date-fp-box" id="fp-end-box">
+        <div class="date-fp-lbl">回程日期</div>
+        <div class="date-fp-val" id="fp-end-val">請選擇</div>
+      </div>
+    </div>
+  </div>
+  <div class="date-fp-scroll" id="fp-cal"></div>
+  <div class="date-fp-footer">
+    <button class="date-fp-confirm" onclick="confirmDateFP()">確認</button>
+  </div>
+</div>
+
+<!-- Image Modal -->
+<div class="img-modal" id="img-modal">
+  <div class="img-modal-topbar">
+    <div class="img-modal-close" onclick="closeImgModal()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="img-modal-count" id="modal-count">1 / 3</div>
+  </div>
+  <div class="img-modal-tabs" id="modal-tabs">
+    <button class="img-modal-tab active" onclick="switchModalCat(0,this)">郵輪圖片</button>
+    <button class="img-modal-tab" onclick="switchModalCat(1,this)">艙房圖片</button>
+    <button class="img-modal-tab" onclick="switchModalCat(2,this)">餐廳圖片</button>
+    <button class="img-modal-tab" onclick="switchModalCat(3,this)">設施圖片</button>
+  </div>
+  <div class="img-modal-content">
+    <div class="img-modal-ph" id="modal-ph">郵輪圖片</div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Hero ──
+let heroIdx = 0;
+const catLabels = ['郵輪圖片','艙房圖片','餐廳圖片','設施圖片'];
+function setHero(i) {
+  heroIdx = i;
+  document.getElementById('hero-slides').style.transform = `translateX(-${i*100}%)`;
+  document.querySelectorAll('.hdot').forEach((d,j) => d.classList.toggle('active', j===i));
+  // sync cat buttons
+  document.querySelectorAll('.hero-cat-btn').forEach((b,j) => b.classList.toggle('active', j===i));
+  currentCat = i;
+}
+let hx = 0;
+document.querySelector('.hero-wrap').addEventListener('touchstart', e => { hx = e.touches[0].clientX; }, {passive:true});
+document.querySelector('.hero-wrap').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - hx;
+  if (Math.abs(dx) < 30) return;
+  if (dx < 0 && heroIdx < 3) setHero(heroIdx + 1);
+  if (dx > 0 && heroIdx > 0) setHero(heroIdx - 1);
+});
+
+// ── Image Category ──
+let currentCat = 0;
+function selectCat(idx, btn) {
+  currentCat = idx;
+  document.querySelectorAll('.hero-cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  setHero(idx);
+}
+
+// ── Image Modal ──
+function openImgModal(cat) {
+  currentCat = cat;
+  document.getElementById('img-modal').classList.add('show');
+  switchModalCat(cat, document.querySelectorAll('.img-modal-tab')[cat]);
+}
+function closeImgModal() {
+  document.getElementById('img-modal').classList.remove('show');
+}
+function switchModalCat(idx, btn) {
+  document.querySelectorAll('.img-modal-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('modal-ph').textContent = catLabels[idx];
+  document.getElementById('modal-count').textContent = '1 / 3';
+}
+
+// ── Sticky Tab Bar ──
+const anchorNav = document.getElementById('anchor-nav');
+const tabSentinel = document.getElementById('tab-sentinel');
+const anchorSpacer = document.getElementById('anchor-spacer');
+const dayTabs = document.getElementById('day-tabs');
+const dayTabsSpacer = document.getElementById('day-tabs-spacer');
+let tabFixed = false;
+
+window.addEventListener('scroll', () => {
+  updateTabSticky();
+  updateDayTabSticky();
+  updateActiveAnchor();
+}, {passive:true});
+
+function updateTabSticky() {
+  const sentRect = tabSentinel.getBoundingClientRect();
+  if (!tabFixed && sentRect.top <= 88) {
+    tabFixed = true;
+    anchorNav.classList.add('is-fixed');
+    anchorSpacer.style.height = anchorNav.offsetHeight + 'px';
+  } else if (tabFixed && sentRect.top > 88) {
+    tabFixed = false;
+    anchorNav.classList.remove('is-fixed');
+    anchorSpacer.style.height = '0';
+  }
+}
+
+// ── Anchor scroll ──
+const sectionIds = ['sec-sailings','sec-terms','sec-prereq','sec-highlights','sec-itinerary','sec-cabin','sec-route-info','sec-faq'];
+function goSection(id, btn) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const offset = tabFixed ? 128 : 88;
+  const top = el.getBoundingClientRect().top + window.pageYOffset - offset - 8;
+  window.scrollTo({top, behavior:'smooth'});
+  document.querySelectorAll('.anchor-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function updateActiveAnchor() {
+  const offset = tabFixed ? 128 : 88;
+  let current = sectionIds[0];
+  sectionIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= offset + 20) current = id;
+  });
+  document.querySelectorAll('.anchor-btn').forEach((b, i) => {
+    b.classList.toggle('active', sectionIds[i] === current);
+  });
+  updateActiveDayTab();
+}
+
+// ── Terms Accordion ──
+function toggleTerms() {
+  document.getElementById('terms-acc').classList.toggle('open');
+}
+function toggleOuterAccordion(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+// ── Highlight sheet ──
+const highlightCategories = [
+  {
+    title: '景點特色',
+    image: '景點圖片',
+    items: [
+      {title: '七大主題區．沉浸式海上樂園', text: '迪士尼探險號規劃七大主題區，從漫威英雄、玩具總動員、大英雄天團到海洋奇緣，帶你走入不同的迪士尼世界。'},
+      {title: 'Marvel Landing', text: '上層甲板的漫威主題探險區，設有迪士尼遊輪首座過山車 Ironcycle Test Run，全長超過 250 米。可與蜘蛛人、鋼鐵人、雷神索爾等英雄互動，並體驗多項主題遊樂設施。'},
+      {title: 'Toy Story Place', text: '玩具總動員主題水上遊樂區，含大型家庭泳池、高聳水滑梯與互動嬉水區。全船最受親子歡迎的區域，白天泳池派對、夜晚燈光秀。'},
+      {title: 'Disney Imagination Garden', text: '戶外露天花園，剪紙風格園林景觀，Garden Stage 每日上演現場表演。是全船最佳的角色合影地點之一，米奇米妮常在此出沒。'},
+      {title: 'Disney Discovery Reef', text: '以小美人魚、海底總動員為靈感的玩樂購物餐飲空間。海洋主題精品店、水族館造景，適合闔家沉浸體驗。'},
+      {title: 'San Fransokyo Street', text: '大英雄天團主題家庭娛樂區，設青少年休閒區與電子遊戲室。融合舊金山與東京的街景設計，是青少年最愛的活動據點。'},
+      {title: 'Wayfinder Bay', text: '海洋奇緣風格池畔空間，全船最佳海景打卡點之一。日落時分尤其浪漫，同時作為《Moana: Call of the Sea》表演場地。'},
+      {title: 'Town Square', text: '室內娛樂核心，設 Walt Disney Theatre 與首家海上 World of Disney 商店。挑高中庭空間，是船上大型活動與角色見面會的主要場地。'}
+    ]
+  },
+  {
+    title: '餐飲特色',
+    image: '餐飲圖片',
+    items: [
+      {title: '主題餐廳', text: 'XXXXX，XXX。'},
+      {title: '休閒餐飲', text: 'XXXXX，XXX。'},
+      {title: '餐飲費用', text: 'XXXXX，XXX。'}
+    ]
+  },
+  {
+    title: '交通特色',
+    image: '交通圖片',
+    items: [
+      {title: '航線說明', text: 'XXXXX，XXX。'},
+      {title: '登船地點', text: 'XXXXX，XXX。'},
+      {title: '機票安排', text: 'XXXXX，XXX。'}
+    ]
+  },
+  {
+    title: '郵輪攻略',
+    image: '攻略圖片',
+    items: [
+      {title: '延伸閱讀', text: 'XXXXX，XXX。'},
+      {title: '登船準備', text: 'XXXXX，XXX。'},
+      {title: '船上消費', text: 'XXXXX，XXX。'},
+      {title: '搭乘限制', text: 'XXXXX，XXX。'}
+    ]
+  }
+];
+function openHighlightSheet(idx) {
+  renderHighlightSheet(idx);
+  openSheet('highlights-sheet');
+  setTimeout(() => scrollHighlightSection(idx), 80);
+}
+function renderHighlightSheet(activeIdx = 0) {
+  const tabs = document.getElementById('highlight-tabs');
+  const content = document.getElementById('highlight-sheet-content');
+  tabs.innerHTML = highlightCategories.map((item, idx) =>
+    `<button class="hl-sheet-tab ${idx === activeIdx ? 'active' : ''}" onclick="scrollHighlightSection(${idx})">${item.title}</button>`
+  ).join('');
+  content.innerHTML = highlightCategories.map((cat, idx) => `
+    <section class="highlight-section" id="highlight-section-${idx}">
+      <div class="highlight-section-title">${cat.title}</div>
+      ${cat.items.map(item => `
+        <div class="highlight-item">
+          <div class="hl-sheet-img">${item.title} 圖片</div>
+          <div class="highlight-item-title">${item.title}</div>
+          <div class="highlight-item-text">${item.text}</div>
+        </div>
+      `).join('')}
+    </section>
+  `).join('');
+}
+function scrollHighlightSection(idx) {
+  document.querySelectorAll('.hl-sheet-tab').forEach((tab, i) => tab.classList.toggle('active', i === idx));
+  const section = document.getElementById(`highlight-section-${idx}`);
+  if (section) section.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+// ── Accordion ──
+function toggleAccordion(header) {
+  header.parentElement.classList.toggle('open');
+}
+
+// ── Day tabs ──
+function goDay(id, btn) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const offset = tabFixed ? 174 : 134;
+  const top = el.getBoundingClientRect().top + window.pageYOffset - offset;
+  window.scrollTo({top, behavior:'smooth'});
+  document.querySelectorAll('.day-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function updateDayTabSticky() {
+  const itinerary = document.getElementById('sec-itinerary');
+  const cabin = document.getElementById('sec-cabin');
+  if (!itinerary || !cabin || !dayTabs || !dayTabsSpacer) return;
+  const topLimit = tabFixed ? 128 : 88;
+  const itineraryTop = itinerary.getBoundingClientRect().top;
+  const cabinTop = cabin.getBoundingClientRect().top;
+  const shouldFix = itineraryTop <= topLimit && cabinTop > topLimit + dayTabs.offsetHeight + 8;
+  dayTabs.classList.toggle('is-fixed', shouldFix);
+  dayTabsSpacer.style.height = shouldFix ? dayTabs.offsetHeight + 14 + 'px' : '0';
+}
+function updateActiveDayTab() {
+  const tabs = document.querySelectorAll('.day-tab');
+  if (!tabs.length) return;
+  const dayIds = ['day-1','day-2','day-3','day-4'];
+  const offset = dayTabs && dayTabs.classList.contains('is-fixed') ? 178 : (tabFixed ? 140 : 110);
+  let current = 0;
+  dayIds.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= offset) current = i;
+  });
+  tabs.forEach((tab, i) => tab.classList.toggle('active', i === current));
+}
+
+// ── Sheets ──
+function openSheet(id) {
+  document.getElementById('overlay').classList.add('active');
+  document.getElementById(id).classList.add('open');
+}
+function closeAllSheets() {
+  document.getElementById('overlay').classList.remove('active');
+  document.querySelectorAll('.bottom-sheet').forEach(s => s.classList.remove('open'));
+  document.getElementById('date-fullpage').classList.remove('show');
+  document.getElementById('pregnant-alert').classList.remove('show');
+}
+
+// ── Pax ──
+let roomCount = 1;
+const pax = {a1:2,c1:0,b1:0,a2:2,c2:0,b2:0};
+function changePax(key, delta) {
+  const room = key[1];
+  const isR1 = room==='1';
+  const tot = isR1 ? pax.a1+pax.c1+pax.b1 : pax.a2+pax.c2+pax.b2;
+  if (delta>0 && tot>=4) return;
+  if (delta<0 && pax[key]<=0) return;
+  if ((key==='a1'||key==='a2') && delta<0 && pax[key]<=1) return;
+  pax[key] = Math.max(0, pax[key]+delta);
+  document.getElementById(key+'-num').textContent = pax[key];
+}
+function setRoomCount(count) {
+  roomCount = Math.max(1, Math.min(2, count));
+  document.getElementById('room-count-num').textContent = roomCount;
+  document.getElementById('room2-section').style.display = roomCount === 2 ? 'block' : 'none';
+}
+function changeRoomCount(delta) {
+  setRoomCount(roomCount + delta);
+}
+function resetPax() {
+  Object.keys(pax).forEach(k => { pax[k]=(k==='a1'||k==='a2')?2:0; document.getElementById(k+'-num').textContent=pax[k]; });
+  setRoomCount(1);
+  ['connected-room-check','pregnant-check','accessible-1','accessible-2'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.checked = false;
+  });
+  sessionStorage.setItem('pregnantSelected', '0');
+}
+function confirmPax() {
+  const rooms = roomCount;
+  let txt = `${rooms} 間・大人 ${pax.a1+(rooms>1?pax.a2:0)} 位`;
+  const kids = pax.c1+(rooms>1?pax.c2:0);
+  const babies = pax.b1+(rooms>1?pax.b2:0);
+  if (kids>0) txt += `・小孩 ${kids} 位`;
+  if (babies>0) txt += `・嬰兒 ${babies} 位`;
+  document.getElementById('q-pax').textContent = txt;
+  closeAllSheets();
+}
+function handlePregnantChange(el) {
+  if (!el.checked) return;
+  document.getElementById('overlay').classList.add('active');
+  document.getElementById('pregnant-alert').classList.add('show');
+}
+function confirmPregnant(keepChecked) {
+  document.getElementById('pregnant-check').checked = keepChecked;
+  sessionStorage.setItem('pregnantSelected', keepChecked ? '1' : '0');
+  document.getElementById('pregnant-alert').classList.remove('show');
+  if (!document.querySelector('.bottom-sheet.open')) {
+    document.getElementById('overlay').classList.remove('active');
+  }
+}
+
+// ── Full-page date picker ──
+let fpState = { startDate: new Date(2026, 9, 1), endDate: new Date(2027, 9, 1), selecting: 'start' };
+function openDateFP() {
+  hydrateDateRangeFromQuery();
+  renderFPCal();
+  document.getElementById('overlay').classList.add('active');
+  document.getElementById('date-fullpage').classList.add('show');
+}
+function closeDateFP() {
+  document.getElementById('overlay').classList.remove('active');
+  document.getElementById('date-fullpage').classList.remove('show');
+}
+function hydrateDateRangeFromQuery() {
+  const text = document.getElementById('q-date').textContent.trim();
+  const dates = text.split('–').map(t => t.trim());
+  if (dates.length !== 2) return;
+  const parse = val => {
+    const parts = val.split('/').map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  };
+  const start = parse(dates[0]);
+  const end = parse(dates[1]);
+  if (!start || !end) return;
+  fpState.startDate = start;
+  fpState.endDate = end;
+  fpState.selecting = 'start';
+}
+function renderFPCal() {
+  const mNames = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  const wDays = ['日','一','二','三','四','五','六'];
+  let html = '';
+  const now = new Date();
+  for (let mi = 0; mi < 15; mi++) {
+    let y = now.getFullYear(), m = now.getMonth() + mi;
+    while (m > 11) { m -= 12; y++; }
+    const fd = new Date(y, m, 1).getDay();
+    const dim = new Date(y, m+1, 0).getDate();
+    html += `<div class="fp-month-block"><div class="fp-month-label">${y} 年 ${mNames[m]}</div><div class="fp-cal-grid">`;
+    wDays.forEach(d => { html += `<div class="fp-weekday">${d}</div>`; });
+    for (let i=0;i<fd;i++) html += `<div class="fp-day empty"></div>`;
+    for (let d=1;d<=dim;d++) {
+      const cur = new Date(y,m,d);
+      const {startDate,endDate} = fpState;
+      const isS = startDate && cur.toDateString()===startDate.toDateString();
+      const isE = endDate && cur.toDateString()===endDate.toDateString();
+      const inR = startDate && endDate && cur>startDate && cur<endDate;
+      let cls = 'fp-day';
+      if (isS && endDate) cls += ' range-start';
+      else if (isE && startDate) cls += ' range-end';
+      else if (isS||isE) cls += ' selected';
+      else if (inR) cls += ' in-range';
+      html += `<div class="${cls}" onclick="fpPick(${y},${m},${d})">${d}</div>`;
+    }
+    html += '</div></div>';
+  }
+  document.getElementById('fp-cal').innerHTML = html;
+  updateFPBoxes();
+}
+function fpPick(y,m,d) {
+  const p = new Date(y,m,d);
+  if (fpState.selecting==='start' || (fpState.startDate && fpState.endDate)) {
+    fpState.startDate = p; fpState.endDate = null; fpState.selecting = 'end';
+  } else {
+    if (p < fpState.startDate) { fpState.endDate = fpState.startDate; fpState.startDate = p; }
+    else { fpState.endDate = p; }
+    fpState.selecting = 'start';
+  }
+  renderFPCal();
+}
+function updateFPBoxes() {
+  const fmt = d => d ? `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}` : '請選擇';
+  document.getElementById('fp-start-val').textContent = fmt(fpState.startDate);
+  document.getElementById('fp-end-val').textContent = fmt(fpState.endDate);
+  document.getElementById('fp-start-box').classList.toggle('active', fpState.selecting==='start');
+  document.getElementById('fp-end-box').classList.toggle('active', fpState.selecting==='end');
+}
+function confirmDateFP() {
+  if (!fpState.startDate || !fpState.endDate) {
+    showToast('請選擇出發與回程日期');
+    return;
+  }
+  const fmt = d => `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+  document.getElementById('q-date').textContent = `${fmt(fpState.startDate)} – ${fmt(fpState.endDate)}`;
+  closeDateFP();
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── Navigation ──
+window.addEventListener('DOMContentLoaded', () => {
+  if (window.location.hash === '#sec-sailings') {
+    const target = document.getElementById('sec-sailings');
+    if (!target) return;
+    setTimeout(() => {
+      const top = target.getBoundingClientRect().top + window.scrollY - 88;
+      window.scrollTo({ top, behavior: 'auto' });
+    }, 50);
+  }
+});
+
+function gotoP3() {
+  window.location.href = '../P3-Cabin-Selection/index.html';
+}
+const cabinCategories = [
+  {
+    title: '內艙房',
+    image: '內艙房 圖片',
+    types: [
+      {type:'內艙', category:'11A', pax:'2 - 4', area:'145-165 平方尺 (13.5-15.3 平方米)', layout:'- 兩張單人長椅床，每張長椅上方各有一張摺疊床\n- 乾濕分離浴室\n- 玻璃門淋浴間\n- 32吋電視'},
+      {type:'豪華內艙', category:'10B, 10C & 10D', pax:'3 - 4', area:'209 平方尺 (19.4 平方米)', layout:'- 雙人床\n- 雙人梳化床\n- 乾濕分離浴室\n- 玻璃門淋浴間\n- 50吋電視\n- 隱私隔板'},
+      {type:'豪華礁景內艙', category:'10A', pax:'4', area:'209 平方尺 (19.4 平方米)', layout:'- 雙人床\n- 雙人梳化床\n- 乾濕分離浴室\n- 玻璃門淋浴間\n- 隱私隔板\n- 50吋電視\n- 窗戶可俯瞰 Discovery Reef'}
+    ]
+  },
+  {
+    title: '海景房',
+    image: '海景房 圖片',
+    types: [
+      {type:'海景客房', category:'09A', pax:'4', area:'145-165 平方尺 (13.5-15.3 平方米)', layout:'- 兩張單人長椅床，長椅上方各有一張摺疊床\n- 乾濕分離浴室\n- 玻璃門淋浴間\n- 32吋電視'},
+      {type:'豪華海景客房', category:'08A', pax:'4', area:'209 平方尺 (19.4 平方米)', layout:'- 雙人床\n- 雙人梳化床\n- 乾濕分離浴室\n- 玻璃門淋浴間\n- 隱私隔板\n- 50吋電視'}
+    ]
+  },
+  {
+    title: '陽台房',
+    image: '陽台房 圖片',
+    types: [
+      {type:'露台客房', category:'07A', pax:'4', area:'209 平方尺 (19.4 平方米)', layout:'- 兩張單人長椅床，每張長椅上方各有一張摺疊床\n- 乾濕分離浴室\n- 玻璃門淋浴間\n- 32吋電視'},
+      {type:'豪華海景露台客房', category:'06A, 06B, 06C & 06D', pax:'4', area:'253 平方尺 (23.5 平方米)', layout:'- 雙人床\n- 雙人梳化床\n- 乾濕分離浴室\n- 玻璃門淋浴間\n- 隱私隔板\n- 50吋電視'},
+      {type:'豪華園景露台客房', category:'05A & 05B', pax:'4', area:'253 平方英尺 (23.5 平方米)', layout:'- 雙人床\n- 雙人梳化床\n- 乾濕分離浴室\n- 玻璃門淋浴間\n- 隱私隔板\n- 50吋電視'},
+      {type:'豪華礁景露台客房', category:'05C', pax:'4', area:'253 平方英尺 (23.5 平方米)', layout:'- 雙人床\n- 雙人梳化床\n- 乾濕分離浴室\n- 玻璃門淋浴間\n- 隱私隔板\n- 50吋電視'}
+    ]
+  },
+  {
+    title: '禮賓級艙房',
+    image: '禮賓級艙房 圖片',
+    types: [
+      {type:'禮賓內艙家庭客房', category:'04D', pax:'6', area:'420-422 平方尺 (39-39.21 平方米)', layout:'- 主臥室配有特大雙人床\n- 雙人梳化床\n- 次臥室配有雙人床\n- 客房16750和16751提供單人床和單人椅床'},
+      {type:'禮賓園景露台客房', category:'04A & 04B', pax:'6', area:'507 平方尺 (47.1 平方米)', layout:'- 特大雙人床\n- 雙人梳化床\n- 次臥室配有雙人床\n- 私人露台\n- 隱私隔板\n- 浴室設有兩個洗手盤及玻璃淋浴間\n- 至少一部65吋電視\n- 次臥室/浴室配有淋浴、獨立入口及連接門'},
+      {type:'禮賓家庭海景露台客房', category:'03A', pax:'5', area:'1,292 平方尺 (120 平方米)', layout:'- 特大雙人床\n- 雙人梳化床\n- 下拉式單人床'},
+      {type:'禮賓家庭海景露台客房', category:'03B', pax:'6', area:'729-1,037 平方尺 (67.7-96.3 平方米)', layout:'- 主臥室配有特大雙人床\n- 雙人梳化床\n- 次臥室配有雙人床'},
+      {type:'禮賓家庭海景露台客房', category:'04C', pax:'6', area:'499-545 平方尺 (46.4-50.6 平方米)', layout:'- 主臥室配有特大雙人床\n- 雙人梳化床\n- 次臥室配有雙人床'},
+      {type:'禮賓海景套房', category:'02B', pax:'6', area:'1,053 平方尺 (97.8 平方米)', layout:'- 主臥室配有特大雙人床\n- 客廳配有雙人梳化床\n- 次臥室配有雙人床\n- 大型落地玻璃\n- 浴室設有兩個洗手盤及玻璃淋浴間\n- 迷你吧\n- 餐區\n- 至少一部65吋電視\n- 次臥室/浴室配有淋浴、獨立入口及連接門'},
+      {type:'禮賓海景套房', category:'02C', pax:'6', area:'794 平方尺 (73.8 平方米)', layout:'- 主臥室配有特大雙人床\n- 客廳配有雙人可轉換沙發\n- 次臥室配有雙人床\n- 大型落地玻璃\n- 浴室設有兩個洗手盤及玻璃淋浴間\n- 迷你吧\n- 餐區\n- 至少一部65吋電視\n- 次臥室/浴室配有淋浴、獨立入口及連接門'},
+      {type:'禮賓家庭海景套房', category:'03C', pax:'5', area:'419 平方尺 (38.9 平方米)', layout:'- 主臥室配有特大雙人床\n- 客廳配有雙人梳化床\n- 單人摺疊床\n- 乾濕分離浴室\n- 餐區\n- 迷你吧\n- 窗邊長椅\n- 至少一台65吋電視'},
+      {type:'禮賓海景陽台套房', category:'02A', pax:'6', area:'1,059 平方尺 (98.4 平方米)', layout:'- 主臥室配有特大雙人床\n- 客廳配有雙人梳化床\n- 次臥室配有雙人床\n- 大型私人露台\n- 迷你吧\n- 浴室設有兩個洗手盤及玻璃淋浴間\n- 至少一部65吋電視\n- 次臥室/浴室配有淋浴、獨立入口及連接門'},
+      {type:'禮賓一臥室套房', category:'01B', pax:'5', area:'1,156 平方尺 (107.4 平方米)', layout:'- 主臥室配有特大雙人床\n- 客廳配有雙人梳化床\n- 單人摺疊床\n- 大型落地窗\n- 浴室設有兩個洗手盤及玻璃淋浴間\n- 獨立衣帽間\n- 迷你吧\n- 餐區\n- 客廳\n- 至少一部65吋電視'},
+      {type:'禮賓一臥室套房', category:'01C', pax:'6', area:'822 平方尺 (76.4 平方米)', layout:'- 主臥室配有特大雙人床\n- 客廳配有雙人梳化床\n- 兩張單人摺疊床\n- 主浴室配有獨立浴缸\n- 主臥室內有獨立衣帽間\n- 餐區\n- 迷你吧\n- 第二浴室配有淋浴\n- 至少一部65吋電視'},
+      {type:'皇室套房', category:'01A', pax:'6', area:'2,461 平方尺 (228.6 平方米)', layout:'- 特大雙人床\n- 雙人梳發床\n- 次臥室配有雙人床\n- 私人露台連按摩浴池\n- 隱私隔板\n- 浴室設有兩個洗手盆及玻璃淋浴間\n- 至少一部65吋電視\n- 次臥室/浴室配有淋浴、獨立入口及連接門'}
+    ]
+  }
+];
+
+let currentCabinCategory = 0;
+function gotoCabin(idx) {
+  currentCabinCategory = idx;
+  renderCabinCategory(idx, 0);
+  openSheet('cabin-intro-sheet');
+}
+function renderCabinCategory(catIdx, typeIdx) {
+  const cat = cabinCategories[catIdx];
+  document.getElementById('cabin-sheet-title').textContent = cat.title;
+  document.getElementById('cabin-type-list').innerHTML = cat.types.map((item, idx) =>
+    `<button class="cabin-type-btn ${idx === typeIdx ? 'active' : ''}" onclick="renderCabinCategory(${catIdx},${idx})">${item.type}</button>`
+  ).join('');
+  const item = cat.types[typeIdx] || cat.types[0];
+  const layout = item.layout.split('\n').join('<br>');
+  document.getElementById('cabin-sheet-content').innerHTML = `
+    <div class="cabin-sheet-img">${cat.image}</div>
+    <div class="cabin-sheet-details">
+      <div class="cabin-sheet-name">${item.type}</div>
+      <div class="cabin-sheet-grid">
+        <div class="cabin-sheet-cell"><div class="cabin-sheet-label">類別</div><div class="cabin-sheet-val">${item.category}</div></div>
+        <div class="cabin-sheet-cell"><div class="cabin-sheet-label">入住人數</div><div class="cabin-sheet-val">${item.pax}</div></div>
+        <div class="cabin-sheet-cell"><div class="cabin-sheet-label">面積</div><div class="cabin-sheet-val">${item.area}</div></div>
+        <div class="cabin-sheet-cell"><div class="cabin-sheet-label">分類</div><div class="cabin-sheet-val">${cat.title}</div></div>
+      </div>
+      <div class="cabin-sheet-subtitle">配置</div>
+      <div class="cabin-sheet-text">${layout}</div>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>

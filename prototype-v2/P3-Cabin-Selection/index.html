@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=375, initial-scale=1.0">
+<title>P3 選擇艙房</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --black: #111; --g1: #333; --g2: #666; --g3: #999; --g4: #CCC; --g5: #E8E8E8; --g6: #F5F5F5;
+  --white: #FFF; --border: #DDD;
+}
+html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family: -apple-system,'PingFang TC','Helvetica Neue',sans-serif; font-size: 14px; color: var(--black); overflow-x: hidden; }
+
+/* Status bar */
+.status-bar { position: fixed; top: 0; left: 0; width: 375px; height: 44px; background: var(--white); display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 0; z-index: 300; }
+.status-bar .time { font-size: 15px; font-weight: 600; }
+.status-icons { display: flex; gap: 6px; align-items: center; }
+
+/* Nav bar - 2-line */
+.nav-bar { position: fixed; top: 44px; left: 0; width: 375px; height: 56px; background: var(--white); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--border); z-index: 300; }
+.nav-back { display: flex; align-items: center; cursor: pointer; min-width: 32px; }
+.nav-back svg { width: 10px; height: 16px; }
+.nav-center { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; }
+.nav-title { font-size: 16px; font-weight: 600; color: var(--black); line-height: 1.2; }
+.nav-subtitle { font-size: 11px; color: var(--g3); margin-top: 2px; }
+.nav-right { min-width: 64px; display:flex; justify-content:flex-end; }
+.nav-link-btn { border:none; background:none; color:var(--black); font-size:13px; font-weight:400; cursor:pointer; white-space:nowrap; }
+
+/* Price note */
+.price-note { background: transparent; padding: 10px 16px; border-bottom: none; font-size: 11px; line-height: 1.5; color: var(--g2); }
+
+/* Filter/sort bar */
+.filter-sort-bar { position: fixed; top: 100px; left: 0; width: 375px; z-index: 280; background: var(--white); border-bottom: 1px solid var(--border); display: flex; }
+.fs-btn { flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 500; color: var(--g1); cursor: pointer; border: none; background: none; border-right: 1px solid var(--border); }
+.fs-btn:last-child { border-right: none; }
+.fs-btn svg { width: 14px; height: 14px; }
+.fs-badge { background: var(--black); color: white; font-size: 10px; font-weight: 700; border-radius: 8px; padding: 1px 5px; }
+
+/* Cabin type tabs */
+.cabin-tabs { background: var(--white); display: flex; gap:8px; overflow-x: auto; scrollbar-width: none; padding:8px 12px; z-index:260; }
+.cabin-tabs.is-fixed { position:fixed; top:140px; left:0; width:375px; border-bottom:1px solid var(--border); }
+.cabin-tabs::-webkit-scrollbar { display: none; }
+.tab-btn { flex-shrink: 0; height: 30px; padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--g2); cursor: pointer; border: 1px solid var(--border); background: white; border-radius: 999px; white-space: nowrap; }
+.tab-btn.active { color: white; background:var(--black); border-color:var(--black); }
+.cabin-tabs-spacer { height:0; }
+
+/* Page content — offset for status(44) + nav(56) + filter(40) */
+.page-content { padding-top: 140px; padding-bottom: 180px; }
+
+/* Announcement */
+.notif-banner { background: var(--g1); color: var(--white); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; cursor: pointer; }
+.notif-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notif-right { display: flex; align-items: center; gap: 3px; flex-shrink: 0; font-size: 12px; color: var(--g4); }
+.notif-right svg { width: 14px; height: 14px; }
+
+/* Skeleton */
+.skeleton { display: none; padding: 8px 12px; flex-direction: column; gap: 10px; }
+.skeleton.show { display: flex; }
+.skel-card { background: white; border-radius: 12px; overflow: hidden; height: 110px; display: flex; }
+.skel-img { width: 120px; background: var(--g5); animation: shimmer 1.2s infinite; flex-shrink: 0; }
+.skel-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.skel-line { height: 12px; border-radius: 4px; background: var(--g5); animation: shimmer 1.2s infinite; }
+@keyframes shimmer { 0%,100%{background:var(--g5)} 50%{background:var(--g4)} }
+
+/* Cabin list */
+.cabin-list { padding: 8px 12px; display: flex; flex-direction: column; gap: 10px; }
+
+/* ── Left-right cabin card ── */
+.cabin-card { background: var(--white); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); display: flex; min-height: 124px; cursor:pointer; }
+.cabin-card.soldout { opacity: 0.65; }
+
+.card-left { width: 108px; flex-shrink: 0; background: var(--g5); position: relative; cursor: pointer; }
+.card-left-img { width: 100%; height: 100%; background: repeating-linear-gradient(135deg,var(--g5),var(--g5) 10px,var(--g6) 10px,var(--g6) 20px); }
+.photo-count { position: absolute; left: 8px; bottom: 8px; background: rgba(0,0,0,0.55); color: white; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 8px; display: flex; align-items: center; gap: 3px; }
+.soldout-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.5); display: flex; align-items: center; justify-content: center; }
+.soldout-badge { background: var(--g2); color: white; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 14px; }
+
+.card-right { flex: 1; padding: 10px; display: flex; flex-direction: column; gap: 5px; min-width: 0; position:relative; }
+.card-tag { position:absolute; top:8px; right:8px; font-size:10px; font-weight:700; color:var(--g1); background:var(--g6); border:1px solid var(--g5); border-radius:4px; padding:2px 6px; white-space:nowrap; }
+.card-tag.coming-soon-tag { display:flex; flex-direction:column; align-items:center; line-height:1.25; }
+.card-name { font-size: 13px; font-weight: 700; color: var(--black); line-height: 1.4; }
+.card-links { display: flex; gap: 10px; flex-wrap: wrap; }
+.card-link { font-size: 11px; color: var(--g1); text-decoration: underline; cursor: pointer; }
+.card-features { display: flex; flex-direction: column; gap: 2px; }
+.card-feature-item { font-size: 11px; color: var(--g2); display: flex; align-items: center; gap: 4px; }
+.card-feature-item::before { content: '·'; color: var(--g4); font-size: 14px; line-height: 1; }
+.service-link { border:none; background:none; padding:0; font-size:11px; color:var(--black); text-decoration:underline; cursor:pointer; font-weight:600; text-align:left; }
+.card-feature-item.system-dispatch { gap:2px; }
+.info-icon-btn { width:14px; height:14px; border:1px solid var(--g3); color:var(--g2); background:white; border-radius:50%; font-size:9px; font-weight:700; line-height:12px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; margin-left:0; padding:0; }
+.card-bottom-row { margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.card-price { font-size: 11px; color: var(--g3); white-space:nowrap; }
+.card-price strong { font-size: 14px; font-weight: 700; color: var(--black); }
+.card-select-btn { padding: 7px 14px; background: var(--black); color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink:0; }
+.card-select-btn.disabled { background: var(--g5); color: var(--g3); cursor: not-allowed; }
+.coming-soon-status { display:flex; flex-direction:column; align-items:center; line-height:1.25; }
+.coming-soon-status span:first-child { font-size:11px; }
+.coming-soon-status span:last-child { font-size:12px; }
+
+/* ── Bottom fixed area ── */
+.bottom-area { position: fixed; bottom: 0; left: 0; width: 375px; background: var(--white); border-top: 1px solid var(--border); z-index: 300; }
+
+/* Selected bar (collapsible) */
+.sel-bar { display: none; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--g5); cursor: pointer; background: var(--g6); gap:10px; }
+.sel-bar.show { display: flex; }
+.sel-bar-text { font-size: 13px; font-weight: 400; color: var(--black); flex: 1; display:flex; align-items:center; gap:6px; min-width:0; }
+.sel-label { flex-shrink:0; color:var(--g1); }
+.sel-name-highlight { display:inline-block; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:7px 10px; border-radius:8px; background:#d6d6d6; color:var(--black); font-weight:600; vertical-align:middle; text-align:center; }
+.sel-plus { color:var(--g2); flex-shrink:0; }
+.sel-bar-arrow { width:28px; height:28px; display:flex; align-items:center; justify-content:center; color:var(--g2); flex-shrink:0; transition:transform .2s; }
+.sel-bar-arrow.open { transform:rotate(180deg); }
+.sel-bar-arrow svg { width:16px; height:16px; }
+
+/* Expanded detail panel */
+.sel-expand { display: none; border-bottom: 1px solid var(--g5); background: white; overflow: hidden; }
+.sel-expand.show { display: block; }
+.sel-room-block { padding: 12px 16px; border-bottom: 1px solid var(--g6); }
+.sel-room-block:last-child { border-bottom: none; }
+.sel-room-label { font-size: 11px; font-weight: 600; color: var(--g3); margin-bottom: 4px; }
+.sel-room-name { font-size: 13px; font-weight: 600; color: var(--black); margin-bottom: 3px; }
+.sel-room-meta { font-size: 12px; color: var(--g3); margin-bottom: 2px; }
+.sel-room-price { font-size: 13px; font-weight: 700; color: var(--black); }
+
+/* CTA row */
+.bottom-cta-row { padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 16px)); }
+.bottom-cta-row::before { content: attr(data-room-reminder); display:block; font-size:12px; font-weight:600; color:var(--g2); margin-bottom:6px; }
+.bottom-cta { width: 100%; height: 50px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; }
+.bottom-cta.prompt { background: var(--g5); color: var(--g3); cursor: not-allowed; }
+.bottom-cta.active { background: var(--g1); color: white; }
+.bottom-cta.confirm { background: var(--black); color: white; }
+
+/* Overlay */
+.overlay { display: none; position: fixed; top: 0; left: 0; width: 375px; height: 100%; background: rgba(0,0,0,0.5); z-index: 400; }
+.overlay.active { display: block; }
+
+/* Bottom sheets */
+.bottom-sheet { position: fixed; bottom: -100%; left: 0; width: 375px; background: var(--white); border-radius: 20px 20px 0 0; z-index: 401; transition: bottom 0.3s ease; max-height: 90vh; overflow-y: auto; }
+.bottom-sheet.open { bottom: 0; }
+.full-sheet { height:100vh; max-height:100vh; border-radius:0; display:flex; flex-direction:column; overflow:hidden; }
+.full-sheet .sheet-handle { display:none; }
+.full-sheet-body { flex:1; overflow-y:auto; background:white; }
+.intro-sheet { height:88vh; max-height:88vh; display:flex; flex-direction:column; overflow:hidden; }
+.intro-sheet-body { flex:1; overflow-y:auto; background:white; }
+.overview-intro { padding:16px; font-size:13px; line-height:1.7; color:var(--g2); border-bottom:1px solid var(--g5); }
+.overview-list { padding:4px 16px 20px; }
+.overview-item { padding:14px 0; border-bottom:1px solid var(--g5); }
+.overview-name { font-size:15px; font-weight:700; color:var(--black); margin-bottom:6px; }
+.overview-meta { font-size:12px; color:var(--g2); line-height:1.7; }
+.overview-config { font-size:13px; color:var(--g1); line-height:1.7; margin-top:6px; }
+.cabin-sheet-tabs{position:sticky;top:0;background:white;border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none;z-index:2;width:100%;padding:12px 16px;gap:8px;}
+.cabin-sheet-tabs::-webkit-scrollbar{display:none;}
+.cabin-type-list{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;background:white;}
+.cabin-type-list::-webkit-scrollbar{display:none;}
+.cabin-type-btn{flex:0 0 auto;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:white;color:var(--g2);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.cabin-type-btn.active{background:var(--black);border-color:var(--black);color:white;}
+.cabin-sheet-content{display:none;background:#f6f6f6;}
+.cabin-sheet-content.active{display:block;}
+.cabin-sheet-img{width:100%;aspect-ratio:4/3;background:linear-gradient(135deg,#ddd,#c0c0c0);display:flex;align-items:center;justify-content:center;color:#999;font-size:13px;}
+.cabin-sheet-details{background:white;padding:16px;margin-bottom:8px;}
+.cabin-sheet-name{font-size:18px;font-weight:700;color:var(--black);line-height:1.35;margin-bottom:12px;}
+.cabin-sheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px;}
+.cabin-sheet-cell{background:white;padding:12px 14px;}
+.cabin-sheet-label{font-size:11px;color:var(--g3);margin-bottom:4px;}
+.cabin-sheet-val{font-size:15px;font-weight:700;color:var(--black);}
+.cabin-sheet-subtitle{font-size:13px;font-weight:700;color:var(--black);margin-bottom:6px;}
+.cabin-sheet-text{font-size:13px;color:var(--g2);line-height:1.7;}
+.sheet-handle { width: 36px; height: 4px; background: var(--g4); border-radius: 2px; margin: 12px auto 0; }
+.sheet-header { position: relative; display: flex; align-items: center; justify-content: center; height: 52px; border-bottom: 1px solid var(--border); padding: 0 48px; flex-shrink: 0; }
+.sheet-close { position: absolute; left: 12px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.sheet-title { font-size: 16px; font-weight: 600; }
+.sheet-footer { padding: 12px 16px calc(12px + env(safe-area-inset-bottom,16px)); display: flex; gap: 10px; border-top: 1px solid var(--border); position: sticky; bottom: 0; background: white; }
+.sh-clear { flex: 1; height: 48px; border: 1px solid var(--border); border-radius: 12px; background: white; font-size: 15px; cursor: pointer; }
+.sh-apply { flex: 2; height: 48px; border: none; border-radius: 12px; background: var(--black); color: white; font-size: 15px; font-weight: 600; cursor: pointer; }
+
+/* Filter sheet */
+.filter-section { padding: 14px 20px; border-bottom: 1px solid var(--g5); }
+.filter-sec-title { font-size: 12px; font-weight: 600; color: var(--g3); margin-bottom: 10px; letter-spacing: 0.5px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.fchip { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); font-size: 13px; cursor: pointer; color: var(--g1); }
+.fchip.on { background: var(--black); color: white; border-color: var(--black); }
+.filter-checkbox-row{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--g1);}
+.filter-checkbox-row input{width:18px;height:18px;accent-color:var(--black);}
+
+/* Detail sheet */
+.detail-row { padding: 12px 20px; border-bottom: 1px solid var(--g5); }
+.detail-row:last-child { border-bottom: none; }
+.detail-label { font-size: 12px; color: var(--g3); margin-bottom: 4px; }
+.detail-val { font-size: 14px; color: var(--black); line-height: 1.6; }
+
+/* Room selection sheet */
+.floor-select-row { position:relative; display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--g5); flex-shrink:0; }
+.floor-label-main { font-size:14px; font-weight:600; color:var(--black); }
+.floor-select-btn { height:34px; padding:0 12px; border:1px solid var(--border); border-radius:8px; background:white; font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:8px; line-height:1; }
+.floor-menu { position:absolute; right:16px; top:50px; background:white; border:1px solid var(--border); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,0.12); display:none; z-index:4; overflow:hidden; }
+.floor-menu.open { display:block; }
+.floor-option { padding:10px 18px; font-size:13px; cursor:pointer; white-space:nowrap; border-bottom:1px solid var(--g6); }
+.floor-option:last-child { border-bottom:none; }
+
+/* Deck plan - tall */
+.deck-plan { margin: 12px 16px; height: 50vh; min-height: 310px; background: var(--g5); border-radius: 12px; overflow: hidden; position: relative; flex-shrink: 0; }
+.deck-canvas { position:absolute; inset:0; }
+.deck-plan .ph { position:absolute; inset:0; background:#d9d9d9; opacity:1; }
+.deck-label { position: absolute; top: 10px; left: 14px; font-size: 12px; color: var(--g2); font-weight: 600; background: rgba(255,255,255,0.85); padding: 2px 8px; border-radius: 4px; }
+.deck-hint { position: absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-size: 12px; color: var(--g3); text-align: center; line-height: 1.5; }
+.deck-zoom { position:absolute; right:10px; bottom:10px; display:flex; gap:6px; z-index:3; }
+.deck-zoom button { width:32px; height:32px; border-radius:8px; border:1px solid var(--border); background:white; font-size:18px; font-weight:700; cursor:default; }
+
+/* Room grid */
+.room-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; padding: 0 16px 12px; flex-shrink: 0; }
+.room-btn { height: 44px; border-radius: 8px; border: 1px solid var(--border); background: white; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--black); }
+.room-btn.selected { background: var(--black); color: white; border-color: var(--black); }
+.room-btn.unavailable { background: var(--g6); color: var(--g4); border-color: var(--g5); cursor: not-allowed; }
+
+/* Room confirm row */
+.room-confirm-wrap { padding: 10px 16px calc(16px + env(safe-area-inset-bottom,16px)); flex-shrink: 0; position:sticky; bottom:0; background:white; border-top:1px solid var(--border); }
+.room-confirm-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; cursor:pointer; }
+.room-confirm-info { font-size: 13px; color: var(--g2); min-height: 18px; flex:1; }
+.room-confirm-price { font-size:16px; font-weight:700; color:var(--black); white-space:nowrap; }
+.room-confirm-arrow { width:24px; height:24px; display:flex; align-items:center; justify-content:center; color:var(--g2); transition:transform .2s; }
+.room-confirm-arrow.open { transform:rotate(180deg); }
+.price-breakdown { display:none; padding:8px 0 10px; border-top:1px solid var(--g5); margin-top:6px; }
+.price-breakdown.show { display:block; }
+.price-breakdown-row { display:flex; justify-content:space-between; font-size:12px; color:var(--g2); line-height:1.9; }
+.price-breakdown-row span:last-child { text-align:right; color:var(--black); }
+
+/* Sys dispatch */
+.sys-dispatch-box { margin: 16px; background: var(--g6); border-radius: 12px; padding: 16px; text-align: center; }
+.sys-placeholder { width:80px; height:80px; margin:0 auto 10px; border-radius:12px; background:var(--g5); }
+.sys-dispatch-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.sys-dispatch-sub { font-size: 13px; color: var(--g2); }
+</style>
+</head>
+<body>
+
+<!-- Status Bar -->
+<div class="status-bar">
+  <span class="time">9:41</span>
+  <div class="status-icons">
+    <svg width="17" height="12" viewBox="0 0 17 12" fill="none"><rect x="0" y="6" width="3" height="6" rx="1" fill="#111"/><rect x="4.5" y="4" width="3" height="8" rx="1" fill="#111"/><rect x="9" y="2" width="3" height="10" rx="1" fill="#111"/><rect x="13.5" y="0" width="3" height="12" rx="1" fill="#111"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 9.5V11.5" stroke="#111" stroke-width="2" stroke-linecap="round"/><path d="M5.5 7.5C6.4 6.6 7 6.2 8 6.2C9 6.2 9.6 6.6 10.5 7.5" stroke="#111" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M3 5C4.6 3.4 6.2 2.5 8 2.5C9.8 2.5 11.4 3.4 13 5" stroke="#111" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+    <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="#111" stroke-opacity="0.35"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#111"/><path d="M23 4V8C23.8 7.5 24.5 6.8 24.5 6C24.5 5.2 23.8 4.5 23 4Z" fill="#111" fill-opacity="0.4"/></svg>
+  </div>
+</div>
+
+<!-- Nav Bar (2-line) -->
+<div class="nav-bar">
+  <div class="nav-back" onclick="window.location.href='../P2-Cruise-Details/index.html'">
+    <svg viewBox="0 0 10 16" fill="none"><path d="M8.5 1L1.5 8L8.5 15" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="nav-center">
+    <div class="nav-title">選擇艙房(2房)</div>
+    <div class="nav-subtitle" id="nav-subtitle">2026/10/22　大人 4 位</div>
+  </div>
+  <div class="nav-right"></div>
+</div>
+
+<!-- Filter / Sort Bar -->
+<div class="filter-sort-bar">
+  <button class="fs-btn" onclick="openSheet('sort-sheet')">
+    <svg viewBox="0 0 14 14" fill="none"><path d="M1 4H13M3 7H11M5 10H9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span id="sort-label">排序</span>
+    <svg viewBox="0 0 8 5" fill="none" width="8" height="5"><path d="M1 1L4 4L7 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <button class="fs-btn" onclick="openSheet('filter-sheet')">
+    <svg viewBox="0 0 14 14" fill="none"><path d="M1 3H13L9 8V13L5 11V8L1 3Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    篩選
+    <span class="fs-badge" id="filter-badge" style="display:none;">2</span>
+  </button>
+</div>
+
+<!-- Page Content -->
+<div class="page-content">
+
+  <!-- Announcement -->
+  <div class="notif-banner" id="notif-banner" onclick="openSheet('notice-sheet')">
+    <div class="notif-text">春節期間（2/6–2/12）客服受理時間調整，急件請來電洽詢</div>
+    <div class="notif-right">
+      詳情
+      <svg viewBox="0 0 14 14" fill="none"><path d="M5 3L10 7L5 11" stroke="#CCC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+
+  <!-- Cabin Type Tabs -->
+  <div class="cabin-tabs">
+    <button class="tab-btn active" onclick="switchTab('all',this)">全部艙房</button>
+    <button class="tab-btn" onclick="switchTab('interior',this)">內艙房</button>
+    <button class="tab-btn" onclick="switchTab('ocean',this)">海景房</button>
+    <button class="tab-btn" onclick="switchTab('verandah',this)">陽台房</button>
+    <button class="tab-btn" onclick="switchTab('concierge',this)">禮賓級艙房</button>
+  </div>
+  <div class="cabin-tabs-spacer" id="cabin-tabs-spacer"></div>
+
+  <!-- Price Note -->
+  <div class="price-note">此頁顯示價格為每間艙房價格，且價格不包括稅項，最終價格依付款頁面為準。</div>
+
+  <!-- Skeleton -->
+  <div class="skeleton show" id="skeleton">
+    <div class="skel-card"><div class="skel-img"></div><div class="skel-body"><div class="skel-line" style="width:70%"></div><div class="skel-line" style="width:50%"></div><div class="skel-line" style="width:60%"></div></div></div>
+    <div class="skel-card"><div class="skel-img"></div><div class="skel-body"><div class="skel-line" style="width:65%"></div><div class="skel-line" style="width:45%"></div><div class="skel-line" style="width:55%"></div></div></div>
+  </div>
+
+  <!-- Cabin List -->
+  <div class="cabin-list" id="cabin-list" style="display:none;">
+
+    <!-- Card 1: 10B 豪華內艙 -->
+    <div class="cabin-card" data-type="interior" data-status="available" id="card-0" onclick="openCabinIntroFromCard('10B')">
+      <div class="card-left">
+        <div class="card-left-img"></div>
+        <div class="photo-count">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="0.5" y="2" width="9" height="7" rx="1.5" stroke="white" stroke-width="1"/><circle cx="5" cy="5.5" r="1.5" stroke="white" stroke-width="1"/></svg>+3
+        </div>
+      </div>
+      <div class="card-right">
+        <div class="card-tag">可樂獨家</div>
+        <div class="card-name">10B－豪華內艙房</div>
+        <div class="card-links">
+          <span class="card-link" onclick="event.stopPropagation();openDetail('plan','10B・豪華內艙')">查看方案詳情</span>
+          <span class="card-link" onclick="event.stopPropagation();goCabinIntro('10B')">房型介紹</span>
+        </div>
+        <div class="card-features">
+          <div class="card-feature-item">立即確認</div>
+          <div class="card-feature-item">可自選房號</div>
+          <div class="card-feature-item">有條件取消</div>
+          <button class="service-link" onclick="event.stopPropagation();openServicesSheet()">含其他服務</button>
+        </div>
+        <div class="card-bottom-row">
+          <div class="card-price"><strong>$45,800</strong> 起</div>
+          <button class="card-select-btn" id="btn-0" onclick="event.stopPropagation();selectCabin(0,'自選房號','10B－豪華內艙房','45,800')">選擇</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: 08A 豪華海景 -->
+    <div class="cabin-card" data-type="ocean" data-status="available" id="card-1" onclick="openCabinIntroFromCard('08A')">
+      <div class="card-left">
+        <div class="card-left-img"></div>
+        <div class="photo-count">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="0.5" y="2" width="9" height="7" rx="1.5" stroke="white" stroke-width="1"/><circle cx="5" cy="5.5" r="1.5" stroke="white" stroke-width="1"/></svg>+2
+        </div>
+      </div>
+      <div class="card-right">
+        <div class="card-tag">吃到飽專案</div>
+        <div class="card-name">08A－豪華海景客房</div>
+        <div class="card-links">
+          <span class="card-link" onclick="event.stopPropagation();openDetail('plan','08A・豪華海景客房')">查看方案詳情</span>
+          <span class="card-link" onclick="event.stopPropagation();goCabinIntro('08A')">房型介紹</span>
+        </div>
+        <div class="card-features">
+          <div class="card-feature-item">立即確認</div>
+          <div class="card-feature-item system-dispatch">系統配發<button class="info-icon-btn" onclick="event.stopPropagation();openSheet('gty-info-sheet')">i</button></div>
+          <div class="card-feature-item">不可退改</div>
+        </div>
+        <div class="card-bottom-row">
+          <div class="card-price"><strong>$55,000</strong> 起</div>
+          <button class="card-select-btn" id="btn-1" onclick="event.stopPropagation();selectCabin(1,'系統配發','08A－豪華海景客房','55,000')">選擇</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: 06A 豪華露台 -->
+    <div class="cabin-card" data-type="verandah" data-status="available" id="card-2" onclick="openCabinIntroFromCard('06A')">
+      <div class="card-left">
+        <div class="card-left-img"></div>
+        <div class="photo-count">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="0.5" y="2" width="9" height="7" rx="1.5" stroke="white" stroke-width="1"/><circle cx="5" cy="5.5" r="1.5" stroke="white" stroke-width="1"/></svg>+4
+        </div>
+      </div>
+      <div class="card-right">
+        <div class="card-tag">船司直營</div>
+        <div class="card-name">06A－豪華海景露台客房</div>
+        <div class="card-links">
+          <span class="card-link" onclick="event.stopPropagation();openDetail('plan','06A・豪華海景露台客房')">查看方案詳情</span>
+          <span class="card-link" onclick="event.stopPropagation();goCabinIntro('06A')">房型介紹</span>
+        </div>
+        <div class="card-features">
+          <div class="card-feature-item">48 小時確認</div>
+          <div class="card-feature-item">可自選房號</div>
+          <div class="card-feature-item">有條件取消</div>
+        </div>
+        <div class="card-bottom-row">
+          <div class="card-price"><strong>$67,600</strong> 起</div>
+          <button class="card-select-btn" id="btn-2" onclick="event.stopPropagation();selectCabin(2,'自選房號','06A－豪華海景露台客房','67,600')">選擇</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: 04A 禮賓園景 -->
+    <div class="cabin-card" data-type="concierge" data-status="available" id="card-3" onclick="openCabinIntroFromCard('04A')">
+      <div class="card-left">
+        <div class="card-left-img"></div>
+        <div class="photo-count">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="0.5" y="2" width="9" height="7" rx="1.5" stroke="white" stroke-width="1"/><circle cx="5" cy="5.5" r="1.5" stroke="white" stroke-width="1"/></svg>+5
+        </div>
+      </div>
+      <div class="card-right">
+        <div class="card-tag">可樂獨家</div>
+        <div class="card-name">04A－禮賓園景露台客房</div>
+        <div class="card-links">
+          <span class="card-link" onclick="event.stopPropagation();openDetail('plan','04A・禮賓園景露台客房')">查看方案詳情</span>
+          <span class="card-link" onclick="event.stopPropagation();goCabinIntro('04A')">房型介紹</span>
+        </div>
+        <div class="card-features">
+          <div class="card-feature-item">立即確認</div>
+          <div class="card-feature-item">可自選房號</div>
+          <div class="card-feature-item">有條件取消</div>
+          <button class="service-link" onclick="event.stopPropagation();openServicesSheet()">含其他服務</button>
+        </div>
+        <div class="card-bottom-row">
+          <div class="card-price"><strong>$117,800</strong> 起</div>
+          <button class="card-select-btn" id="btn-3" onclick="event.stopPropagation();selectCabin(3,'自選房號','04A－禮賓園景露台客房','117,800')">選擇</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5: 03A 禮賓家庭海景 即將開賣 -->
+    <div class="cabin-card" data-type="concierge" data-status="upcoming" id="card-4" onclick="openCabinIntroFromCard('04A')">
+      <div class="card-left">
+        <div class="card-left-img"></div>
+        <div class="photo-count">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="0.5" y="2" width="9" height="7" rx="1.5" stroke="white" stroke-width="1"/><circle cx="5" cy="5.5" r="1.5" stroke="white" stroke-width="1"/></svg>+4
+        </div>
+      </div>
+      <div class="card-right">
+        <div class="card-tag coming-soon-tag"><span>23:59</span><span>即將開賣</span></div>
+        <div class="card-name">03A－禮賓家庭海景套房</div>
+        <div class="card-links">
+          <span class="card-link" onclick="event.stopPropagation();goCabinIntro('04A')">房型介紹</span>
+        </div>
+        <div class="card-features">
+          <div class="card-feature-item">
+            <span class="coming-soon-status"><span>23:59</span><span>即將開賣</span></span>
+          </div>
+        </div>
+        <div class="card-bottom-row">
+          <div class="card-price"><strong>$89,900</strong> 起</div>
+          <button class="card-select-btn disabled" disabled><span class="coming-soon-status"><span>23:59</span><span>即將開賣</span></span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5: 01A 皇室套房 已售完 -->
+    <div class="cabin-card soldout" data-type="concierge" data-status="soldout" id="card-5" onclick="openCabinIntroFromCard('01A')">
+      <div class="card-left">
+        <div class="card-left-img"></div>
+        <div class="soldout-overlay"><div class="soldout-badge">已售完</div></div>
+      </div>
+      <div class="card-right">
+        <div class="card-tag">船司直營</div>
+        <div class="card-name">01A－禮賓皇室套房</div>
+        <div class="card-links">
+          <span class="card-link" onclick="event.stopPropagation();goCabinIntro('01A')">房型介紹</span>
+        </div>
+        <div class="card-features">
+          <div class="card-feature-item" style="color:var(--g4);">已售完</div>
+        </div>
+        <div class="card-bottom-row">
+          <div class="card-price"><strong style="color:var(--g4);">TBD</strong> 起</div>
+          <button class="card-select-btn disabled" disabled>已售完</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end cabin-list -->
+</div><!-- end page-content -->
+
+<!-- ── Bottom Fixed Area ── -->
+<div class="bottom-area" id="bottom-area">
+  <!-- Selected bar (collapsible) -->
+  <div class="sel-bar" id="sel-bar" onclick="toggleSelExpand()">
+    <div class="sel-bar-text" id="sel-bar-text">—</div>
+    <div class="sel-bar-arrow" id="sel-bar-arrow">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+  <!-- Expanded detail panel -->
+  <div class="sel-expand" id="sel-expand"></div>
+  <!-- CTA -->
+  <div class="bottom-cta-row" data-room-reminder="房間 1（2 大人）">
+    <button class="bottom-cta prompt" id="bottom-cta" onclick="handleCTA()" disabled>請選擇房間 1 艙房</button>
+  </div>
+</div>
+
+<!-- ═══ 房型介紹 Full Sheet（同 P2 艙房介紹） ═══ -->
+<div class="bottom-sheet intro-sheet" id="cabin-intro-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close" onclick="closeAllSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-title" id="cabin-intro-title">內艙房</div>
+  </div>
+  <div class="intro-sheet-body">
+    <div class="cabin-sheet-tabs cabin-type-list" id="cabin-type-list"></div>
+    <div class="cabin-sheet-content active" id="cabin-intro-content"></div>
+  </div>
+</div>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay" onclick="closeAllSheets()"></div>
+
+<!-- ═══ 公告詳情 Sheet ═══ -->
+<div class="bottom-sheet" id="notice-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close" onclick="closeAllSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-title">公告詳情</div>
+  </div>
+  <div style="padding:16px 20px 28px;font-size:14px;line-height:1.8;color:var(--g1);">
+    春節期間（2/6–2/12）客服受理時間調整，急件請來電洽詢。若需確認訂位、付款、旅客資料或特殊需求，建議提早與客服聯繫，以利後續作業安排。
+  </div>
+</div>
+
+<!-- ═══ Sort Sheet ═══ -->
+<div class="bottom-sheet" id="sort-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close" onclick="closeAllSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-title">商品排序</div>
+  </div>
+  <div style="cursor:pointer;padding:16px 20px;border-bottom:1px solid #f5f5f5;display:flex;align-items:center;justify-content:space-between;" onclick="setSort('低→高',this)">
+    <span style="font-size:15px;">價錢低 → 高</span>
+    <svg id="sort-check-0" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div style="cursor:pointer;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;" onclick="setSort('高→低',this)">
+    <span style="font-size:15px;">價錢高 → 低</span>
+    <svg id="sort-check-1" width="18" height="18" viewBox="0 0 18 18" fill="none" style="opacity:0"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div style="height:20px;"></div>
+</div>
+
+<!-- ═══ Filter Sheet ═══ -->
+<div class="bottom-sheet" id="filter-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close" onclick="closeAllSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-title">篩選條件</div>
+  </div>
+  <div class="filter-section">
+    <div class="filter-sec-title">產品類型</div>
+    <div class="chip-row">
+      <div class="fchip" onclick="this.classList.toggle('on')">可樂獨家</div>
+      <div class="fchip" onclick="this.classList.toggle('on')">吃到飽專案</div>
+      <div class="fchip" onclick="this.classList.toggle('on')">船司直營</div>
+    </div>
+  </div>
+  <div class="filter-section">
+    <div class="filter-sec-title">確認與退改</div>
+    <div class="chip-row">
+      <div class="fchip" onclick="this.classList.toggle('on')">立即確認</div>
+      <div class="fchip" onclick="this.classList.toggle('on')">有條件取消</div>
+    </div>
+  </div>
+  <div class="filter-section">
+    <div class="filter-sec-title">房號選擇</div>
+    <div class="chip-row">
+      <div class="fchip" onclick="this.classList.toggle('on')">可自選房號</div>
+      <div class="fchip" onclick="this.classList.toggle('on')">含其他服務</div>
+    </div>
+  </div>
+  <div class="filter-section">
+    <div class="filter-sec-title">商品狀態</div>
+    <div class="chip-row">
+      <label class="filter-checkbox-row"><input type="checkbox" id="available-filter" onchange="applyAvailableFilter()">可訂購</label>
+    </div>
+  </div>
+  <div style="height:70px;"></div>
+  <div class="sheet-footer">
+    <button class="sh-clear" onclick="clearFilters()">清除條件</button>
+    <button class="sh-apply" onclick="applyAvailableFilter(); closeAllSheets()">套用篩選</button>
+  </div>
+</div>
+
+<!-- ═══ 方案詳情 / 房型介紹 Sheet ═══ -->
+<div class="bottom-sheet" id="detail-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close" onclick="closeAllSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-title" id="detail-title">方案詳情</div>
+  </div>
+  <div id="detail-body"></div>
+</div>
+
+<!-- ═══ 艙房介紹總覽 Full Sheet ═══ -->
+<div class="bottom-sheet full-sheet" id="cabin-overview-sheet">
+  <div class="sheet-header">
+    <div class="sheet-close" onclick="closeAllSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-title">艙房介紹</div>
+  </div>
+  <div class="full-sheet-body">
+    <div class="overview-intro">迪士尼探險號擁有獨特的客房風格，提供 24 小時客房服務。以下依測試資料列出房型分類、入住人數、面積與配置。</div>
+    <div class="overview-list" id="overview-list"></div>
+  </div>
+</div>
+
+<!-- ═══ 含其他服務 Sheet ═══ -->
+<div class="bottom-sheet" id="services-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close" onclick="closeAllSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-title">含其他服務</div>
+  </div>
+  <div class="detail-row"><div class="detail-val">船上基本 Wi-Fi</div></div>
+  <div class="detail-row"><div class="detail-val">指定餐廳餐食</div></div>
+  <div class="detail-row"><div class="detail-val">精選無酒精飲品</div></div>
+  <div class="detail-row"><div class="detail-val">船上娛樂活動</div></div>
+  <div class="detail-row"><div class="detail-val">客房清潔服務</div></div>
+  <div style="height:20px;"></div>
+</div>
+
+<!-- ═══ GTY 系統配發說明 Sheet ═══ -->
+<div class="bottom-sheet" id="gty-info-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close" onclick="closeAllSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-title">系統配發說明</div>
+  </div>
+  <div class="detail-row">
+    <div class="detail-val">GTY「郵輪保證艙房」－保證可預訂所選房種（包括視野有遮擋的房間），艙房號碼、層數及位置將由郵輪公司系統派發，客人不可要求或異議。</div>
+  </div>
+  <div style="height:20px;"></div>
+</div>
+
+<!-- ═══ 選擇房號 Sheet ═══ -->
+<div class="bottom-sheet" id="room-select-sheet" style="display:flex;flex-direction:column;height:94vh;max-height:94vh;overflow-y:auto;">
+  <div class="sheet-handle" style="flex-shrink:0;"></div>
+  <div class="sheet-header" style="flex-shrink:0;">
+    <div class="sheet-close" onclick="closeAllSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div>
+      <div class="sheet-title" id="room-sheet-title">選擇房號</div>
+    </div>
+  </div>
+
+  <!-- Floor selector -->
+  <div class="floor-select-row">
+    <div class="floor-label-main">樓層：</div>
+    <button class="floor-select-btn" onclick="toggleFloorMenu()" id="floor-select-btn"><span>第 10 層</span><span>⌄</span></button>
+    <div class="floor-menu" id="floor-menu">
+      <div class="floor-option" onclick="setFloor(9)">第 9 層</div>
+      <div class="floor-option" onclick="setFloor(10)">第 10 層</div>
+      <div class="floor-option" onclick="setFloor(11)">第 11 層</div>
+      <div class="floor-option" onclick="setFloor(12)">第 12 層</div>
+      <div class="floor-option" onclick="setFloor(13)">第 13 層</div>
+      <div class="floor-option" onclick="setFloor(15)">第 15 層</div>
+      <div class="floor-option" onclick="setFloor(16)">第 16 層</div>
+      <div class="floor-option" onclick="setFloor(17)">第 17 層</div>
+      <div class="floor-option" onclick="setFloor(18)">第 18 層</div>
+    </div>
+  </div>
+
+  <!-- Deck plan -->
+  <div class="deck-plan" id="deck-plan">
+    <div class="deck-canvas" id="deck-canvas">
+      <div class="ph"></div>
+      <div class="deck-label" id="deck-plan-label">第 10 層甲板平面圖</div>
+      <div class="deck-hint">甲板平面圖示意</div>
+    </div>
+    <div class="deck-zoom">
+      <button>−</button>
+      <button>＋</button>
+    </div>
+  </div>
+
+  <!-- Room grid -->
+  <div class="room-grid" id="room-grid"></div>
+
+  <!-- Confirm -->
+  <div class="room-confirm-wrap">
+    <div class="room-confirm-top" onclick="toggleRoomPriceBreakdown()">
+      <div class="room-confirm-info" id="selected-room-info">尚未選擇房號</div>
+      <div class="room-confirm-price" id="room-total-price">TWD 59,950</div>
+      <div class="room-confirm-arrow" id="room-price-arrow">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="price-breakdown" id="room-price-breakdown">
+      <div class="price-breakdown-row"><span>乘客 1（大人）</span><span>TWD 27,500</span></div>
+      <div class="price-breakdown-row"><span>乘客 2（小孩）</span><span>TWD 27,500</span></div>
+      <div class="price-breakdown-row"><span>稅費及其他費用</span><span>TWD 4,950</span></div>
+    </div>
+    <button id="confirm-room-btn" style="width:100%;height:50px;background:#ccc;color:white;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:not-allowed;" disabled onclick="confirmRoomSelection()">確認</button>
+  </div>
+</div>
+
+<!-- ═══ 系統配發確認 Sheet ═══ -->
+<div class="bottom-sheet" id="sys-dispatch-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close" onclick="closeAllSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-title">確認艙房</div>
+  </div>
+  <div class="sys-dispatch-box">
+    <div class="sys-placeholder"></div>
+    <div class="sys-dispatch-title">此方案為系統自動配發房號</div>
+    <div class="sys-dispatch-sub">系統將於訂單確認後自動分配最佳房號，無法預先選擇樓層與房號</div>
+  </div>
+  <div style="padding:12px 16px;">
+    <div style="background:#f5f5f5;border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+      <div style="font-size:12px;color:#999;margin-bottom:4px;">已選艙房</div>
+      <div style="font-size:15px;font-weight:600;" id="sys-cabin-name">—</div>
+      <div style="font-size:13px;color:#666;margin-top:2px;">房號：系統配發</div>
+    </div>
+  </div>
+  <div class="room-confirm-wrap">
+    <div class="room-confirm-top" onclick="toggleSysPriceBreakdown()">
+      <div class="room-confirm-info">系統配發</div>
+      <div class="room-confirm-price" id="sys-total-price">TWD 59,950</div>
+      <div class="room-confirm-arrow" id="sys-price-arrow">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="price-breakdown" id="sys-price-breakdown">
+      <div class="price-breakdown-row"><span>乘客 1（大人）</span><span>TWD 27,500</span></div>
+      <div class="price-breakdown-row"><span>乘客 2（小孩）</span><span>TWD 27,500</span></div>
+      <div class="price-breakdown-row"><span>稅費及其他費用</span><span>TWD 4,950</span></div>
+    </div>
+    <button style="width:100%;height:50px;background:#111;color:white;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;" onclick="confirmSysDispatch()">確認選擇此艙房</button>
+  </div>
+</div>
+
+<script>
+// ── State ──
+const ROOMS_TOTAL = 2;
+const roomPax = [
+  { adults: 2, children: 0 },
+  { adults: 2, children: 0 }
+];
+let pendingCardIdx = -1, pendingCabinName = '', pendingCabinMode = '', pendingPrice = '';
+let selectedRooms = [null, null];
+let currentFloor = 10, selectedRoomNum = null;
+let selExpanded = false;
+let roomPriceExpanded = false;
+let sysPriceExpanded = false;
+
+// ── Init ──
+document.addEventListener('DOMContentLoaded', () => {
+  renderTopBarPax();
+  restoreP3State();
+  setTimeout(() => {
+    document.getElementById('skeleton').classList.remove('show');
+    document.getElementById('skeleton').style.display = 'none';
+    document.getElementById('cabin-list').style.display = 'flex';
+    applyAvailableFilter();
+  }, 1200);
+  window.addEventListener('scroll', updateCabinTabsSticky, {passive:true});
+  renderCabinOverview();
+});
+
+function saveP3State() {
+  const activeTab = document.querySelector('.tab-btn.active');
+  sessionStorage.setItem('p3State', JSON.stringify({
+    scrollY: window.scrollY,
+    tabText: activeTab ? activeTab.textContent : '全部艙房'
+  }));
+}
+function restoreP3State() {
+  const raw = sessionStorage.getItem('p3State');
+  if (!raw) return;
+  try {
+    const state = JSON.parse(raw);
+    const tab = [...document.querySelectorAll('.tab-btn')].find(btn => btn.textContent === state.tabText);
+    if (tab) tab.click();
+    setTimeout(() => window.scrollTo(0, state.scrollY || 0), 80);
+  } catch(e) {}
+}
+function goCabinOverview() {
+  saveP3State();
+  openSheet('cabin-overview-sheet');
+}
+function goCabinIntro(code) {
+  saveP3State();
+  const codeMap = { '10B':[0,1], '08A':[1,1], '06A':[2,1], '04A':[3,1], '01A':[3,10] };
+  const target = codeMap[code] || [0,0];
+  renderCabinIntro(target[0], target[1]);
+  openSheet('cabin-intro-sheet');
+}
+
+function openCabinIntroFromCard(code) { goCabinIntro(code); }
+
+// ── Tab switching ──
+function switchTab(type, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const availableOnly = document.getElementById('available-filter')?.checked;
+  document.querySelectorAll('.cabin-card').forEach(card => {
+    const matchType = type === 'all' || card.dataset.type === type;
+    const matchStatus = !availableOnly || card.dataset.status === 'available';
+    card.style.display = matchType && matchStatus ? 'flex' : 'none';
+  });
+}
+
+function updateCabinTabsSticky() {
+  const tabs = document.querySelector('.cabin-tabs');
+  const spacer = document.getElementById('cabin-tabs-spacer');
+  const content = document.querySelector('.page-content');
+  const shouldFix = window.scrollY > content.offsetTop;
+  tabs.classList.toggle('is-fixed', shouldFix);
+  spacer.style.height = shouldFix ? tabs.offsetHeight + 'px' : '0';
+}
+
+// ── Sheet control ──
+function openSheet(id) {
+  document.getElementById('overlay').classList.add('active');
+  document.getElementById(id).classList.add('open');
+}
+function closeAllSheets() {
+  document.getElementById('overlay').classList.remove('active');
+  document.querySelectorAll('.bottom-sheet').forEach(s => s.classList.remove('open'));
+}
+
+// ── Sort ──
+function setSort(label, row) {
+  document.getElementById('sort-label').textContent = label;
+  document.querySelectorAll('#sort-sheet [id^="sort-check"]').forEach(el => el.style.opacity = '0');
+  const checks = document.querySelectorAll('#sort-sheet [id^="sort-check"]');
+  if (label === '低→高') checks[0].style.opacity = '1'; else checks[1].style.opacity = '1';
+  closeAllSheets();
+}
+
+// ── Filter ──
+function clearFilters() {
+  document.querySelectorAll('.fchip.on').forEach(c => c.classList.remove('on'));
+  const available = document.getElementById('available-filter');
+  if (available) available.checked = false;
+  applyAvailableFilter();
+}
+function applyAvailableFilter() {
+  const checked = document.getElementById('available-filter')?.checked;
+  const activeTab = document.querySelector('.tab-btn.active');
+  const activeLabel = activeTab ? activeTab.textContent : '全部艙房';
+  const tabTypeMap = {'全部艙房':'all','內艙房':'interior','海景房':'ocean','陽台房':'verandah','禮賓級艙房':'concierge'};
+  const activeType = tabTypeMap[activeLabel] || 'all';
+  document.querySelectorAll('.cabin-card').forEach(card => {
+    const matchType = activeType === 'all' || card.dataset.type === activeType;
+    const matchStatus = !checked || card.dataset.status === 'available';
+    card.style.display = matchType && matchStatus ? 'flex' : 'none';
+  });
+}
+
+// ── Image view ──
+function openImgView(label) {
+  saveP3State();
+  window.location.href = `cabin-gallery.html?label=${encodeURIComponent(label)}`;
+}
+function openServicesSheet() { openSheet('services-sheet'); }
+
+// ── Cabin detail sheet ──
+const detailData = {
+  plan: {
+    '10B・豪華內艙': { content:'3 晚住宿 + 登船票券', includes:'郵輪住宿、船上美食娛樂設施、港務費及港口稅', excludes:'機票、岸上觀光、服務小費（USD 16/人/晚）', gift:'贈 可樂旅遊限定行李束帶組', extra:'需付費特色餐廳、SPA 療程、酒類飲品' },
+    '08A・豪華海景客房': { content:'3 晚住宿 + 吃到飽專案餐券', includes:'郵輪住宿、Rotational Dining 主題輪替餐廳無限暢享、船上美食娛樂設施', excludes:'機票、岸上觀光、服務小費（USD 16/人/晚）', gift:'贈 可樂旅遊限定行李束帶組', extra:'需付費特色餐廳、SPA' },
+    '06A・豪華海景露台客房': { content:'3 晚住宿 + 私人露台艙房', includes:'郵輪住宿、船上美食娛樂設施、港務費及港口稅', excludes:'機票、服務小費（USD 16/人/晚）', gift:'贈 可樂限定品 + 早鳥優惠折扣', extra:'需付費特色餐廳' },
+    '04A・禮賓園景露台客房': { content:'3 晚禮賓級住宿 + 專屬禮賓服務', includes:'郵輪住宿、船上美食娛樂設施、禮賓休息室使用權、優先登船服務', excludes:'機票、服務小費（USD 27.25/人/晚）', gift:'贈 迪士尼限定精品禮盒', extra:'外加 SPA、高級私廚晚宴' },
+  },
+  room: {
+    '10B': { name:'豪華內艙 Deluxe Inside Stateroom', pax:'3–4 人', area:'209 sqft', config:'雙人床、雙人梳化床、乾濕分離浴室、50 吋電視、隱私隔板' },
+    '08A': { name:'豪華海景客房 Deluxe Oceanview', pax:'4 人', area:'209 sqft', config:'雙人床、雙人梳化床、海景圓形舷窗、50 吋電視' },
+    '06A': { name:'豪華海景露台客房 Deluxe Oceanview with Verandah', pax:'4 人', area:'253 sqft', config:'雙人床、雙人梳化床、私人露台、50 吋電視' },
+    '04A': { name:'禮賓園景露台客房 Concierge Garden View', pax:'6 人', area:'507 sqft', config:'特大雙人床、雙人梳化床、次臥雙人床、私人露台、至少 65 吋電視' },
+    '01A': { name:'皇室套房 Concierge Royal Suite', pax:'6 人', area:'2,461 sqft', config:'特大雙人床、雙人梳發床、次臥雙人床、私人露台連按摩浴池' },
+  }
+};
+
+const overviewRooms = [
+  { name:'內艙', cat:'11A', pax:'2 - 4 人', area:'145-165 平方尺 (13.5-15.3 平方米)', config:'兩張單人長椅床，每張長椅上方各有一張摺疊床；乾濕分離浴室；玻璃門淋浴間；32吋電視' },
+  { name:'豪華內艙', cat:'10B, 10C & 10D', pax:'3 - 4 人', area:'209 平方尺 (19.4 平方米)', config:'雙人床；雙人梳化床；乾濕分離浴室；玻璃門淋浴間；50吋電視；隱私隔板' },
+  { name:'豪華礁景內艙', cat:'10A', pax:'4 人', area:'209 平方尺 (19.4 平方米)', config:'雙人床；雙人梳化床；乾濕分離浴室；窗戶可俯瞰 Discovery Reef；50吋電視' },
+  { name:'海景客房', cat:'09A', pax:'4 人', area:'145-165 平方尺 (13.5-15.3 平方米)', config:'兩張單人長椅床；乾濕分離浴室；玻璃門淋浴間；32吋電視' },
+  { name:'豪華海景客房', cat:'08A', pax:'4 人', area:'209 平方尺 (19.4 平方米)', config:'雙人床；雙人梳化床；乾濕分離浴室；玻璃門淋浴間；隱私隔板；50吋電視' },
+  { name:'露台客房', cat:'07A', pax:'4 人', area:'209 平方尺 (19.4 平方米)', config:'兩張單人長椅床，每張長椅上方各有一張摺疊床；乾濕分離浴室；玻璃門淋浴間；32吋電視' },
+  { name:'豪華海景露台客房', cat:'06A, 06B, 06C & 06D', pax:'4 人', area:'253 平方尺 (23.5 平方米)', config:'雙人床；雙人梳化床；乾濕分離浴室；玻璃門淋浴間；隱私隔板；50吋電視' },
+  { name:'豪華園景露台客房', cat:'05A & 05B', pax:'4 人', area:'253 平方英尺 (23.5 平方米)', config:'雙人床；雙人梳化床；乾濕分離浴室；玻璃門淋浴間；隱私隔板；50吋電視' },
+  { name:'禮賓內艙家庭客房', cat:'04D', pax:'6 人', area:'420-422 平方尺 (39-39.21 平方米)', config:'主臥室配有特大雙人床；雙人梳化床；次臥室配有雙人床' },
+  { name:'禮賓園景露台客房', cat:'04A & 04B', pax:'6 人', area:'507 平方尺 (47.1 平方米)', config:'特大雙人床；雙人梳化床；次臥室配有雙人床；私人露台；至少一部65吋電視' },
+  { name:'皇室套房', cat:'01A', pax:'6 人', area:'2,461 平方尺 (228.6 平方米)', config:'特大雙人床；雙人梳發床；次臥室配有雙人床；私人露台連按摩浴池；至少一部65吋電視' }
+];
+
+const cabinCategories = [
+  { title:'內艙房', image:'內艙房 圖片', types: overviewRooms.slice(0, 3) },
+  { title:'海景房', image:'海景房 圖片', types: overviewRooms.slice(3, 5) },
+  { title:'陽台房', image:'陽台房 圖片', types: overviewRooms.slice(5, 8) },
+  { title:'禮賓級艙房', image:'禮賓級艙房 圖片', types: overviewRooms.slice(8) },
+];
+
+function renderCabinIntro(catIdx, typeIdx) {
+  const cat = cabinCategories[catIdx] || cabinCategories[0];
+  const item = cat.types[typeIdx] || cat.types[0];
+  document.getElementById('cabin-intro-title').textContent = cat.title;
+  document.getElementById('cabin-type-list').innerHTML = cat.types.map((type, idx) =>
+    `<button class="cabin-type-btn ${idx === typeIdx ? 'active' : ''}" onclick="renderCabinIntro(${catIdx},${idx})">${type.name}</button>`
+  ).join('');
+  document.getElementById('cabin-intro-content').innerHTML = `
+    <div class="cabin-sheet-img">${cat.image}</div>
+    <div class="cabin-sheet-details">
+      <div class="cabin-sheet-name">${item.name}</div>
+      <div class="cabin-sheet-grid">
+        <div class="cabin-sheet-cell"><div class="cabin-sheet-label">類別</div><div class="cabin-sheet-val">${item.cat}</div></div>
+        <div class="cabin-sheet-cell"><div class="cabin-sheet-label">入住人數</div><div class="cabin-sheet-val">${item.pax}</div></div>
+        <div class="cabin-sheet-cell"><div class="cabin-sheet-label">面積</div><div class="cabin-sheet-val">${item.area}</div></div>
+        <div class="cabin-sheet-cell"><div class="cabin-sheet-label">分類</div><div class="cabin-sheet-val">${cat.title}</div></div>
+      </div>
+      <div class="cabin-sheet-subtitle">配置</div>
+      <div class="cabin-sheet-text">${item.config}</div>
+    </div>
+  `;
+}
+
+function renderCabinOverview() {
+  const list = document.getElementById('overview-list');
+  if (!list) return;
+  list.innerHTML = overviewRooms.map(r => `
+    <div class="overview-item">
+      <div class="overview-name">${r.name}</div>
+      <div class="overview-meta">類別：${r.cat}<br>入住人數：${r.pax}<br>面積：${r.area}</div>
+      <div class="overview-config">${r.config}</div>
+    </div>
+  `).join('');
+}
+
+function openDetail(type, key) {
+  const body = document.getElementById('detail-body');
+  const title = document.getElementById('detail-title');
+  if (type === 'plan') {
+    title.textContent = '方案詳情';
+    const d = detailData.plan[key] || {};
+    body.innerHTML = `
+      <div class="detail-row"><div class="detail-label">方案內容</div><div class="detail-val">${d.content||'—'}</div></div>
+      <div class="detail-row"><div class="detail-label">費用包含</div><div class="detail-val">${d.includes||'—'}</div></div>
+      <div class="detail-row"><div class="detail-label">費用不包含</div><div class="detail-val">${d.excludes||'—'}</div></div>
+      <div class="detail-row"><div class="detail-label">額外贈送</div><div class="detail-val">${d.gift||'—'}</div></div>
+      <div class="detail-row"><div class="detail-label">額外自費項目</div><div class="detail-val">${d.extra||'—'}</div></div>`;
+  } else {
+    title.textContent = '房型介紹';
+    const d = detailData.room[key] || {};
+    body.innerHTML = `
+      <div style="height:160px;background:#f5f5f5;margin:12px 16px;border-radius:10px;"></div>
+      <div class="detail-row"><div class="detail-label">房型名稱</div><div class="detail-val">${d.name||key}</div></div>
+      <div class="detail-row"><div class="detail-label">可入住人數</div><div class="detail-val">${d.pax||'—'}</div></div>
+      <div class="detail-row"><div class="detail-label">艙房面積</div><div class="detail-val">${d.area||'—'}</div></div>
+      <div class="detail-row"><div class="detail-label">房型配置</div><div class="detail-val">${d.config||'—'}</div></div>`;
+  }
+  openSheet('detail-sheet');
+}
+
+// ── Select cabin ──
+function selectCabin(cardIdx, mode, name, price) {
+  pendingCardIdx = cardIdx;
+  pendingCabinMode = mode;
+  pendingCabinName = name;
+  pendingPrice = price;
+  if (mode === '系統配發') {
+    document.getElementById('sys-cabin-name').textContent = name;
+    document.getElementById('sys-total-price').textContent = 'TWD 59,950';
+    sysPriceExpanded = false;
+    document.getElementById('sys-price-breakdown').classList.remove('show');
+    document.getElementById('sys-price-arrow').classList.remove('open');
+    openSheet('sys-dispatch-sheet');
+  } else {
+    document.getElementById('room-sheet-title').textContent = '選擇房號';
+    selectedRoomNum = null;
+    setFloor(10);
+    openSheet('room-select-sheet');
+  }
+}
+
+// ── Floor / room ──
+const ROOM_NUMS_BY_FLOOR = {
+  9:  ['9001','9003','9005','9007','9009','9011','9013','9015','9002','9004','9006','9008'],
+  10: ['10001','10003','10005','10007','10009','10011','10002','10004','10006','10008','10010'],
+  11: ['11001','11003','11005','11007','11009','11011','11002','11004','11006','11008'],
+  12: ['12001','12003','12005','12007','12009','12002','12004','12006','12008','12010'],
+  13: ['13001','13003','13005','13007','13009','13011','13002','13004','13006'],
+  15: ['15001','15003','15005','15007','15002','15004','15006','15008'],
+  16: ['16001','16003','16005','16007','16002','16004','16006','16008'],
+  17: ['17001','17003','17005','17007','17002','17004','17006'],
+  18: ['18001','18003','18005','18002','18004','18006'],
+};
+const UNAVAILABLE = ['9003','9008','10003','10010','12004','13003','15002','16007'];
+
+function setFloor(deck) {
+  currentFloor = deck; selectedRoomNum = null;
+  document.getElementById('floor-select-btn').innerHTML = `<span>第 ${deck} 層</span><span>⌄</span>`;
+  document.getElementById('floor-menu').classList.remove('open');
+  document.getElementById('deck-plan-label').textContent = `第 ${deck} 層甲板平面圖`;
+  renderRoomGrid();
+  document.getElementById('selected-room-info').textContent = '尚未選擇房號';
+  roomPriceExpanded = false;
+  document.getElementById('room-price-breakdown').classList.remove('show');
+  document.getElementById('room-price-arrow').classList.remove('open');
+  const btn = document.getElementById('confirm-room-btn');
+  btn.disabled = true; btn.style.background = '#ccc'; btn.style.cursor = 'not-allowed'; btn.textContent = '確認';
+}
+function toggleFloorMenu() {
+  document.getElementById('floor-menu').classList.toggle('open');
+}
+
+function renderRoomGrid() {
+  const nums = ROOM_NUMS_BY_FLOOR[currentFloor] || [];
+  document.getElementById('room-grid').innerHTML = nums.map(n => {
+    const unavail = UNAVAILABLE.includes(n);
+    const cls = unavail ? 'room-btn unavailable' : 'room-btn';
+    const onclick = unavail ? '' : `onclick="pickRoom('${n}',this)"`;
+    return `<button class="${cls}" ${onclick}>${n}</button>`;
+  }).join('');
+}
+function pickRoom(num, btn) {
+  document.querySelectorAll('.room-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedRoomNum = num;
+  document.getElementById('selected-room-info').textContent = `已選 甲板 ${currentFloor} 樓、${num}`;
+  const confirmBtn = document.getElementById('confirm-room-btn');
+  confirmBtn.disabled = false;
+  confirmBtn.style.background = '#111';
+  confirmBtn.style.cursor = 'pointer';
+  confirmBtn.textContent = '確認';
+}
+
+function toggleRoomPriceBreakdown() {
+  roomPriceExpanded = !roomPriceExpanded;
+  document.getElementById('room-price-breakdown').classList.toggle('show', roomPriceExpanded);
+  document.getElementById('room-price-arrow').classList.toggle('open', roomPriceExpanded);
+}
+
+function toggleSysPriceBreakdown() {
+  sysPriceExpanded = !sysPriceExpanded;
+  document.getElementById('sys-price-breakdown').classList.toggle('show', sysPriceExpanded);
+  document.getElementById('sys-price-arrow').classList.toggle('open', sysPriceExpanded);
+}
+
+function confirmRoomSelection() {
+  if (!selectedRoomNum) return;
+  finishRoomSelection(pendingCabinName, `Deck ${currentFloor}`, selectedRoomNum, pendingPrice);
+}
+
+function confirmSysDispatch() {
+  finishRoomSelection(pendingCabinName, '—', '系統配發', pendingPrice);
+}
+
+function finishRoomSelection(name, floor, roomNum, price) {
+  closeAllSheets();
+  const slot = selectedRooms[0] === null ? 0 : (selectedRooms[1] === null ? 1 : 0);
+  selectedRooms[slot] = { name, floor, roomNum, price };
+  updateBottomArea();
+}
+
+// ── Bottom area (selected summary + CTA) ──
+function updateBottomArea() {
+  const filled = selectedRooms.filter(r => r !== null).length;
+  const selBar = document.getElementById('sel-bar');
+  const selExpEl = document.getElementById('sel-expand');
+  const cta = document.getElementById('bottom-cta');
+  const selBarText = document.getElementById('sel-bar-text');
+
+  if (filled === 0) {
+    selBar.classList.remove('show');
+    selExpEl.classList.remove('show');
+    selExpanded = false;
+    document.getElementById('sel-bar-arrow').classList.remove('open');
+    cta.className = 'bottom-cta prompt';
+    cta.textContent = '請選擇房間 1 艙房';
+    cta.disabled = true;
+    cta.parentElement.setAttribute('data-room-reminder', getRoomReminder(0));
+  } else {
+    selBar.classList.add('show');
+    const firstEmpty = selectedRooms.findIndex(r => r === null);
+    const summary = selectedRooms.map(r =>
+      `<span class="sel-name-highlight">${r ? r.name : '尚未選擇'}</span>`
+    ).join('<span class="sel-plus">＋</span>');
+    selBarText.innerHTML = `<span class="sel-label">已選</span>${summary}`;
+    if (filled < ROOMS_TOTAL) {
+      cta.className = 'bottom-cta prompt';
+      cta.textContent = `請選擇房間 ${firstEmpty + 1} 艙房`;
+      cta.disabled = true;
+      cta.parentElement.setAttribute('data-room-reminder', getRoomReminder(firstEmpty));
+    } else {
+      cta.className = 'bottom-cta confirm';
+      cta.textContent = '訂購';
+      cta.disabled = false;
+      cta.parentElement.setAttribute('data-room-reminder', '已選擇完成');
+    }
+    renderSelExpand();
+  }
+}
+
+function getRoomReminder(idx) {
+  const pax = roomPax[idx] || { adults: 0, children: 0 };
+  return `房間 ${idx + 1}（${formatPaxText(pax)}）`;
+}
+
+function formatPaxText(pax) {
+  const parts = [];
+  if (pax.adults > 0) parts.push(`${pax.adults} 大人`);
+  if (pax.children > 0) parts.push(`${pax.children} 小孩`);
+  return parts.join('、') || '0 人';
+}
+
+function renderTopBarPax() {
+  const total = roomPax.reduce((acc, item) => {
+    acc.adults += item.adults || 0;
+    acc.children += item.children || 0;
+    return acc;
+  }, { adults: 0, children: 0 });
+  const parts = [];
+  if (total.adults > 0) parts.push(`大人 ${total.adults} 位`);
+  if (total.children > 0) parts.push(`小孩 ${total.children} 位`);
+  document.getElementById('nav-subtitle').textContent = `2026/10/22　${parts.join('・') || '0 人'}`;
+}
+
+function renderSelExpand() {
+  let html = '';
+  selectedRooms.forEach((r, i) => {
+    if (!r) {
+      html += `<div class="sel-room-block">
+        <div class="sel-room-label">房間 ${i+1}</div>
+        <div class="sel-room-name">尚未選擇</div>
+      </div>`;
+    } else {
+      html += `<div class="sel-room-block">
+        <div class="sel-room-label">房間 ${i+1}</div>
+        <div class="sel-room-name">${r.name}</div>
+        <div class="sel-room-meta">${r.floor !== '—' ? '樓層：' + r.floor + '　' : ''}房號：${r.roomNum}</div>
+        <div class="sel-room-price">$${r.price} <span style="font-size:11px;color:#999;">/房</span>
+          <span style="float:right;font-size:12px;color:#999;text-decoration:underline;cursor:pointer;" onclick="reselect(${i})">重選艙房</span>
+        </div>
+      </div>`;
+    }
+  });
+  document.getElementById('sel-expand').innerHTML = html;
+}
+
+function toggleSelExpand() {
+  const filled = selectedRooms.filter(r => r !== null).length;
+  if (filled === 0) return;
+  selExpanded = !selExpanded;
+  document.getElementById('sel-expand').classList.toggle('show', selExpanded);
+  const arrow = document.getElementById('sel-bar-arrow');
+  arrow.classList.toggle('open', selExpanded);
+}
+
+function reselect(slot) {
+  selectedRooms[slot] = null;
+  selExpanded = false;
+  updateBottomArea();
+  document.getElementById('cabin-list').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── CTA ──
+function handleCTA() {
+  const filled = selectedRooms.filter(r => r !== null).length;
+  if (filled === ROOMS_TOTAL) {
+    window.location.href = '../P4-Traveler-Information/index.html';
+  } else {
+    document.getElementById('cabin-list').scrollIntoView({ behavior: 'smooth' });
+  }
+}
+</script>
+</body>
+</html>

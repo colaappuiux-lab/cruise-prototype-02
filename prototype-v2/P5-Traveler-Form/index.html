@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=375, initial-scale=1.0">
+<title>P5 旅客填寫</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --black: #111; --g1: #333; --g2: #666; --g3: #999; --g4: #CCC; --g5: #E8E8E8; --g6: #F5F5F5;
+  --white: #FFF; --border: #DDD; --red: #D32F2F; --red-bg: #FFF5F5;
+  --orange: #E65100; --orange-bg: #FFF8F0;
+}
+html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family: -apple-system,'PingFang TC','Helvetica Neue',sans-serif; font-size: 14px; color: var(--black); overflow-x: hidden; }
+
+.status-bar { position: fixed; top: 0; left: 0; width: 375px; height: 44px; background: var(--white); display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 0; z-index: 300; }
+.status-bar .time { font-size: 15px; font-weight: 600; }
+.status-icons { display: flex; gap: 6px; align-items: center; }
+.nav-bar { position: fixed; top: 44px; left: 0; width: 375px; height: 44px; background: var(--white); display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--border); z-index: 300; }
+.nav-back { display: flex; align-items: center; cursor: pointer; width: 32px; height: 32px; justify-content: center; }
+.nav-back svg { width: 10px; height: 16px; }
+.nav-title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 17px; font-weight: 600; }
+.countdown-bar { position: fixed; top: 88px; left: 0; width: 375px; background: var(--orange-bg); border-bottom: 1px solid #FFD7B0; padding: 8px 16px; z-index: 290; display: flex; align-items: center; justify-content: space-between; }
+.countdown-text { font-size: 12px; color: var(--orange); }
+.countdown-timer { font-size: 14px; font-weight: 700; color: var(--orange); font-variant-numeric: tabular-nums; }
+.page-content { padding-top: 124px; padding-bottom: 90px; }
+.section-sep { height: 8px; background: var(--g6); }
+.section-label { padding: 16px 16px 8px; font-size: 12px; font-weight: 600; color: var(--g3); letter-spacing: 0.6px; background: var(--white); }
+
+/* Form card for 訂購人 */
+.form-card { background: var(--white); padding: 0 16px; }
+.form-row { padding: 12px 0; border-bottom: 1px solid var(--g5); }
+.form-row:last-child { border-bottom: none; }
+.form-label { font-size: 11px; font-weight: 600; color: var(--g3); margin-bottom: 6px; }
+.form-req { color: var(--red); }
+.form-input { width: 100%; height: 44px; border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; font-size: 16px; color: var(--black); background: var(--white); outline: none; -webkit-appearance: none; }
+.form-input::placeholder { color: var(--g4); font-size: 14px; }
+.form-input:focus { border-color: var(--black); }
+
+/* Nav list */
+.nav-list { background: var(--white); }
+.nav-list-item { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px; border-bottom: 1px solid var(--g5); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nav-list-item:last-child { border-bottom: none; }
+.nav-list-item:active { background: var(--g6); }
+.nav-list-left { display: flex; flex-direction: column; gap: 3px; }
+.nav-list-room { font-size: 14px; font-weight: 600; color: var(--black); }
+.nav-list-pax { font-size: 12px; color: var(--g3); }
+.nav-list-right { display: flex; align-items: center; gap: 6px; }
+.nav-list-hint { font-size: 13px; color: var(--g4); }
+.nav-list-done { font-size: 13px; color: var(--g2); }
+.nav-list-check { color: #2E7D32; font-size: 13px; font-weight: 600; }
+
+/* Traveler list notices */
+.info-notice { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; background: var(--white); border-bottom: 1px solid var(--g5); }
+.info-notice.warn { background: var(--orange-bg); border-bottom-color: #FFD7B0; }
+.info-notice-icon { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
+.info-notice-text { font-size: 13px; color: var(--g2); line-height: 1.6; }
+.info-notice.warn .info-notice-text { color: var(--orange); }
+.foreign-check { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: var(--white); border-bottom: 1px solid var(--g5); cursor: pointer; }
+.foreign-check input { width: 18px; height: 18px; accent-color: var(--black); flex-shrink: 0; }
+.foreign-check span { font-size: 14px; color: var(--black); line-height: 1.45; }
+.remark-card { background: var(--white); padding: 12px 16px 14px; border-top: 1px solid var(--g5); }
+.remark-area { width: 100%; height: 84px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 14px; resize: none; outline: none; font-family: inherit; color: var(--black); }
+.remark-area::placeholder { color: var(--g4); }
+.remark-count { margin-top: 6px; text-align: right; font-size: 11px; color: var(--g3); }
+
+/* Bottom */
+.bottom-bar { position: fixed; bottom: 0; left: 0; width: 375px; background: var(--white); border-top: 1px solid var(--border); padding: 10px 16px calc(10px + env(safe-area-inset-bottom,16px)); z-index: 300; display: flex; align-items: center; gap: 12px; }
+.bottom-total { display: flex; flex-direction: column; }
+.bottom-total-label { font-size: 10px; color: var(--g3); }
+.bottom-total-price { font-size: 18px; font-weight: 700; }
+.bottom-cta { flex: 1; height: 50px; background: var(--g4); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; }
+.bottom-cta.ready { background: var(--black); }
+
+/* Notice */
+.notice-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--g5); }
+.notice-item:last-child { border-bottom: none; }
+.notice-icon { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
+.notice-text { font-size: 13px; color: var(--g2); line-height: 1.6; }
+.notice-text strong { color: var(--black); }
+
+/* Dialog */
+.dialog-mask { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 500; align-items: center; justify-content: center; }
+.dialog-mask.show { display: flex; }
+.dialog-box { background: white; border-radius: 16px; width: 300px; overflow: hidden; }
+.dialog-body { padding: 24px 20px 16px; text-align: center; }
+.dialog-icon { font-size: 36px; margin-bottom: 12px; }
+.dialog-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.dialog-msg { font-size: 14px; color: var(--g2); line-height: 1.6; }
+.dialog-btns { display: flex; border-top: 1px solid var(--border); }
+.dialog-btn { flex: 1; height: 50px; border: none; background: none; font-size: 16px; cursor: pointer; font-weight: 600; }
+.dialog-btn.primary { color: var(--black); border-left: 1px solid var(--border); }
+.dialog-btn.secondary { color: var(--g2); font-weight: 400; }
+</style>
+</head>
+<body>
+
+<!-- Status Bar -->
+<div class="status-bar">
+  <span class="time">9:41</span>
+  <div class="status-icons">
+    <svg width="17" height="12" viewBox="0 0 17 12" fill="none"><rect x="0" y="6" width="3" height="6" rx="1" fill="#111"/><rect x="4.5" y="4" width="3" height="8" rx="1" fill="#111"/><rect x="9" y="2" width="3" height="10" rx="1" fill="#111"/><rect x="13.5" y="0" width="3" height="12" rx="1" fill="#111"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 9.5V11.5" stroke="#111" stroke-width="2" stroke-linecap="round"/><path d="M5.5 7.5C6.4 6.6 7 6.2 8 6.2C9 6.2 9.6 6.6 10.5 7.5" stroke="#111" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M3 5C4.6 3.4 6.2 2.5 8 2.5C9.8 2.5 11.4 3.4 13 5" stroke="#111" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+    <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="#111" stroke-opacity="0.35"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#111"/><path d="M23 4V8C23.8 7.5 24.5 6.8 24.5 6C24.5 5.2 23.8 4.5 23 4Z" fill="#111" fill-opacity="0.4"/></svg>
+  </div>
+</div>
+
+<!-- Nav Bar -->
+<div class="nav-bar">
+  <div class="nav-back" onclick="window.location.href='../P4-Traveler-Information/index.html'">
+    <svg viewBox="0 0 10 16" fill="none"><path d="M8.5 1L1.5 8L8.5 15" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="nav-title">旅客填寫</div>
+</div>
+
+<!-- Countdown -->
+<div class="countdown-bar">
+  <div style="display:flex;align-items:center;gap:6px;">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="#E65100" stroke-width="1.3"/><path d="M8 5V8.5L10.5 10" stroke="#E65100" stroke-width="1.3" stroke-linecap="round"/></svg>
+    <span class="countdown-text">訂位保留時間，請盡速完成</span>
+  </div>
+  <span class="countdown-timer" id="countdown">14:30</span>
+</div>
+
+<!-- Page Content -->
+<div class="page-content">
+
+  <!-- ① 訂購人資料 -->
+  <div class="section-sep"></div>
+  <div class="section-label">訂購人資料</div>
+  <div class="form-card">
+    <div class="form-row">
+      <div class="form-label">姓名 <span class="form-req">*</span></div>
+      <input class="form-input" type="text" placeholder="請輸入姓名" value="測試旅客 A">
+    </div>
+    <div class="form-row">
+      <div class="form-label">電子郵件 <span class="form-req">*</span></div>
+      <input class="form-input" type="email" placeholder="example@email.com" value="traveler@example.com">
+    </div>
+    <div class="form-row">
+      <div class="form-label">手機號碼 <span class="form-req">*</span></div>
+      <input class="form-input" type="tel" placeholder="09xx-xxxxxx" value="09XX-XXX-XXX">
+    </div>
+    <div class="form-row" style="border-bottom:none;">
+      <div class="form-label">聯絡電話（選填）</div>
+      <input class="form-input" type="tel" placeholder="市話或其他電話">
+    </div>
+  </div>
+  <div style="background:white;padding:10px 16px;font-size:11px;color:#999;border-top:1px solid #f5f5f5;">訂單確認通知將寄送至以上電子郵件與手機號碼，請確認資料正確。</div>
+
+  <!-- ② 旅客名單 — Navigation List View -->
+  <div class="section-sep"></div>
+  <div class="section-label">旅客名單</div>
+  <div class="nav-list">
+    <!-- 房間 1 -->
+    <div class="nav-list-item" id="room1-row" onclick="goRoom(1)">
+      <div class="nav-list-left">
+        <div class="nav-list-room">房間 1・10B 豪華內艙</div>
+        <div class="nav-list-pax">2 位大人</div>
+      </div>
+      <div class="nav-list-right">
+        <span class="nav-list-hint" id="room1-hint">請填寫旅客資料</span>
+        <svg width="6" height="12" viewBox="0 0 6 12" fill="none"><path d="M1 1L5 6L1 11" stroke="#CCC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+
+    <!-- 房間 2 -->
+    <div class="nav-list-item" id="room2-row" onclick="goRoom(2)">
+      <div class="nav-list-left">
+        <div class="nav-list-room">房間 2・08A 豪華海景客房</div>
+        <div class="nav-list-pax">2 位大人</div>
+      </div>
+      <div class="nav-list-right">
+        <span class="nav-list-hint" id="room2-hint">請填寫旅客資料</span>
+        <svg width="6" height="12" viewBox="0 0 6 12" fill="none"><path d="M1 1L5 6L1 11" stroke="#CCC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+
+    <div class="remark-card">
+      <div class="form-label">特殊備註</div>
+      <textarea class="remark-area" id="special-remark" maxlength="200" placeholder="如有特殊需求，請於此備註"></textarea>
+      <div class="remark-count"><span id="remark-count">0</span>/200</div>
+    </div>
+
+    <div class="info-notice warn" id="pregnant-notice" style="display:none;">
+      <svg class="info-notice-icon" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.5" stroke="#E65100" stroke-width="1.3"/><path d="M9 8V12M9 6V6.1" stroke="#E65100" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <div class="info-notice-text">依郵輪公司規定，孕婦於航程期間懷孕滿 24 週（含）以上，恕無法搭乘。</div>
+    </div>
+  </div>
+</div><!-- end page-content -->
+
+<!-- Bottom Bar -->
+<div class="bottom-bar">
+  <div class="bottom-total">
+    <div class="bottom-total-label">應付含稅總金額</div>
+    <div class="bottom-total-price">$181,440</div>
+  </div>
+  <button class="bottom-cta" id="cta-btn" onclick="handleSubmit()">前往付款</button>
+</div>
+
+<!-- Timeout dialog -->
+<div class="dialog-mask" id="timeout-dialog">
+  <div class="dialog-box">
+    <div class="dialog-body">
+      <div class="dialog-icon">⏰</div>
+      <div class="dialog-title">訂購保留時間已到期</div>
+      <div class="dialog-msg">因超過 15 分鐘保留時間，訂位已自動釋放。請重新搜尋選擇艙房。</div>
+    </div>
+    <div class="dialog-btns">
+      <button class="dialog-btn secondary" onclick="document.getElementById('timeout-dialog').classList.remove('show')">取消</button>
+      <button class="dialog-btn primary" onclick="window.location.href='../P1-Cruise-Search-Results/index.html'">重新搜尋</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Countdown
+let secs = 14 * 60 + 30;
+const cdEl = document.getElementById('countdown');
+const cdTimer = setInterval(() => {
+  secs--;
+  if (secs <= 0) { clearInterval(cdTimer); document.getElementById('timeout-dialog').classList.add('show'); return; }
+  cdEl.textContent = String(Math.floor(secs/60)).padStart(2,'0') + ':' + String(secs%60).padStart(2,'0');
+  if (secs <= 60) cdEl.style.color = '#D32F2F';
+}, 1000);
+
+// 用 sessionStorage 追蹤每間房完成狀態（file:// 本地也適用）
+const done = {
+  r1: sessionStorage.getItem('r1done') === '1',
+  r2: sessionStorage.getItem('r2done') === '1'
+};
+
+const remarkEl = document.getElementById('special-remark');
+const savedRemark = sessionStorage.getItem('specialRemark') || '';
+remarkEl.value = savedRemark;
+document.getElementById('remark-count').textContent = savedRemark.length;
+remarkEl.addEventListener('input', () => {
+  sessionStorage.setItem('specialRemark', remarkEl.value);
+  document.getElementById('remark-count').textContent = remarkEl.value.length;
+});
+
+const pregnantNotice = document.getElementById('pregnant-notice');
+if (sessionStorage.getItem('pregnantSelected') === '1') {
+  pregnantNotice.style.display = 'flex';
+}
+
+function updateState() {
+  const h1 = document.getElementById('room1-hint');
+  const h2 = document.getElementById('room2-hint');
+  if (done.r1) h1.innerHTML = '<span style="color:#2E7D32;font-weight:600;">✓ 已填寫</span>';
+  else h1.textContent = '請填寫旅客資料';
+  if (done.r2) h2.innerHTML = '<span style="color:#2E7D32;font-weight:600;">✓ 已填寫</span>';
+  else h2.textContent = '請填寫旅客資料';
+  const cta = document.getElementById('cta-btn');
+  if (done.r1 && done.r2) cta.classList.add('ready');
+  else cta.classList.remove('ready');
+}
+
+function goRoom(n) {
+  window.location.href = 'traveler-room.html?room=' + n;
+}
+
+updateState();
+
+function handleSubmit() {
+  if (!done.r1 || !done.r2) {
+    const msg = !done.r1 ? '房間 1' : '房間 2';
+    alert(`請先填寫${msg}的旅客資料`);
+    return;
+  }
+  alert('旅客資料填寫完成！\n實際 prototype 將跳轉至付款頁面。');
+}
+</script>
+</body>
+</html>

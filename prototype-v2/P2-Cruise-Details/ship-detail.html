@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>郵輪資訊</title>
+<style>
+:root{--black:#111;--g1:#333;--g2:#555;--g3:#777;--g4:#999;--g5:#bbb;--g6:#f2f2f2;--white:#fff;--border:#e8e8e8;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;background:#f6f6f6;max-width:375px;margin:0 auto;min-height:100vh;}
+
+.status-bar{position:fixed;top:0;left:0;right:0;max-width:375px;margin:0 auto;height:44px;background:white;z-index:200;display:flex;align-items:center;padding:14px 16px 0;}
+.status-time{font-size:15px;font-weight:600;}
+.status-icons{margin-left:auto;display:flex;gap:6px;align-items:center;}
+
+.nav-bar{position:fixed;top:44px;left:0;right:0;max-width:375px;margin:0 auto;height:44px;background:white;z-index:200;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--border);}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.nav-title{flex:1;text-align:center;font-size:16px;font-weight:600;color:var(--black);}
+.nav-right{width:32px;}
+
+.header-spacer{height:88px;}
+
+/* Hero image */
+.ship-hero{width:100%;height:220px;background:linear-gradient(135deg,#ddd,#c0c0c0);display:flex;align-items:center;justify-content:center;color:#aaa;font-size:14px;}
+
+/* Ship info */
+.ship-card{background:white;margin-bottom:8px;padding:16px;}
+.ship-name-row{margin-bottom:16px;}
+.ship-brand{font-size:12px;color:var(--g3);margin-bottom:4px;}
+.ship-name{font-size:20px;font-weight:700;color:var(--black);}
+
+.specs-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.spec-item{background:white;padding:14px 16px;}
+.spec-label{font-size:11px;color:var(--g4);margin-bottom:6px;font-weight:500;}
+.spec-val{font-size:16px;font-weight:700;color:var(--black);}
+
+.page-bottom-pad{height:40px;}
+</style>
+</head>
+<body>
+
+<div class="status-bar">
+  <span class="status-time">9:41</span>
+  <div class="status-icons">
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><rect x="0" y="3" width="3" height="9" fill="#111" rx="0.5"/><rect x="4.5" y="2" width="3" height="10" fill="#111" rx="0.5"/><rect x="9" y="0" width="3" height="12" fill="#111" rx="0.5"/><rect x="13.5" y="0" width="2.5" height="12" fill="#ccc" rx="0.5"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 2C10.8 2 13.3 3.2 15 5.2L13.5 6.7C12.2 5.1 10.2 4 8 4C5.8 4 3.8 5.1 2.5 6.7L1 5.2C2.7 3.2 5.2 2 8 2Z" fill="#111"/><path d="M8 6C9.6 6 11 6.7 12 7.8L10.5 9.3C9.9 8.5 9 8 8 8C7 8 6.1 8.5 5.5 9.3L4 7.8C5 6.7 6.4 6 8 6Z" fill="#111"/><circle cx="8" cy="11" r="1.5" fill="#111"/></svg>
+    <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="#111" stroke-opacity="0.35"/><rect x="2" y="2" width="17" height="8" rx="2" fill="#111"/><path d="M23 4.5V7.5C23.8 7.2 24.5 6.5 24.5 6C24.5 5.5 23.8 4.8 23 4.5Z" fill="#111" fill-opacity="0.4"/></svg>
+  </div>
+</div>
+
+<div class="nav-bar">
+  <div class="nav-back" onclick="window.location.href='index.html'">
+    <svg width="10" height="18" viewBox="0 0 10 18" fill="none"><path d="M9 1L1 9L9 17" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="nav-title">郵輪資訊</div>
+  <div class="nav-right"></div>
+</div>
+
+<div class="header-spacer"></div>
+
+<!-- Hero photo -->
+<div class="ship-hero">郵輪照片</div>
+
+<!-- Ship name & specs -->
+<div class="ship-card">
+  <div class="ship-name-row">
+    <div class="ship-brand">迪士尼郵輪</div>
+    <div class="ship-name">迪士尼探險號</div>
+  </div>
+  <div class="specs-grid">
+    <div class="spec-item">
+      <div class="spec-label">總噸位</div>
+      <div class="spec-val">208,000 噸</div>
+    </div>
+    <div class="spec-item">
+      <div class="spec-label">載客數</div>
+      <div class="spec-val">約 6,700 人</div>
+    </div>
+    <div class="spec-item">
+      <div class="spec-label">船員數</div>
+      <div class="spec-val">約 2,500 人</div>
+    </div>
+    <div class="spec-item">
+      <div class="spec-label">建造年份</div>
+      <div class="spec-val">2025 年</div>
+    </div>
+    <div class="spec-item">
+      <div class="spec-label">首航日</div>
+      <div class="spec-val">2026/03/10</div>
+    </div>
+    <div class="spec-item">
+      <div class="spec-label">翻新年份</div>
+      <div class="spec-val">—</div>
+    </div>
+  </div>
+</div>
+
+<div class="page-bottom-pad"></div>
+</body>
+</html>

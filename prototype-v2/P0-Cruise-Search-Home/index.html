@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=375, initial-scale=1.0">
+<title>P0 郵輪搜尋次首頁</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #111111; --g1: #333333; --g2: #666666; --g3: #999999;
+    --g4: #CCCCCC; --g5: #E8E8E8; --g6: #F5F5F5; --white: #FFFFFF; --border: #DDDDDD;
+  }
+  html, body {
+    width: 375px; min-height: 100vh; background: var(--white);
+    font-family: -apple-system, 'PingFang TC', 'Helvetica Neue', sans-serif;
+    font-size: 14px; color: var(--black); overflow-x: hidden;
+  }
+
+  /* Fixed Bars */
+  .status-bar {
+    width: 375px; height: 44px; background: var(--white);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px 0; position: fixed; top: 0; z-index: 100;
+  }
+  .status-bar .time { font-size: 15px; font-weight: 600; }
+  .status-icons { display: flex; gap: 6px; align-items: center; }
+
+  .nav-bar {
+    width: 375px; height: 44px; background: var(--white);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; border-bottom: 1px solid var(--border);
+    position: fixed; top: 44px; z-index: 100;
+  }
+  .nav-back { display: flex; align-items: center; cursor: pointer; padding: 8px 0; min-width: 44px; }
+  .nav-back svg { width: 10px; height: 16px; }
+  .nav-title { font-size: 17px; font-weight: 600; position: absolute; left: 50%; transform: translateX(-50%); }
+  .nav-right { min-width: 44px; }
+  .header-spacer { height: 88px; }
+
+  /* Page Content */
+  .page-content { padding-bottom: 40px; }
+
+  /* Search Card */
+  .search-card {
+    margin: 16px 16px 0; border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; background: var(--white);
+  }
+  .search-field {
+    display: flex; align-items: center; padding: 14px 16px;
+    cursor: pointer; gap: 12px; min-height: 58px;
+  }
+  .search-field:not(:last-child) { border-bottom: 1px solid var(--border); }
+  .search-field:active { background: var(--g6); }
+  .field-icon { width: 20px; height: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .field-icon svg { width: 20px; height: 20px; }
+  .field-content { flex: 1; min-width: 0; }
+  .field-label { font-size: 11px; color: var(--g3); margin-bottom: 2px; }
+  .field-value { font-size: 15px; font-weight: 500; color: var(--black); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .field-chevron { color: var(--g3); flex-shrink: 0; }
+  .field-chevron svg { width: 8px; height: 14px; }
+
+  /* Search Button */
+  .search-btn {
+    margin: 12px 16px 0; background: var(--black); color: var(--white);
+    border: none; border-radius: 12px; width: calc(100% - 32px); height: 52px;
+    font-size: 17px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .search-btn:active { opacity: 0.85; }
+
+  /* DM Ad Carousel */
+  .dm-carousel-wrap { margin: 14px 0 0; }
+  .dm-carousel {
+    display: flex; gap: 12px; padding: 0 16px;
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .dm-carousel::-webkit-scrollbar { display: none; }
+  .dm-slide {
+    flex: 0 0 calc(100% - 32px); height: 85px;
+    border-radius: 12px; background: var(--g5);
+    scroll-snap-align: center;
+  }
+  .dm-dots {
+    display: flex; justify-content: center; gap: 5px;
+    padding-top: 8px;
+  }
+  .dm-dot {
+    width: 6px; height: 6px; border-radius: 999px;
+    background: var(--g4); transition: width .2s, background .2s;
+  }
+  .dm-dot.active { width: 16px; background: var(--black); }
+
+  /* Section Header */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 16px 12px;
+  }
+  .section-title { font-size: 16px; font-weight: 600; color: var(--black); }
+  .section-more { font-size: 13px; color: var(--g2); cursor: pointer; }
+
+  /* History Horizontal Cards */
+  .history-scroll {
+    display: flex; gap: 10px; padding: 0 16px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .history-scroll::-webkit-scrollbar { display: none; }
+  .history-card {
+    flex-shrink: 0; width: 90px;
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; cursor: pointer; background: var(--white);
+  }
+  .history-card:active { background: var(--g6); }
+  .hc-dept { font-size: 10px; color: var(--g3); margin-bottom: 4px; }
+  .hc-dest {
+    font-size: 12px; font-weight: 600; color: var(--black); margin-bottom: 5px; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .hc-date {
+    font-size: 10px; color: var(--g3); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .history-empty { padding: 0 4px; color: var(--g3); font-size: 13px; }
+
+  /* Video Cards */
+  .scroll-row {
+    display: flex; gap: 12px; padding: 0 16px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .scroll-row::-webkit-scrollbar { display: none; }
+  .video-card { flex-shrink: 0; width: 200px; cursor: pointer; }
+  .video-thumb {
+    width: 200px; height: 112px; background: var(--g5); border-radius: 12px;
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 8px;
+  }
+  .img-placeholder {
+    width: 100%; height: 100%;
+    background: repeating-linear-gradient(45deg, var(--g5), var(--g5) 5px, var(--g6) 5px, var(--g6) 10px);
+    position: absolute; top: 0; left: 0;
+  }
+  .play-btn {
+    width: 40px; height: 40px; background: rgba(0,0,0,0.55); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; position: relative; z-index: 1;
+  }
+  .play-btn svg { width: 16px; height: 16px; margin-left: 2px; }
+  .video-title {
+    font-size: 13px; font-weight: 500; color: var(--black); line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* Promo Cards */
+  .promo-card {
+    flex-shrink: 0; width: 260px; border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; cursor: pointer;
+  }
+  .promo-img { width: 260px; height: 130px; background: var(--g5); position: relative; overflow: hidden; }
+  .promo-body { padding: 10px 12px 12px; }
+  .promo-name { font-size: 13px; font-weight: 600; color: var(--black); margin-bottom: 4px; line-height: 1.4; }
+  .promo-sub {
+    font-size: 11px; color: var(--g2); margin-bottom: 8px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .promo-price-row { display: flex; align-items: center; justify-content: space-between; }
+  .promo-tag-label { font-size: 10px; font-weight: 600; color: var(--g1); background: var(--g5); border-radius: 4px; padding: 2px 7px; }
+  .promo-price-right { display: flex; align-items: baseline; gap: 2px; }
+  .promo-price { font-size: 17px; font-weight: 700; color: var(--black); }
+  .promo-unit { font-size: 11px; color: var(--g3); }
+
+  /* Overlay */
+  .overlay { display: none; position: fixed; top: 0; left: 0; width: 375px; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; }
+  .overlay.active { display: block; }
+
+  /* Bottom Sheet */
+  .bottom-sheet {
+    position: fixed; bottom: -100%; left: 0; width: 375px; background: var(--white);
+    border-radius: 20px 20px 0 0; z-index: 201; transition: bottom 0.3s ease;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .bottom-sheet.open { bottom: 0; }
+  .sheet-handle { width: 36px; height: 4px; background: var(--g4); border-radius: 2px; margin: 12px auto 0; }
+
+  /* Sheet header: X left, title center */
+  .sheet-header {
+    display: flex; align-items: center; justify-content: center;
+    padding: 14px 20px 12px; border-bottom: 1px solid var(--border);
+    position: relative; min-height: 50px;
+  }
+  .sheet-close-x {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--g2);
+  }
+  .sheet-close-x svg { width: 16px; height: 16px; }
+  .sheet-title { font-size: 17px; font-weight: 600; }
+
+  .opt-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; border-bottom: 1px solid var(--g5); cursor: pointer;
+  }
+  .opt-row:active { background: var(--g6); }
+  .opt-name { font-size: 15px; font-weight: 500; }
+  .opt-check svg { width: 18px; height: 18px; }
+  .sheet-cat-label { font-size: 12px; color: var(--g3); font-weight: 500; padding: 12px 20px 8px; }
+
+  /* Full-Page Date Picker */
+  .date-fullpage {
+    position: fixed; top: 0; left: 0; width: 375px; height: 100%;
+    background: var(--white); z-index: 250; display: none; flex-direction: column;
+  }
+  .date-fullpage.open { display: flex; }
+
+  .date-fp-top { flex-shrink: 0; border-bottom: 1px solid var(--border); }
+  .date-fp-nav {
+    display: flex; align-items: center; justify-content: center;
+    padding: 14px 20px 12px; position: relative;
+  }
+  .date-fp-close {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--g2);
+  }
+  .date-fp-close svg { width: 16px; height: 16px; }
+  .date-fp-title { font-size: 17px; font-weight: 600; }
+
+  .date-range-bar { display: flex; align-items: center; gap: 10px; padding: 0 16px 14px; }
+  .date-range-item { flex: 1; background: var(--g6); border-radius: 10px; padding: 10px 12px; text-align: center; }
+  .date-range-label { font-size: 11px; color: var(--g3); margin-bottom: 4px; }
+  .date-range-value { font-size: 14px; font-weight: 600; color: var(--black); }
+  .date-range-arrow { color: var(--g4); flex-shrink: 0; }
+
+  .date-fp-scroll { flex: 1; overflow-y: auto; padding: 4px 0 8px; }
+
+  .cal-month { padding: 14px 16px 4px; }
+  .cal-month-label { font-size: 15px; font-weight: 600; margin-bottom: 10px; text-align: center; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .cal-weekday { text-align: center; font-size: 11px; color: var(--g3); padding-bottom: 8px; }
+  .cal-day {
+    display: flex; align-items: center; justify-content: center;
+    height: 40px; font-size: 13px; cursor: pointer; border-radius: 8px;
+  }
+  .cal-day:not(.empty):not(.disabled):hover { background: var(--g5); border-radius: 8px; }
+  .cal-day.selected { background: var(--black); color: white; border-radius: 8px; }
+  .cal-day.in-range { background: var(--g5); border-radius: 8px; }
+  .cal-day.range-start { background: var(--black); color: white; border-radius: 8px; }
+  .cal-day.range-end { background: var(--black); color: white; border-radius: 8px; }
+  .cal-day.empty { cursor: default; }
+  .cal-day.disabled { color: var(--g4); cursor: default; }
+
+  .date-fp-footer {
+    flex-shrink: 0;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--border); background: var(--white);
+  }
+  .date-fp-confirm {
+    width: 100%; height: 50px; background: var(--black); color: var(--white);
+    border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.75); color: white; font-size: 14px;
+    padding: 10px 18px; border-radius: 20px; z-index: 400;
+    opacity: 0; transition: opacity 0.25s; pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Loading Overlay */
+  .loading-overlay {
+    display: none; position: fixed; top: 0; left: 0;
+    width: 375px; height: 100%; background: var(--white); z-index: 350;
+    align-items: center; justify-content: center; flex-direction: column; gap: 12px;
+  }
+  .loading-overlay.show { display: flex; }
+  .loading-img {
+    width: 80px; height: 80px; border-radius: 12px; margin-bottom: 4px;
+    background: repeating-linear-gradient(45deg, var(--g5), var(--g5) 5px, var(--g6) 5px, var(--g6) 10px);
+  }
+  .loading-row { text-align: center; }
+  .loading-label { font-size: 11px; color: var(--g3); margin-bottom: 3px; }
+  .loading-value { font-size: 16px; font-weight: 600; color: var(--black); }
+  .loading-dots { display: flex; gap: 6px; margin-top: 10px; }
+  .loading-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--g4); animation: dotPulse 1.2s ease-in-out infinite; }
+  .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dotPulse { 0%,100%{background:var(--g4)} 50%{background:var(--black)} }
+</style>
+</head>
+<body>
+
+<!-- Status Bar -->
+<div class="status-bar">
+  <span class="time">9:41</span>
+  <div class="status-icons">
+    <svg viewBox="0 0 17 12" fill="none" width="17" height="12">
+      <rect x="0" y="6" width="3" height="6" rx="1" fill="#111"/>
+      <rect x="4.5" y="4" width="3" height="8" rx="1" fill="#111"/>
+      <rect x="9" y="2" width="3" height="10" rx="1" fill="#111"/>
+      <rect x="13.5" y="0" width="3" height="12" rx="1" fill="#111"/>
+    </svg>
+    <svg viewBox="0 0 16 12" fill="none" width="16" height="12">
+      <path d="M8 9.5V11.5" stroke="#111" stroke-width="2" stroke-linecap="round"/>
+      <path d="M5.5 7.5C6.4 6.6 7 6.2 8 6.2C9 6.2 9.6 6.6 10.5 7.5" stroke="#111" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      <path d="M3 5C4.6 3.4 6.2 2.5 8 2.5C9.8 2.5 11.4 3.4 13 5" stroke="#111" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      <path d="M0.5 2.5C2.8 0.9 5.3 0 8 0C10.7 0 13.2 0.9 15.5 2.5" stroke="#111" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    </svg>
+    <svg viewBox="0 0 25 12" fill="none" width="25" height="12">
+      <rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="#111" stroke-opacity="0.35"/>
+      <rect x="2" y="2" width="16" height="8" rx="2" fill="#111"/>
+      <path d="M23 4V8C23.8 7.5 24.5 6.8 24.5 6C24.5 5.2 23.8 4.5 23 4Z" fill="#111" fill-opacity="0.4"/>
+    </svg>
+  </div>
+</div>
+
+<!-- Nav Bar -->
+<div class="nav-bar">
+  <div class="nav-back" onclick="history.back()">
+    <svg viewBox="0 0 10 16" fill="none" width="10" height="16">
+      <path d="M8.5 1L1.5 8L8.5 15" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="nav-title">郵輪</div>
+  <div class="nav-right"></div>
+</div>
+
+<div class="header-spacer"></div>
+
+<!-- Page Content -->
+<div class="page-content">
+
+  <!-- Search Card -->
+  <div class="search-card">
+    <!-- 出發地 -->
+    <div class="search-field" onclick="openSheet('dept-sheet')">
+      <div class="field-icon">
+        <svg viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="10" r="8" stroke="#666" stroke-width="1.5"/>
+          <path d="M10 6V10L13 12" stroke="#666" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="field-content">
+        <div class="field-label">出發地</div>
+        <div class="field-value" id="dept-display">海外登船</div>
+      </div>
+      <div class="field-chevron">
+        <svg viewBox="0 0 8 14" fill="none"><path d="M1 1L7 7L1 13" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <!-- 目的地 -->
+    <div class="search-field" onclick="openSheet('dest-sheet')">
+      <div class="field-icon">
+        <svg viewBox="0 0 20 20" fill="none">
+          <path d="M10 2C6.7 2 4 4.7 4 8C4 12 10 18 10 18C10 18 16 12 16 8C16 4.7 13.3 2 10 2Z" stroke="#666" stroke-width="1.5"/>
+          <circle cx="10" cy="8" r="2.5" stroke="#666" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="field-content">
+        <div class="field-label">目的地</div>
+        <div class="field-value" id="dest-display">迪士尼探險號</div>
+      </div>
+      <div class="field-chevron">
+        <svg viewBox="0 0 8 14" fill="none"><path d="M1 1L7 7L1 13" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <!-- 理想出發區間 (single field) -->
+    <div class="search-field" onclick="openDatePage()">
+      <div class="field-icon">
+        <svg viewBox="0 0 20 20" fill="none">
+          <rect x="2" y="4" width="16" height="14" rx="2" stroke="#666" stroke-width="1.5"/>
+          <path d="M2 8H18" stroke="#666" stroke-width="1.5"/>
+          <path d="M6 2V5M14 2V5" stroke="#666" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="field-content">
+        <div class="field-label">理想出發區間</div>
+        <div class="field-value" id="date-range-val">2026/10/01 – 2027/10/01</div>
+      </div>
+      <div class="field-chevron">
+        <svg viewBox="0 0 8 14" fill="none"><path d="M1 1L7 7L1 13" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search CTA -->
+  <button class="search-btn" onclick="doSearch()">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <circle cx="8" cy="8" r="6" stroke="white" stroke-width="2"/>
+      <path d="M13 13L16 16" stroke="white" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    搜尋
+  </button>
+
+  <!-- DM 廣告輪播 -->
+  <div class="dm-carousel-wrap">
+    <div class="dm-carousel" id="dm-carousel" onscroll="updateDmDots()">
+      <div class="dm-slide"></div>
+      <div class="dm-slide"></div>
+      <div class="dm-slide"></div>
+      <div class="dm-slide"></div>
+      <div class="dm-slide"></div>
+      <div class="dm-slide"></div>
+    </div>
+    <div class="dm-dots" id="dm-dots">
+      <div class="dm-dot active"></div>
+      <div class="dm-dot"></div>
+      <div class="dm-dot"></div>
+      <div class="dm-dot"></div>
+      <div class="dm-dot"></div>
+      <div class="dm-dot"></div>
+    </div>
+  </div>
+
+  <!-- 搜尋紀錄 -->
+  <div class="section-header">
+    <div class="section-title">搜尋紀錄</div>
+    <div class="section-more" onclick="clearHistory()">清除</div>
+  </div>
+  <div class="history-scroll" id="history-scroll"></div>
+
+  <!-- 影片攻略 -->
+  <div class="section-header">
+    <div class="section-title">影片攻略</div>
+  </div>
+  <div class="scroll-row">
+    <div class="video-card">
+      <div class="video-thumb">
+        <div class="img-placeholder"></div>
+        <div class="play-btn"><svg viewBox="0 0 16 16" fill="white"><path d="M5 3L13 8L5 13V3Z"/></svg></div>
+      </div>
+      <div class="video-title">亞洲首艘！迪士尼探險號首航開箱</div>
+    </div>
+    <div class="video-card">
+      <div class="video-thumb">
+        <div class="img-placeholder"></div>
+        <div class="play-btn"><svg viewBox="0 0 16 16" fill="white"><path d="M5 3L13 8L5 13V3Z"/></svg></div>
+      </div>
+      <div class="video-title">新加坡迪士尼探險號</div>
+    </div>
+  </div>
+
+  <!-- 精選組合 -->
+  <div class="section-header">
+    <div class="section-title">精選組合</div>
+  </div>
+  <div class="scroll-row" style="padding-bottom: 4px;">
+    <div class="promo-card" onclick="gotoP2()">
+      <div class="promo-img"><div class="img-placeholder"></div></div>
+      <div class="promo-body">
+        <div class="promo-name">迪士尼探險號｜新加坡出發 3 晚海上假期</div>
+        <div class="promo-sub">迪士尼探險號｜含 Wi-Fi 與精選飲品</div>
+        <div class="promo-price-row">
+          <span class="promo-tag-label">可樂推薦</span>
+          <div class="promo-price-right"><span class="promo-price">$28,800</span><span class="promo-unit">起</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="promo-card" onclick="gotoP2()">
+      <div class="promo-img"><div class="img-placeholder"></div></div>
+      <div class="promo-body">
+        <div class="promo-name">迪士尼探險號｜新加坡出發 3 晚海上假期</div>
+        <div class="promo-sub">迪士尼探險號｜含 Wi-Fi 與精選飲品</div>
+        <div class="promo-price-row">
+          <span class="promo-tag-label">親子首選</span>
+          <div class="promo-price-right"><span class="promo-price">$32,500</span><span class="promo-unit">起</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="promo-card" onclick="gotoP2()">
+      <div class="promo-img"><div class="img-placeholder"></div></div>
+      <div class="promo-body">
+        <div class="promo-name">迪士尼探險號｜新加坡出發 3 晚海上假期</div>
+        <div class="promo-sub">迪士尼探險號｜含 Wi-Fi 與精選飲品</div>
+        <div class="promo-price-row">
+          <span class="promo-tag-label">可樂推薦</span>
+          <div class="promo-price-right"><span class="promo-price">$45,200</span><span class="promo-unit">起</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Overlay backdrop -->
+<div class="overlay" id="overlay" onclick="closeAllSheets()"></div>
+
+<!-- 出發地 Sheet -->
+<div class="bottom-sheet" id="dept-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close-x" onclick="closeAllSheets()">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M2 2L14 14M14 2L2 14" stroke="#666" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="sheet-title">選擇出發地</div>
+  </div>
+  <div class="opt-row" onclick="selectDept('海外登船'); closeAllSheets()">
+    <span class="opt-name">海外登船</span>
+    <div class="opt-check"><svg viewBox="0 0 18 18" fill="none"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+</div>
+
+<!-- 目的地 Sheet -->
+<div class="bottom-sheet" id="dest-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close-x" onclick="closeAllSheets()">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M2 2L14 14M14 2L2 14" stroke="#666" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="sheet-title">選擇目的地</div>
+  </div>
+  <div class="sheet-cat-label">主題郵輪</div>
+  <div class="opt-row" onclick="selectDest('迪士尼探險號'); closeAllSheets()">
+    <span class="opt-name">迪士尼探險號</span>
+    <div class="opt-check"><svg viewBox="0 0 18 18" fill="none"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <div style="height: 28px;"></div>
+</div>
+
+<!-- Full-Page Date Picker -->
+<div class="date-fullpage" id="date-fullpage">
+  <div class="date-fp-top">
+    <div class="date-fp-nav">
+      <div class="date-fp-close" onclick="closeDatePage()">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M2 2L14 14M14 2L2 14" stroke="#666" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <span class="date-fp-title">理想出發區間</span>
+    </div>
+    <div class="date-range-bar">
+      <div class="date-range-item">
+        <div class="date-range-label">出發日期</div>
+        <div class="date-range-value" id="fp-start-val">2026/10/01</div>
+      </div>
+      <div class="date-range-arrow">
+        <svg viewBox="0 0 18 12" fill="none" width="18" height="12">
+          <path d="M0 6H16M16 6L11 1M16 6L11 11" stroke="#CCC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="date-range-item">
+        <div class="date-range-label">回程日期</div>
+        <div class="date-range-value" id="fp-end-val">2027/10/01</div>
+      </div>
+    </div>
+  </div>
+  <div class="date-fp-scroll" id="fp-cal-container"></div>
+  <div class="date-fp-footer">
+    <button class="date-fp-confirm" onclick="confirmDateFP()">確認</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">請選擇出發與回程日期</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loading">
+  <div class="loading-img"></div>
+  <div class="loading-row">
+    <div class="loading-label">出發地</div>
+    <div class="loading-value" id="ld-dept">海外登船</div>
+  </div>
+  <div class="loading-row">
+    <div class="loading-label">目的地</div>
+    <div class="loading-value" id="ld-dest">迪士尼探險號</div>
+  </div>
+  <div class="loading-row">
+    <div class="loading-label">理想出發區間</div>
+    <div class="loading-value" id="ld-date">2026/10/01 – 2027/10/01</div>
+  </div>
+  <div class="loading-dots">
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+  </div>
+</div>
+
+<script>
+// State
+let calState = {
+  startDate: new Date(2026, 9, 1),
+  endDate: new Date(2027, 9, 1),
+  selecting: 'start'
+};
+
+// History cards
+const historyData = [
+  { dept: '海外登船', dest: '迪士尼探險號', start: '2026/10/01', end: '2027/03/31' },
+  { dept: '海外登船', dest: '迪士尼探險號', start: '2026/05/01', end: '2026/08/31' },
+  { dept: '海外登船', dest: '迪士尼探險號', start: '2026/03/01', end: '2026/06/30' },
+  { dept: '海外登船', dest: '迪士尼探險號', start: '2027/01/01', end: '2027/04/30' },
+  { dept: '海外登船', dest: '迪士尼探險號', start: '2026/08/01', end: '2026/12/31' },
+  { dept: '海外登船', dest: '迪士尼探險號', start: '2026/11/01', end: '2027/02/28' },
+  { dept: '海外登船', dest: '迪士尼探險號', start: '2027/02/01', end: '2027/06/30' },
+  { dept: '海外登船', dest: '迪士尼探險號', start: '2026/06/01', end: '2026/09/30' },
+  { dept: '海外登船', dest: '迪士尼探險號', start: '2026/09/01', end: '2026/12/31' },
+];
+
+function renderHistory() {
+  const c = document.getElementById('history-scroll');
+  c.innerHTML = historyData.map((h, i) => `
+    <div class="history-card" onclick="applyHistory(${i})">
+      <div class="hc-dept">${h.dept}</div>
+      <div class="hc-dest">${h.dest}</div>
+      <div class="hc-date">${h.start}<br>– ${h.end}</div>
+    </div>
+  `).join('');
+}
+renderHistory();
+
+function updateDmDots() {
+  const carousel = document.getElementById('dm-carousel');
+  const dots = document.querySelectorAll('#dm-dots .dm-dot');
+  if (!carousel || !dots.length) return;
+  const slide = carousel.querySelector('.dm-slide');
+  const gap = 12;
+  const slideWidth = slide ? slide.offsetWidth + gap : carousel.clientWidth;
+  const index = Math.max(0, Math.min(dots.length - 1, Math.round(carousel.scrollLeft / slideWidth)));
+  dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+}
+
+function clearHistory() {
+  document.getElementById('history-scroll').innerHTML = '<div class="history-empty">無搜尋紀錄</div>';
+}
+
+function applyHistory(idx) {
+  const h = historyData[idx];
+  document.getElementById('dept-display').textContent = h.dept;
+  document.getElementById('dest-display').textContent = h.dest;
+  document.getElementById('date-range-val').textContent = h.start + ' – ' + h.end;
+  doSearch();
+}
+
+// Sheet control
+function openSheet(id) {
+  document.getElementById('overlay').classList.add('active');
+  document.getElementById(id).classList.add('open');
+}
+function closeAllSheets() {
+  document.getElementById('overlay').classList.remove('active');
+  document.querySelectorAll('.bottom-sheet').forEach(s => s.classList.remove('open'));
+}
+function selectDept(val) { document.getElementById('dept-display').textContent = val; }
+function selectDest(val) { document.getElementById('dest-display').textContent = val; }
+
+// Full-page date picker
+function openDatePage() {
+  renderFPCalendar();
+  document.getElementById('date-fullpage').classList.add('open');
+}
+function closeDatePage() {
+  document.getElementById('date-fullpage').classList.remove('open');
+}
+
+function fmtDate(d) {
+  if (!d) return '選擇日期';
+  return d.getFullYear() + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0');
+}
+
+function updateFPDisplay() {
+  document.getElementById('fp-start-val').textContent = calState.startDate ? fmtDate(calState.startDate) : '選擇日期';
+  document.getElementById('fp-end-val').textContent = calState.endDate ? fmtDate(calState.endDate) : '選擇日期';
+}
+
+function renderFPCalendar() {
+  updateFPDisplay();
+  const container = document.getElementById('fp-cal-container');
+  const weekdays = ['日','一','二','三','四','五','六'];
+  const monthNames = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  let html = '';
+  const baseYear = 2026, baseMonth = 7; // Aug 2026
+  for (let m = 0; m < 15; m++) {
+    const totalMonth = baseMonth + m;
+    const yr = baseYear + Math.floor(totalMonth / 12);
+    const mo = totalMonth % 12;
+    const firstDay = new Date(yr, mo, 1).getDay();
+    const daysInMonth = new Date(yr, mo + 1, 0).getDate();
+    html += '<div class="cal-month">';
+    html += '<div class="cal-month-label">' + yr + ' 年 ' + monthNames[mo] + '</div>';
+    html += '<div class="cal-grid">';
+    weekdays.forEach(function(wd) { html += '<div class="cal-weekday">' + wd + '</div>'; });
+    for (var i = 0; i < firstDay; i++) html += '<div class="cal-day empty"></div>';
+    for (var d = 1; d <= daysInMonth; d++) {
+      var cur = new Date(yr, mo, d);
+      var sd = calState.startDate, ed = calState.endDate;
+      var isStart = sd && cur.toDateString() === sd.toDateString();
+      var isEnd = ed && cur.toDateString() === ed.toDateString();
+      var inRange = sd && ed && cur > sd && cur < ed;
+      var cls = 'cal-day';
+      if (isStart && ed) cls += ' range-start';
+      else if (isEnd && sd) cls += ' range-end';
+      else if (isStart || isEnd) cls += ' selected';
+      else if (inRange) cls += ' in-range';
+      html += '<div class="' + cls + '" onclick="pickDateFP(' + yr + ',' + mo + ',' + d + ')">' + d + '</div>';
+    }
+    html += '</div></div>';
+  }
+  container.innerHTML = html;
+}
+
+function pickDateFP(y, m, d) {
+  var picked = new Date(y, m, d);
+  if (calState.selecting === 'start' || (calState.startDate && calState.endDate)) {
+    calState.startDate = picked;
+    calState.endDate = null;
+    calState.selecting = 'end';
+  } else {
+    if (picked <= calState.startDate) {
+      calState.endDate = calState.startDate;
+      calState.startDate = picked;
+    } else {
+      calState.endDate = picked;
+    }
+    calState.selecting = 'start';
+  }
+  renderFPCalendar();
+}
+
+function confirmDateFP() {
+  if (!calState.startDate || !calState.endDate) {
+    showToast('請選擇出發與回程日期');
+    return;
+  }
+  document.getElementById('date-range-val').textContent = fmtDate(calState.startDate) + ' – ' + fmtDate(calState.endDate);
+  closeDatePage();
+}
+
+// Toast
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2500);
+}
+
+// Search -> Loading -> P1
+function doSearch() {
+  document.getElementById('ld-dept').textContent = document.getElementById('dept-display').textContent;
+  document.getElementById('ld-dest').textContent = document.getElementById('dest-display').textContent;
+  document.getElementById('ld-date').textContent = document.getElementById('date-range-val').textContent;
+  document.getElementById('loading').classList.add('show');
+  setTimeout(function() { window.location.href = '../P1-Cruise-Search-Results/index.html'; }, 4000);
+}
+
+function gotoP2() { window.location.href = '../P2-Cruise-Details/index.html'; }
+</script>
+</body>
+</html>

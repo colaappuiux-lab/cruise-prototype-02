@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=375, initial-scale=1.0">
+<title>P4 訂單確認</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --black: #111; --g1: #333; --g2: #666; --g3: #999; --g4: #CCC; --g5: #E8E8E8; --g6: #F5F5F5;
+  --white: #FFF; --border: #DDD;
+  --orange: #E65100; --orange-bg: #FFF8F0;
+  --blue: #1565C0; --blue-bg: #EEF4FF;
+  --green: #2E7D32; --green-bg: #F0FBF1;
+  --red: #D32F2F;
+}
+html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family: -apple-system,'PingFang TC','Helvetica Neue',sans-serif; font-size: 14px; color: var(--black); overflow-x: hidden; }
+
+/* Status */
+.status-bar { position: fixed; top: 0; left: 0; width: 375px; height: 44px; background: var(--white); display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 0; z-index: 300; }
+.status-bar .time { font-size: 15px; font-weight: 600; }
+.status-icons { display: flex; gap: 6px; align-items: center; }
+
+/* Nav */
+.nav-bar { position: fixed; top: 44px; left: 0; width: 375px; height: 44px; background: var(--white); display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--border); z-index: 300; }
+.nav-back { display: flex; align-items: center; cursor: pointer; width: 32px; height: 32px; justify-content: center; }
+.nav-back svg { width: 10px; height: 16px; }
+.nav-title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 17px; font-weight: 600; }
+
+/* Countdown */
+.countdown-bar { position: fixed; top: 126px; left: 0; width: 375px; background: var(--orange-bg); border-bottom: 1px solid #FFD7B0; padding: 8px 16px; z-index: 290; display: flex; align-items: center; justify-content: space-between; }
+.countdown-text { font-size: 12px; color: var(--orange); }
+.countdown-timer { font-size: 14px; font-weight: 700; color: var(--orange); font-variant-numeric: tabular-nums; }
+
+.page-content { padding-top: 162px; padding-bottom: 140px; }
+.section-sep { height: 8px; background: var(--g6); }
+.section-label { padding: 16px 16px 8px; font-size: 12px; font-weight: 600; color: var(--g3); letter-spacing: 0.6px; background: var(--white); }
+
+/* Announce */
+.announce-card { background: var(--blue-bg); margin: 8px 12px; border-radius: 10px; padding: 10px 14px; display: flex; align-items: flex-start; gap: 10px; }
+.announce-text { font-size: 12px; color: var(--blue); line-height: 1.6; flex: 1; }
+.announce-close { font-size: 16px; color: var(--blue); cursor: pointer; }
+.notif-banner { background: var(--g1); color: var(--white); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; cursor: pointer; }
+.top-notif { position:fixed; top:88px; left:0; width:375px; z-index:295; }
+.notif-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notif-right { display:flex; align-items:center; gap:4px; flex-shrink:0; font-size:13px; color:var(--white); }
+.notif-right svg { width:14px; height:14px; }
+
+/* Itinerary */
+.card-block { background: var(--white); }
+.itinerary-inner { padding: 14px 16px; display: flex; align-items: stretch; gap: 12px; }
+.itin-img { width: 120px; align-self: stretch; min-height: 100px; background: var(--g5); border-radius: 8px; flex-shrink: 0; overflow: hidden; }
+.itin-img .img-ph { width: 100%; height: 100%; background: repeating-linear-gradient(135deg,var(--g5),var(--g5) 6px,var(--g6) 6px,var(--g6) 12px); }
+.itin-info { flex: 1; }
+.itin-product { font-size: 13px; font-weight: 700; line-height: 1.4; margin-bottom: 4px; }
+.itin-ship { font-size: 11px; color: var(--g3); margin-bottom: 5px; }
+.itin-route { font-size: 12px; color: var(--g2); margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
+		.ship-inline { font-size:11px; color:var(--g2); line-height:1.5; margin-bottom:6px; }
+		.route-inline { margin-top:6px; }
+		.route-label { font-size:11px; color:var(--g3); margin-bottom:3px; }
+		.route-val { font-size:12px; color:var(--black); font-weight:600; line-height:1.45; }
+
+	/* Date pair */
+.date-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--g4); }
+.date-pair-item { background: #F0F0F0; padding: 12px 16px; }
+.date-pair-label { font-size: 11px; color: var(--g2); margin-bottom: 4px; }
+.date-pair-val { font-size: 13px; font-weight: 600; color: var(--g1); }
+
+/* Tags */
+.itin-tags { padding: 10px 16px; display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid var(--g5); }
+	.itin-tag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: var(--g6); color: var(--g1); }
+		.product-tags-top { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+	.info-list { padding: 8px 16px 14px; }
+	.info-row { display:flex; justify-content:space-between; gap:16px; padding:7px 0; font-size:13px; border-bottom:1px solid var(--g6); }
+	.info-row:last-child { border-bottom:none; }
+	.info-label { color:var(--g3); flex-shrink:0; }
+	.info-val { color:var(--black); font-weight:600; text-align:right; line-height:1.5; }
+
+/* Room */
+.room-block { padding: 12px 16px; border-top: 1px solid var(--g5); }
+.room-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.room-title { font-size: 12px; font-weight: 700; color: var(--g3); }
+.room-change { font-size: 12px; color: var(--g2); text-decoration: underline; cursor: pointer; }
+	.room-inner { display: flex; gap: 12px; margin-bottom:10px; }
+.room-img { width: 64px; height: 48px; background: var(--g5); border-radius: 7px; flex-shrink: 0; overflow: hidden; }
+.room-img .img-ph { width: 100%; height: 100%; background: repeating-linear-gradient(135deg,var(--g5),var(--g5) 6px,var(--g6) 6px,var(--g6) 12px); }
+	.room-name { font-size: 13px; font-weight: 600; margin-bottom: 6px; line-height: 1.4; }
+		.room-detail-list { border-top:1px solid var(--g6); padding-top:8px; display:grid; grid-template-columns:repeat(3,1fr); gap:10px 12px; }
+		.room-detail-row { min-width:0; padding:0; font-size:12px; }
+		.room-detail-label { display:block; color:var(--g3); margin-bottom:3px; }
+		.room-detail-val { display:block; color:var(--black); font-weight:600; line-height:1.45; word-break:break-word; }
+		.gift-card { width:100%; margin-top:10px; padding:12px; border-radius:8px; background:var(--g6); }
+		.gift-card-title { font-size:12px; color:var(--g3); margin-bottom:8px; }
+		.gift-list { color:var(--black); font-weight:600; line-height:1.5; font-size:13px; display:flex; gap:10px; flex-wrap:wrap; }
+		.gift-card { grid-column:1 / -1; }
+
+/* Floor/room number same row */
+.room-floor-row { display: flex; gap: 0; }
+.room-floor-item { flex: 1; }
+.room-floor-lbl { font-size: 10px; color: var(--g3); margin-bottom: 2px; }
+.room-floor-val { font-size: 12px; font-weight: 600; }
+
+/* Meal */
+	.meal-section-hd { padding: 10px 16px 4px; border-top: 1px solid var(--g5); font-size: 12px; font-weight: 600; color: var(--g3); }
+	.section-desc { background:white; padding:0 16px 10px; font-size:12px; color:var(--g3); line-height:1.6; }
+	.meal-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; border-top: 1px solid var(--g6); }
+.meal-room-label { font-size: 11px; color: var(--g4); margin-bottom: 2px; }
+	.meal-val { font-size: 13px; font-weight: 500; }
+		.meal-input { margin-top:8px; height:42px; border:1px solid var(--border); border-radius:8px; padding:0 12px; display:flex; align-items:center; justify-content:space-between; font-size:14px; color:var(--g3); cursor:pointer; background:white; }
+		.meal-input.selected { color:var(--black); font-weight:600; }
+		.meal-input.disabled { background:var(--g6); color:var(--g3); cursor:not-allowed; pointer-events:none; }
+		.meal-change { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--g1); cursor: pointer; flex-shrink: 0; }
+
+/* Policy row */
+	.policy-row { padding: 14px 16px; background:white; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+.policy-row-title { font-size: 13px; font-weight: 500; }
+.policy-content { display: none; padding: 0 16px 12px; font-size: 12px; color: var(--g2); line-height: 1.7; }
+.policy-content.show { display: block; }
+.policy-arrow { transition: transform 0.2s; }
+	.policy-arrow.open { transform: rotate(180deg); }
+
+/* Price */
+.price-room-hd { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; border-top: 1px solid var(--g5); }
+.price-room-title { font-size: 13px; font-weight: 600; }
+.price-room-sub { font-size: 11px; color: var(--g3); margin-top: 2px; }
+.price-room-total { font-size: 14px; font-weight: 700; text-align: right; }
+.price-room-body { display: none; padding: 0 16px; }
+.price-room-body.show { display: block; }
+.price-pax { padding: 8px 0; border-bottom: 1px solid var(--g6); }
+.price-pax:last-child { border-bottom: none; }
+.price-pax-title { font-size: 12px; color: var(--g2); margin-bottom: 5px; }
+.price-line { display: flex; justify-content: space-between; font-size: 12px; padding: 2px 0; }
+.price-line .l { color: var(--g3); }
+.price-line.sub { font-size: 13px; font-weight: 600; border-top: 1px solid var(--g5); margin-top: 5px; padding-top: 6px; }
+.price-total-block { padding: 14px 16px; border-top: 1px solid var(--border); }
+.price-total-row { display: flex; justify-content: space-between; align-items: baseline; }
+.price-final-label { font-size: 14px; font-weight: 600; }
+.price-final-val { font-size: 22px; font-weight: 700; }
+
+/* Service */
+	.service-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: white; cursor: pointer; }
+.service-hint { font-size: 12px; color: var(--g3); margin-bottom: 2px; }
+.service-val { font-size: 14px; font-weight: 600; }
+
+.terms-item { padding: 12px 16px; border-bottom: 1px solid var(--g6); }
+.terms-item:last-child { border-bottom: none; }
+.terms-item-title { font-size: 13px; font-weight: 600; color: var(--black); margin-bottom: 5px; }
+.terms-item-body { font-size: 12px; color: var(--g2); line-height: 1.7; }
+
+/* Bottom */
+	.bottom-bar { position: fixed; bottom: 0; left: 0; width: 375px; background: var(--white); border-top: 1px solid var(--border); padding: 10px 16px calc(10px + env(safe-area-inset-bottom,16px)); z-index: 300; }
+	.bottom-main-row { display:flex; align-items:center; gap:12px; }
+	.bottom-total { display: flex; flex-direction: column; }
+.bottom-total-label { font-size: 10px; color: var(--g3); }
+	.bottom-total-price { font-size: 18px; font-weight: 700; }
+	.bottom-cta { flex: 1; height: 50px; background: var(--black); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; }
+	.bottom-cta:disabled { background:var(--g5); color:var(--g3); cursor:not-allowed; }
+	.terms-check-row { display:flex; align-items:flex-start; gap:8px; margin-bottom:8px; font-size:12px; color:var(--g2); line-height:1.5; }
+	.terms-check-row input { width:16px; height:16px; margin-top:1px; accent-color:var(--black); flex-shrink:0; }
+	.terms-link { color:var(--black); text-decoration:underline; cursor:pointer; font-weight:600; }
+
+/* Overlay + sheets */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 400; }
+.overlay.active { display: block; }
+.sheet { position: fixed; bottom: -100%; left: 0; width: 375px; background: white; border-radius: 20px 20px 0 0; z-index: 401; transition: bottom 0.3s; max-height: 88vh; overflow-y: auto; }
+.sheet.open { bottom: 0; }
+.sheet-handle { width: 36px; height: 4px; background: var(--g4); border-radius: 2px; margin: 12px auto 0; }
+.sheet-hd { position: relative; display: flex; align-items: center; justify-content: center; height: 52px; border-bottom: 1px solid var(--border); padding: 0 48px; }
+.sheet-hd-close { position: absolute; left: 12px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.sheet-hd-title { font-size: 16px; font-weight: 600; }
+.meal-opt { padding: 14px 20px; border-bottom: 1px solid var(--g5); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.meal-opt:last-child { border-bottom: none; }
+.meal-opt-name { font-size: 15px; }
+.meal-opt-desc { font-size: 12px; color: var(--g3); margin-top: 2px; }
+.meal-opt-check { width: 18px; height: 18px; opacity: 0; }
+.meal-opt.sel .meal-opt-check { opacity: 1; }
+.svc-opt { padding: 12px 20px; border-bottom: 1px solid var(--g5); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.svc-opt:last-child { border-bottom: none; }
+.svc-name { font-size: 14px; font-weight: 600; }
+.svc-region { font-size: 12px; color: var(--g3); }
+.svc-check { width: 18px; height: 18px; opacity: 0; }
+.promo-sheet-row { padding: 14px 20px; border-bottom: 1px solid var(--g5); display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+.promo-sheet-code { font-size: 15px; font-weight: 700; }
+.promo-sheet-desc { font-size: 12px; color: var(--g3); margin-top: 2px; }
+.promo-sheet-apply { font-size: 13px; color: var(--black); font-weight: 600; }
+
+/* Timeout dialog */
+.dialog-mask { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 500; align-items: center; justify-content: center; }
+.dialog-mask.show { display: flex; }
+.dialog-box { background: white; border-radius: 16px; width: 300px; overflow: hidden; }
+.dialog-body { padding: 24px 20px 16px; text-align: center; }
+.dialog-icon { font-size: 36px; margin-bottom: 12px; }
+.dialog-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.dialog-msg { font-size: 14px; color: var(--g2); line-height: 1.6; }
+.dialog-btns { display: flex; border-top: 1px solid var(--border); }
+.dialog-btn { flex: 1; height: 50px; border: none; background: none; font-size: 16px; cursor: pointer; font-weight: 600; }
+.dialog-btn.primary { color: var(--black); border-left: 1px solid var(--border); }
+.dialog-btn.secondary { color: var(--g2); font-weight: 400; }
+</style>
+</head>
+<body>
+
+<!-- Status Bar -->
+<div class="status-bar">
+  <span class="time">9:41</span>
+  <div class="status-icons">
+    <svg width="17" height="12" viewBox="0 0 17 12" fill="none"><rect x="0" y="6" width="3" height="6" rx="1" fill="#111"/><rect x="4.5" y="4" width="3" height="8" rx="1" fill="#111"/><rect x="9" y="2" width="3" height="10" rx="1" fill="#111"/><rect x="13.5" y="0" width="3" height="12" rx="1" fill="#111"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 9.5V11.5" stroke="#111" stroke-width="2" stroke-linecap="round"/><path d="M5.5 7.5C6.4 6.6 7 6.2 8 6.2C9 6.2 9.6 6.6 10.5 7.5" stroke="#111" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M3 5C4.6 3.4 6.2 2.5 8 2.5C9.8 2.5 11.4 3.4 13 5" stroke="#111" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+    <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="#111" stroke-opacity="0.35"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#111"/><path d="M23 4V8C23.8 7.5 24.5 6.8 24.5 6C24.5 5.2 23.8 4.5 23 4Z" fill="#111" fill-opacity="0.4"/></svg>
+  </div>
+</div>
+
+<!-- Nav Bar -->
+<div class="nav-bar">
+  <div class="nav-back" onclick="history.back()">
+    <svg viewBox="0 0 10 16" fill="none"><path d="M8.5 1L1.5 8L8.5 15" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="nav-title">訂單確認</div>
+</div>
+
+<!-- 公告 -->
+<div class="notif-banner top-notif" id="notif-banner" onclick="openSheet('notice-sheet')">
+  <div class="notif-text">春節期間（2/6–2/12）客服受理時間調整，急件請來電洽詢</div>
+  <div class="notif-right">
+    詳情
+    <svg viewBox="0 0 14 14" fill="none"><path d="M5 3L10 7L5 11" stroke="#CCC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+
+<!-- Countdown Bar -->
+<div class="countdown-bar">
+  <div style="display:flex;align-items:center;gap:6px;">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="#E65100" stroke-width="1.3"/><path d="M8 5V8.5L10.5 10" stroke="#E65100" stroke-width="1.3" stroke-linecap="round"/></svg>
+    <span class="countdown-text">訂位保留時間，請盡速完成</span>
+  </div>
+  <span class="countdown-timer" id="countdown">15:00</span>
+</div>
+
+<!-- Page Content -->
+<div class="page-content">
+
+  <!-- ① 行程資訊 -->
+  <div class="section-sep"></div>
+  <div class="section-label">行程資訊</div>
+  <div class="card-block">
+    <div class="itinerary-inner">
+      <div class="itin-img"><div class="img-ph"></div></div>
+      <div class="itin-info">
+        <div class="product-tags-top">
+          <span class="itin-tag">可樂獨家</span><span class="itin-tag">早鳥優惠</span>
+        </div>
+        <div class="itin-product">迪士尼探險號 Disney Adventure｜從新加坡啟航 3 晚遊輪假期</div>
+        <div class="ship-inline">迪士尼郵輪　迪士尼探險號</div>
+        <div class="route-inline">
+          <div class="route-label">途經地點</div>
+          <div class="route-val">新加坡 → 馬六甲海峽 → 新加坡</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② 航行日期 -->
+  <div class="section-sep"></div>
+  <div class="section-label">航行日期</div>
+  <div class="date-pair">
+    <div class="date-pair-item">
+      <div class="date-pair-label">出發日期</div>
+      <div class="date-pair-val">2026/10/22（四）</div>
+    </div>
+    <div class="date-pair-item">
+      <div class="date-pair-label">回程日期</div>
+      <div class="date-pair-val">2026/10/25（日）</div>
+    </div>
+  </div>
+
+  <!-- ③ 房間資訊 -->
+  <div class="section-sep"></div>
+  <div class="section-label">房間資訊</div>
+  <div class="card-block">
+    <!-- 房間 1 -->
+    <div class="room-block">
+      <div class="room-header">
+        <div class="room-title">房間 1</div>
+        <div class="room-change" onclick="window.location.href='../P3-Cabin-Selection/index.html'">重選艙等</div>
+      </div>
+      <div class="room-inner">
+        <div class="room-img"><div class="img-ph"></div></div>
+        <div style="flex:1;">
+          <div class="product-tags-top">
+            <span class="itin-tag">船司直營</span>
+          </div>
+          <div class="room-name">10B－豪華內艙房</div>
+        </div>
+      </div>
+      <div class="room-detail-list">
+        <div class="room-detail-row"><span class="room-detail-label">入住人數</span><span class="room-detail-val">2 位大人</span></div>
+        <div class="room-detail-row"><span class="room-detail-label">艙型</span><span class="room-detail-val">內艙房</span></div>
+        <div class="room-detail-row"><span class="room-detail-label">樓層</span><span class="room-detail-val">甲板 9 樓</span></div>
+        <div class="gift-card">
+          <div class="gift-card-title">贈品</div>
+          <div class="gift-list"><span>贈防滑鞋套</span><span>含導覽耳機</span><span>贈多項好禮</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 房間 2 -->
+    <div class="room-block">
+      <div class="room-header">
+        <div class="room-title">房間 2</div>
+        <div class="room-change" onclick="window.location.href='../P3-Cabin-Selection/index.html'">重選艙等</div>
+      </div>
+      <div class="room-inner">
+        <div class="room-img"><div class="img-ph"></div></div>
+        <div style="flex:1;">
+          <div class="product-tags-top">
+            <span class="itin-tag">船司直營</span>
+          </div>
+          <div class="room-name">08A－豪華海景客房</div>
+        </div>
+      </div>
+      <div class="room-detail-list">
+        <div class="room-detail-row"><span class="room-detail-label">入住人數</span><span class="room-detail-val">2 位大人</span></div>
+        <div class="room-detail-row"><span class="room-detail-label">艙型</span><span class="room-detail-val">海景房</span></div>
+        <div class="room-detail-row"><span class="room-detail-label">樓層</span><span class="room-detail-val">系統配發</span></div>
+        <div class="gift-card">
+          <div class="gift-card-title">贈品</div>
+          <div class="gift-list"><span>贈防滑鞋套</span><span>含導覽耳機</span><span>贈多項好禮</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ 餐飲時段 -->
+  <div class="section-sep"></div>
+  <div class="section-label">餐飲時段</div>
+  <div class="section-desc">餐飲時段將依房間分別安排，若有多個餐飲時段可由使用者選擇。</div>
+  <div class="card-block">
+    <div class="meal-row">
+      <div style="flex:1;">
+        <div class="meal-room-label">房間 1</div>
+        <div class="meal-val">房號 9001</div>
+        <div class="meal-input" id="meal1-val" onclick="openSheet('meal-sheet',1)">
+          <span>請選擇時段</span>
+          <svg viewBox="0 0 12 8" fill="none" width="12" height="8"><path d="M1 1L6 6L11 1" stroke="#999" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="meal-row">
+      <div style="flex:1;">
+        <div class="meal-room-label">房間 2</div>
+        <div class="meal-val">房號 系統配發</div>
+        <div class="meal-input disabled">
+          <span>此房餐食安排為固定時段與座位</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ 取消及更改規定 -->
+  <div class="section-sep"></div>
+  <div class="policy-row" onclick="openSheet('policy-sheet')">
+    <div class="policy-row-title">取消及更改規定</div>
+    <svg viewBox="0 0 8 14" fill="none" width="8" height="14"><path d="M1 1L7 7L1 13" stroke="#CCC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <!-- ⑥ 接單客服 -->
+  <div class="section-sep"></div>
+  <div class="section-label">接單客服</div>
+  <div class="service-row" onclick="openSheet('svc-sheet',0)">
+    <div>
+      <div class="service-val" id="svc-selected">請選擇客服人員</div>
+    </div>
+    <svg viewBox="0 0 8 14" fill="none" width="8" height="14"><path d="M1 1L7 7L1 13" stroke="#CCC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <!-- ⑦ 金額明細 -->
+  <div class="section-sep"></div>
+  <div class="section-label">金額明細</div>
+  <div class="card-block">
+    <div class="price-room-hd" onclick="togglePriceDetail('r1d')" style="border-top:none;">
+      <div>
+        <div class="price-room-title">房間 1・10B　內艙房</div>
+      </div>
+      <div>
+        <div class="price-room-total">$91,600</div>
+        <div style="font-size:11px;color:#999;text-align:right;margin-top:1px;">2 位旅客</div>
+      </div>
+    </div>
+    <div class="price-room-body" id="r1d">
+      <div class="price-pax">
+        <div class="price-pax-title">乘客 1</div>
+        <div class="price-line"><span class="l">艙房費用</span><span>$45,800</span></div>
+        <div class="price-line"><span class="l">稅費及其他費用</span><span>$0</span></div>
+        <div class="price-line sub"><span class="l">小計</span><span>$45,800</span></div>
+      </div>
+      <div class="price-pax">
+        <div class="price-pax-title">乘客 2</div>
+        <div class="price-line"><span class="l">艙房費用</span><span>$45,800</span></div>
+        <div class="price-line"><span class="l">稅費及其他費用</span><span>$0</span></div>
+        <div class="price-line sub"><span class="l">小計</span><span>$45,800</span></div>
+      </div>
+    </div>
+    <div class="price-room-hd" onclick="togglePriceDetail('r2d')">
+      <div>
+        <div class="price-room-title">房間 2・08A　海景房</div>
+      </div>
+      <div>
+        <div class="price-room-total">$110,000</div>
+        <div style="font-size:11px;color:#999;text-align:right;margin-top:1px;">2 位旅客</div>
+      </div>
+    </div>
+    <div class="price-room-body" id="r2d">
+      <div class="price-pax">
+        <div class="price-pax-title">乘客 3</div>
+        <div class="price-line"><span class="l">艙房費用</span><span>$55,000</span></div>
+        <div class="price-line"><span class="l">稅費及其他費用</span><span>$0</span></div>
+        <div class="price-line sub"><span class="l">小計</span><span>$55,000</span></div>
+      </div>
+      <div class="price-pax">
+        <div class="price-pax-title">乘客 4</div>
+        <div class="price-line"><span class="l">艙房費用</span><span>$55,000</span></div>
+        <div class="price-line"><span class="l">稅費及其他費用</span><span>$0</span></div>
+        <div class="price-line sub"><span class="l">小計</span><span>$55,000</span></div>
+      </div>
+    </div>
+    <div class="price-total-block">
+      <div class="price-total-row">
+        <span class="price-final-label">應付含稅總金額</span>
+        <span class="price-final-val" id="final-price">$181,440</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end page-content -->
+
+<!-- Bottom Bar -->
+<div class="bottom-bar">
+  <label class="terms-check-row">
+    <input type="checkbox" id="terms-agree" onchange="toggleTermsAgree()">
+    <span>
+      我已詳閱
+      <span class="terms-link" onclick="event.preventDefault();openSheet('terms-sheet')">訂購須知</span>
+      及
+      <span class="terms-link" onclick="event.preventDefault();openSheet('contract-sheet')">合約內容</span>
+    </span>
+  </label>
+  <div class="bottom-main-row">
+    <div class="bottom-total">
+      <div class="bottom-total-label">應付含稅總金額</div>
+      <div class="bottom-total-price" id="bottom-price">$181,440</div>
+    </div>
+    <button class="bottom-cta" id="bottom-cta" disabled onclick="goP5()">填寫旅客資料</button>
+  </div>
+</div>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay" onclick="closeSheets()"></div>
+
+<!-- 公告詳情 sheet -->
+<div class="sheet" id="notice-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hd">
+    <div class="sheet-hd-close" onclick="closeSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-hd-title">公告詳情</div>
+  </div>
+  <div style="padding:16px 20px 28px;font-size:14px;line-height:1.8;color:var(--g1);">
+    春節期間（2/6–2/12）客服受理時間調整，急件請來電洽詢。若需確認訂位、付款、旅客資料或特殊需求，建議提早與客服聯繫，以利後續作業安排。
+  </div>
+</div>
+
+<!-- 餐飲 sheet -->
+<div class="sheet" id="meal-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hd">
+    <div class="sheet-hd-close" onclick="closeSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-hd-title" id="meal-sheet-title">選擇用餐時段</div>
+  </div>
+  <div class="meal-opt sel" onclick="selectMeal('第一輪 (6:00 PM)',this)">
+    <div><div class="meal-opt-name">第一輪（6:00 PM）</div><div class="meal-opt-desc">較早用餐，適合帶有小孩的家庭</div></div>
+    <svg class="meal-opt-check" viewBox="0 0 18 18" fill="none"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="meal-opt" onclick="selectMeal('第二輪 (8:30 PM)',this)">
+    <div><div class="meal-opt-name">第二輪（8:30 PM）</div><div class="meal-opt-desc">較晚用餐，適合成人旅客</div></div>
+    <svg class="meal-opt-check" viewBox="0 0 18 18" fill="none"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="meal-opt" onclick="selectMeal('彈性用餐 (Flexible)',this)">
+    <div><div class="meal-opt-name">彈性用餐（Flexible）</div><div class="meal-opt-desc">自選時間，隨時入座</div></div>
+    <svg class="meal-opt-check" viewBox="0 0 18 18" fill="none"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div style="height:20px;"></div>
+</div>
+
+<!-- 客服 sheet -->
+<div class="sheet" id="svc-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hd">
+    <div class="sheet-hd-close" onclick="closeSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-hd-title">選擇接單客服</div>
+  </div>
+  <div class="svc-opt" onclick="selectSvc('Jolin・台灣服務區',this)">
+    <div><div class="svc-name">Jolin</div><div class="svc-region">台灣服務區</div></div>
+    <svg class="svc-check" viewBox="0 0 18 18" fill="none"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="svc-opt" onclick="selectSvc('Amy・台灣服務區',this)">
+    <div><div class="svc-name">Amy</div><div class="svc-region">台灣服務區</div></div>
+    <svg class="svc-check" viewBox="0 0 18 18" fill="none"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="svc-opt" onclick="selectSvc('Kevin・香港服務區',this)">
+    <div><div class="svc-name">Kevin</div><div class="svc-region">香港服務區</div></div>
+    <svg class="svc-check" viewBox="0 0 18 18" fill="none"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div style="height:20px;"></div>
+</div>
+
+<!-- 取消及更改規定 sheet -->
+<div class="sheet" id="policy-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hd">
+    <div class="sheet-hd-close" onclick="closeSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-hd-title">取消及更改規定</div>
+  </div>
+  <div>
+    <div class="terms-item">
+      <div class="terms-item-title">取消規定</div>
+      <div class="terms-item-body">郵輪商品依訂購日期、出發日期與供應商規範計算取消費用。旅客送出取消申請後，將由客服確認可退金額與作業時間。</div>
+    </div>
+    <div class="terms-item">
+      <div class="terms-item-title">更改規定</div>
+      <div class="terms-item-body">旅客姓名、房型、房號、用餐時段與出發日期等資料如需更改，須依郵輪公司及可樂旅遊作業規定辦理，可能產生差額或手續費。</div>
+    </div>
+    <div class="terms-item">
+      <div class="terms-item-title">供應商規範</div>
+      <div class="terms-item-body">實際取消、更改與退款條件，仍以訂購完成後提供之確認文件、郵輪公司條款與客服回覆為準。</div>
+    </div>
+    <div style="height:20px;"></div>
+  </div>
+</div>
+
+<!-- 訂購須知 sheet -->
+<div class="sheet" id="terms-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hd">
+    <div class="sheet-hd-close" onclick="closeSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-hd-title">訂購須知</div>
+  </div>
+  <div>
+    <div class="terms-item">
+      <div class="terms-item-title">資料確認</div>
+      <div class="terms-item-body">送出訂單前，請確認旅客姓名、出生日期、證件資料、房型、房號與餐飲時段皆正確無誤。</div>
+    </div>
+    <div class="terms-item">
+      <div class="terms-item-title">付款與保留</div>
+      <div class="terms-item-body">訂位保留與付款期限依畫面顯示及客服通知為準，逾時未完成付款時，艙房與價格可能無法保留。</div>
+    </div>
+    <div class="terms-item">
+      <div class="terms-item-title">出入境文件</div>
+      <div class="terms-item-body">旅客需自行確認護照效期、簽證及入境規定，若因個人文件不符造成無法登船，相關費用依供應商規範辦理。</div>
+    </div>
+    <div style="height:20px;"></div>
+  </div>
+</div>
+
+<!-- 合約內容 sheet -->
+<div class="sheet" id="contract-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hd">
+    <div class="sheet-hd-close" onclick="closeSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="sheet-hd-title">合約內容</div>
+  </div>
+  <div>
+    <div class="terms-item">
+      <div class="terms-item-title">契約成立</div>
+      <div class="terms-item-body">旅客完成訂購、付款及必要資料填寫後，依可樂旅遊與郵輪公司確認結果成立訂購契約。</div>
+    </div>
+    <div class="terms-item">
+      <div class="terms-item-title">費用包含</div>
+      <div class="terms-item-body">費用包含畫面列示之艙房費用、稅費及其他費用；未列示之個人消費、岸上活動或額外服務另計。</div>
+    </div>
+    <div class="terms-item">
+      <div class="terms-item-title">責任與限制</div>
+      <div class="terms-item-body">航程、停靠港口、時間與船上服務可能因天候、港務或郵輪公司調度調整，最終安排以郵輪公司公告為準。</div>
+    </div>
+    <div style="height:20px;"></div>
+  </div>
+</div>
+
+<!-- 逾時 dialog -->
+<div class="dialog-mask" id="timeout-dialog">
+  <div class="dialog-box">
+    <div class="dialog-body">
+      <div class="dialog-icon">⏰</div>
+      <div class="dialog-title">訂購保留時間已到期</div>
+      <div class="dialog-msg">因超過 15 分鐘保留時間，訂位已自動釋放。請重新搜尋選擇艙房。</div>
+    </div>
+    <div class="dialog-btns">
+      <button class="dialog-btn secondary" onclick="document.getElementById('timeout-dialog').classList.remove('show')">取消</button>
+      <button class="dialog-btn primary" onclick="window.location.href='../P1-Cruise-Search-Results/index.html'">重新搜尋</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Countdown
+let secs = 15 * 60;
+const cdEl = document.getElementById('countdown');
+const cdTimer = setInterval(() => {
+  secs--;
+  if (secs <= 0) { clearInterval(cdTimer); document.getElementById('timeout-dialog').classList.add('show'); return; }
+  cdEl.textContent = String(Math.floor(secs/60)).padStart(2,'0') + ':' + String(secs%60).padStart(2,'0');
+  if (secs <= 60) cdEl.style.color = '#D32F2F';
+}, 1000);
+
+// Price detail toggle
+function togglePriceDetail(id) {
+  document.getElementById(id).classList.toggle('show');
+}
+
+// Sheets
+let mealRoom = 1;
+function openSheet(id, arg) {
+  if (id === 'meal-sheet') {
+    mealRoom = arg;
+    document.getElementById('meal-sheet-title').textContent = `房間 ${arg} 用餐時段`;
+  }
+  document.getElementById('overlay').classList.add('active');
+  document.getElementById(id).classList.add('open');
+}
+function closeSheets() {
+  document.getElementById('overlay').classList.remove('active');
+  document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open'));
+}
+
+function selectMeal(label, el) {
+  el.closest('.sheet').querySelectorAll('.meal-opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  const target = document.getElementById(`meal${mealRoom}-val`);
+  if (target) {
+    target.classList.add('selected');
+    target.innerHTML = `<span>主題輪替餐廳・${label}</span><svg viewBox="0 0 12 8" fill="none" width="12" height="8"><path d="M1 1L6 6L11 1" stroke="#999" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+  }
+  setTimeout(closeSheets, 180);
+}
+
+function selectSvc(name, el) {
+  el.closest('.sheet').querySelectorAll('.svc-check').forEach(c => c.style.opacity = '0');
+  el.querySelector('.svc-check').style.opacity = '1';
+  document.getElementById('svc-selected').textContent = name;
+  setTimeout(closeSheets, 180);
+}
+
+function updateTotal() {
+  document.getElementById('final-price').textContent = '$181,440';
+  document.getElementById('bottom-price').textContent = '$181,440';
+}
+
+function toggleTermsAgree() {
+  const agreed = document.getElementById('terms-agree').checked;
+  document.getElementById('bottom-cta').disabled = !agreed;
+}
+
+function goP5() {
+  if (!document.getElementById('terms-agree').checked) return;
+  window.location.href = '../P5-Traveler-Form/index.html';
+}
+</script>
+</body>
+</html>

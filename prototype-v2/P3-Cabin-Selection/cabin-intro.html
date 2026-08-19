@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=375, initial-scale=1.0">
+<title>房型介紹</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--black:#111;--g2:#666;--g3:#999;--g6:#f5f5f5;--border:#ddd}
+body{width:375px;min-height:100vh;background:var(--g6);font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;color:var(--black)}
+.status{height:44px;background:white;padding:14px 20px 0;font-size:15px;font-weight:600}
+.nav{height:56px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;position:sticky;top:0;z-index:2}
+.back{width:32px;cursor:pointer}.title{flex:1;text-align:center;font-size:16px;font-weight:700}.right{width:32px}
+.photo{height:230px;background:linear-gradient(135deg,#ddd,#c8c8c8);display:flex;align-items:center;justify-content:center;color:#999}
+.section{background:white;margin-top:8px;padding:16px}.name{font-size:18px;font-weight:700;margin-bottom:12px}.row{padding:12px 0;border-top:1px solid var(--border)}.label{font-size:12px;color:var(--g3);margin-bottom:4px}.val{font-size:14px;color:var(--black);line-height:1.7}
+</style>
+</head>
+<body>
+<div class="status">9:41</div>
+<div class="nav"><div class="back" onclick="history.back()">‹</div><div class="title">房型介紹</div><div class="right"></div></div>
+<div class="photo" id="photo">房型圖片</div>
+<div class="section">
+  <div class="name" id="name"></div>
+  <div class="row"><div class="label">入住人數</div><div class="val" id="pax"></div></div>
+  <div class="row"><div class="label">艙房面積</div><div class="val" id="area"></div></div>
+  <div class="row"><div class="label">床型配置</div><div class="val" id="config"></div></div>
+</div>
+<script>
+const data={
+  '10B':['豪華內艙房','3 - 4 人','209 平方尺 (19.4 平方米)','雙人床、雙人梳化床、乾濕分離浴室、玻璃門淋浴間、50吋電視、隱私隔板'],
+  '08A':['豪華海景客房','4 人','209 平方尺 (19.4 平方米)','雙人床、雙人梳化床、乾濕分離浴室、玻璃門淋浴間、隱私隔板、50吋電視'],
+  '06A':['豪華海景露台客房','4 人','253 平方尺 (23.5 平方米)','雙人床、雙人梳化床、乾濕分離浴室、玻璃門淋浴間、私人露台、50吋電視'],
+  '04A':['禮賓園景露台客房','6 人','507 平方尺 (47.1 平方米)','特大雙人床、雙人梳化床、次臥雙人床、私人露台、至少65吋電視'],
+  '01A':['皇室套房','6 人','2,461 平方尺 (228.6 平方米)','特大雙人床、雙人梳發床、次臥雙人床、私人露台連按摩浴池']
+};
+const code=new URLSearchParams(location.search).get('code')||'10B';
+const r=data[code]||data['10B'];
+photo.textContent=`${code} 房型圖片`; name.textContent=`${code}－${r[0]}`; pax.textContent=r[1]; area.textContent=r[2]; config.textContent=r[3];
+</script>
+</body>
+</html>
