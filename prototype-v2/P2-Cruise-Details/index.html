@@ -259,8 +259,8 @@ body{font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;backgro
 .overlay.active{opacity:1;pointer-events:auto;}
 
 /* Bottom sheets */
-.bottom-sheet{position:fixed;bottom:-100%;left:0;right:0;max-width:375px;margin:0 auto;background:white;border-radius:16px 16px 0 0;z-index:300;transition:bottom 0.3s ease;max-height:90vh;overflow-y:auto;}
-.bottom-sheet.open{bottom:0;}
+.bottom-sheet{position:fixed;bottom:0;left:0;right:0;max-width:375px;margin:0 auto;background:white;border-radius:16px 16px 0 0;z-index:300;transition:transform 0.3s ease,visibility 0.3s ease;max-height:90vh;overflow-y:auto;transform:translateY(calc(100% + 24px));visibility:hidden;pointer-events:none;}
+.bottom-sheet.open{transform:translateY(0);visibility:visible;pointer-events:auto;}
 .sheet-handle{width:36px;height:4px;border-radius:2px;background:var(--g5);margin:10px auto 0;}
 .sheet-header{position:relative;display:flex;align-items:center;justify-content:center;height:52px;border-bottom:1px solid var(--border);padding:0 48px;flex-shrink:0;}
 .sheet-close{position:absolute;left:12px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
@@ -326,8 +326,8 @@ body{font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;backgro
 .attraction-text{font-size:13px;color:var(--g2);line-height:1.7;}
 
 /* Full-page date picker */
-.date-fullpage{position:fixed;left:0;right:0;bottom:-100%;height:82vh;max-width:375px;margin:0 auto;background:white;z-index:300;display:flex;flex-direction:column;border-radius:16px 16px 0 0;transition:bottom 0.3s ease;overflow:hidden;}
-.date-fullpage.show{bottom:0;}
+.date-fullpage{position:fixed;left:0;right:0;bottom:0;height:82vh;max-width:375px;margin:0 auto;background:white;z-index:300;display:flex;flex-direction:column;border-radius:16px 16px 0 0;transition:transform 0.3s ease,visibility 0.3s ease;overflow:hidden;transform:translateY(calc(100% + 24px));visibility:hidden;pointer-events:none;}
+.date-fullpage.show{transform:translateY(0);visibility:visible;pointer-events:auto;}
 .date-fp-top{flex-shrink:0;background:white;border-bottom:1px solid var(--border);}
 .date-fp-nav{height:56px;display:flex;align-items:center;padding:0 16px;position:relative;}
 .date-fp-close{width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
@@ -625,6 +625,12 @@ body{font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;backgro
         </tr>
         <tr>
           <td>Day 4</td>
+          <td>海上航行</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>Day 5</td>
           <td>新加坡離船</td>
           <td>07:00</td>
           <td>—</td>
@@ -1586,7 +1592,8 @@ function applyP1SelectionData(params) {
 function renderRouteTable(daysParam) {
   const body = document.getElementById('route-table-body');
   if (!body) return;
-  const totalDays = Math.max(2, parseInt(daysParam || '4', 10) || 4);
+  const nights = Math.max(1, parseInt(daysParam || '4', 10) || 4);
+  const totalDays = nights + 1;
   body.innerHTML = Array.from({ length: totalDays }, (_, idx) => {
     const day = idx + 1;
     const isFirst = day === 1;
@@ -1670,6 +1677,12 @@ const sharedCabinInfo = {
   equipment: ['空調設備', '電視／衛星電視', '保險箱'],
   desc: '床型、浴室、設備、電視尺寸等文字說明（設備面）'
 };
+const cabinDescByCategory = {
+  '內艙房': '內艙房提供安靜且實用的休息空間，適合重視預算與睡眠品質的旅客。房內配備完整，可支援家庭或同行旅客入住。',
+  '海景艙房': '豪華海景客房可透過舷窗欣賞海上景色，房內保有迪士尼郵輪的舒適設計與家庭友善配置。',
+  '陽台艙房': '露台客房提供可走出的私人露台空間，能在航程中享受戶外視野與海上氛圍。',
+  '禮賓級艙房': '禮賓園景露台客房提供更寬敞的起居空間與禮賓服務，適合多人家庭或希望享受高規格郵輪住宿的旅客。'
+};
 
 let currentCabinCategory = 0;
 function gotoCabin(idx) {
@@ -1696,6 +1709,7 @@ function selectCabinType(catIdx, typeIdx) {
 function renderCabinTypeContent(catIdx, typeIdx) {
   const cat = cabinCategories[catIdx];
   const type = cat.types[typeIdx];
+  const cabinDesc = cabinDescByCategory[cat.title] || sharedCabinInfo.desc;
   const images = [
     `${type.type} 圖片 1`,
     `${type.type} 圖片 2`,
@@ -1719,7 +1733,7 @@ function renderCabinTypeContent(catIdx, typeIdx) {
       <div class="cabin-sheet-subtitle">艙房設備</div>
       <ul class="check-list">${sharedCabinInfo.equipment.map(item => `<li>${item}</li>`).join('')}</ul>
       <div class="cabin-sheet-subtitle">艙房說明</div>
-      <div class="cabin-sheet-text">${sharedCabinInfo.desc}</div>
+      <div class="cabin-sheet-text">${cabinDesc}</div>
     </div>
   `;
 }

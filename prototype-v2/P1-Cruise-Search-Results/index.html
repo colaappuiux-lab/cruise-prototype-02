@@ -152,21 +152,6 @@
     background: repeating-linear-gradient(135deg, var(--g5), var(--g5) 8px, var(--g6) 8px, var(--g6) 16px);
   }
 
-  /* Marketing tags row (above title) */
-  .card-tags-row {
-    display: flex; gap: 6px; padding: 0;
-    overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap;
-    min-width: 0;
-  }
-  .card-tags-row::-webkit-scrollbar { display: none; }
-  .mtag {
-    flex-shrink: 0; font-size: 10px; font-weight: 600;
-    padding: 3px 7px; border-radius: 4px; white-space: nowrap;
-  }
-  .mtag-deal { background: var(--g5); color: var(--g1); }
-  .mtag-period { background: var(--g5); color: var(--g1); }
-  .mtag-hot { background: var(--black); color: white; }
-
   /* Card body */
   .card-body { padding: 6px 0 0; min-width: 0; }
   .card-brand-row { font-size: 11px; color: var(--g3); margin-bottom: 3px; }
@@ -419,12 +404,8 @@
   <div class="price-reminder">每房為雙人艙房之每人／間最低平均價格</div>
 
   <!-- Card 1 -->
-  <div class="product-card" onclick="gotoP2(event)" data-rec="1" data-person="11450" data-room="22900" data-days="3" data-date="2027-07-03" data-tags="hot,deal" data-brand="disney" data-ship="adventure">
+  <div class="product-card" onclick="gotoP2(event)" data-rec="1" data-person="11450" data-room="22900" data-days="3" data-date="2027-07-03" data-brand="disney" data-ship="adventure">
     <div class="card-img"><div class="img-placeholder-diag"></div></div>
-    <div class="card-tags-row">
-      <span class="mtag mtag-hot">熱門精選</span>
-      <span class="mtag mtag-deal">優惠折扣</span>
-    </div>
     <div class="card-body">
       <div class="card-brand-row">迪士尼郵輪 · 迪士尼探險號</div>
       <div class="card-title">迪士尼探險號｜新加坡出發 3 晚海上假期</div>
@@ -447,12 +428,8 @@
   </div>
 
   <!-- Card 2 -->
-  <div class="product-card" onclick="gotoP2(event)" data-rec="3" data-person="14450" data-room="28900" data-days="4" data-date="2027-07-08" data-dates="2027/07/08（四）|2027/07/15（四）|2027/07/22（四）|2027/08/05（四）|2027/08/12（四）" data-tags="period,hot" data-brand="disney" data-ship="adventure">
+  <div class="product-card" onclick="gotoP2(event)" data-rec="3" data-person="14450" data-room="28900" data-days="4" data-date="2027-07-08" data-dates="2027/07/08（四）|2027/07/15（四）|2027/07/22（四）|2027/08/05（四）|2027/08/12（四）" data-brand="disney" data-ship="adventure">
     <div class="card-img"><div class="img-placeholder-diag"></div></div>
-    <div class="card-tags-row">
-      <span class="mtag mtag-period">親子首選</span>
-      <span class="mtag mtag-hot">熱門精選</span>
-    </div>
     <div class="card-body">
       <div class="card-brand-row">迪士尼郵輪 · 迪士尼探險號</div>
       <div class="card-title">迪士尼探險號｜新加坡出發 4 晚海上假期</div>
@@ -475,11 +452,8 @@
   </div>
 
   <!-- Card 3 -->
-  <div class="product-card" onclick="gotoP2(event)" data-rec="4" data-person="15450" data-room="30900" data-days="5" data-date="2027-07-17" data-tags="hot" data-brand="disney" data-ship="adventure">
+  <div class="product-card" onclick="gotoP2(event)" data-rec="4" data-person="15450" data-room="30900" data-days="5" data-date="2027-07-17" data-brand="disney" data-ship="adventure">
     <div class="card-img"><div class="img-placeholder-diag"></div></div>
-    <div class="card-tags-row">
-      <span class="mtag mtag-hot">熱門精選</span>
-    </div>
     <div class="card-body">
       <div class="card-brand-row">迪士尼郵輪 · 迪士尼探險號</div>
       <div class="card-title">迪士尼探險號｜新加坡出發 5 晚海上假期</div>
@@ -502,13 +476,8 @@
   </div>
 
   <!-- Card 4 -->
-  <div class="product-card" onclick="gotoP2(event)" data-rec="5" data-person="17450" data-room="34900" data-days="6" data-date="2027-07-29" data-tags="deal,period,hot" data-brand="disney" data-ship="adventure">
+  <div class="product-card" onclick="gotoP2(event)" data-rec="5" data-person="17450" data-room="34900" data-days="6" data-date="2027-07-29" data-brand="disney" data-ship="adventure">
     <div class="card-img"><div class="img-placeholder-diag"></div></div>
-    <div class="card-tags-row">
-      <span class="mtag mtag-deal">優惠折扣</span>
-      <span class="mtag mtag-period">親子首選</span>
-      <span class="mtag mtag-hot">熱門精選</span>
-    </div>
     <div class="card-body">
       <div class="card-brand-row">迪士尼郵輪 · 迪士尼探險號</div>
       <div class="card-title">迪士尼探險號｜新加坡出發 6 晚海上假期</div>
@@ -600,14 +569,6 @@
       <div class="filter-chip" data-filter-group="days" data-filter-value="6-8" onclick="toggleFilterChip(this)">6–8 天</div>
       <div class="filter-chip" data-filter-group="days" data-filter-value="9-11" onclick="toggleFilterChip(this)">9–11 天</div>
       <div class="filter-chip" data-filter-group="days" data-filter-value="12+" onclick="toggleFilterChip(this)">12 天以上</div>
-    </div>
-  </div>
-  <div class="filter-section">
-    <div class="filter-section-title">行銷標籤</div>
-    <div class="filter-chips">
-      <div class="filter-chip" data-filter-group="tag" data-filter-value="hot" onclick="toggleFilterChip(this)">熱門精選</div>
-      <div class="filter-chip" data-filter-group="tag" data-filter-value="period" onclick="toggleFilterChip(this)">親子首選</div>
-      <div class="filter-chip" data-filter-group="tag" data-filter-value="deal" onclick="toggleFilterChip(this)">優惠折扣</div>
     </div>
   </div>
   <div class="sheet-footer">
@@ -724,12 +685,9 @@ function getSelectedFilterValues(group) {
 
 function cardMatchesFilters(card) {
   var selectedDays = getSelectedFilterValues('days');
-  var selectedTags = getSelectedFilterValues('tag');
   var days = parseInt(card.dataset.days || '0', 10);
-  var tags = (card.dataset.tags || '').split(',');
   var matchDays = !selectedDays.length || selectedDays.some(function(v) { return isInDayRange(days, v); });
-  var matchTags = !selectedTags.length || selectedTags.some(function(v) { return tags.indexOf(v) >= 0; });
-  return matchDays && matchTags;
+  return matchDays;
 }
 
 function sortCards(cards) {

@@ -128,8 +128,8 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
 .overlay.active { display: block; }
 
 /* Bottom sheets */
-.bottom-sheet { position: fixed; bottom: -100%; left: 0; width: 375px; background: var(--white); border-radius: 20px 20px 0 0; z-index: 401; transition: bottom 0.3s ease; max-height: 90vh; overflow-y: auto; }
-.bottom-sheet.open { bottom: 0; }
+.bottom-sheet { position: fixed; bottom: 0; left: 0; width: 375px; background: var(--white); border-radius: 20px 20px 0 0; z-index: 401; transition: transform 0.3s ease, visibility 0.3s ease; max-height: 90vh; overflow-y: auto; transform: translateY(calc(100% + 24px)); visibility: hidden; pointer-events: none; }
+.bottom-sheet.open { transform: translateY(0); visibility: visible; pointer-events: auto; }
 .full-sheet { height:100vh; max-height:100vh; border-radius:0; display:flex; flex-direction:column; overflow:hidden; }
 .full-sheet .sheet-handle { display:none; }
 .full-sheet-body { flex:1; overflow-y:auto; background:white; }
@@ -296,7 +296,7 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
   <div class="cabin-list" id="cabin-list" style="display:none;">
 
     <!-- Card 1: 10B 豪華內艙 -->
-    <div class="cabin-card" data-type="interior" data-status="available" id="card-0" onclick="openCabinIntroFromCard('10B')">
+    <div class="cabin-card" data-type="interior" data-status="available" data-base-person="22900" id="card-0" onclick="openCabinIntroFromCard('10B')">
       <div class="card-left">
         <div class="card-left-img"></div>
         <div class="photo-count">
@@ -313,12 +313,11 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
           <div class="card-feature-item">立即確認</div>
           <div class="card-feature-item">可自選房號</div>
           <div class="card-feature-item">有條件取消</div>
-          <button class="service-link" onclick="event.stopPropagation();openServicesSheet()">含其他服務</button>
         </div>
         <div class="card-bottom-row">
           <div class="card-price-block">
-            <div class="card-price-per-room"><strong>$45,800</strong> 起/每房（未稅）</div>
-            <div class="card-price-per-pax">每人 $22,900 起</div>
+            <div class="card-price-per-room">每房（未稅）<strong>$45,800</strong></div>
+            <div class="card-price-per-pax" style="display:none;"></div>
           </div>
           <button class="card-select-btn" id="btn-0" onclick="event.stopPropagation();selectCabin(0,'自選房號','10B－豪華內艙房','45,800')">選擇</button>
         </div>
@@ -326,7 +325,7 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
     </div>
 
     <!-- Card 2: 08A 豪華海景 -->
-    <div class="cabin-card" data-type="ocean" data-status="available" id="card-1" onclick="openCabinIntroFromCard('08A')">
+    <div class="cabin-card" data-type="ocean" data-status="available" data-base-person="27500" id="card-1" onclick="openCabinIntroFromCard('08A')">
       <div class="card-left">
         <div class="card-left-img"></div>
         <div class="photo-count">
@@ -346,8 +345,8 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
         </div>
         <div class="card-bottom-row">
           <div class="card-price-block">
-            <div class="card-price-per-room"><strong>$55,000</strong> 起/每房（未稅）</div>
-            <div class="card-price-per-pax">每人 $27,500 起</div>
+            <div class="card-price-per-room">每房（未稅）<strong>$55,000</strong></div>
+            <div class="card-price-per-pax" style="display:none;"></div>
           </div>
           <button class="card-select-btn" id="btn-1" onclick="event.stopPropagation();selectCabin(1,'系統配發','08A－豪華海景客房','55,000')">選擇</button>
         </div>
@@ -355,7 +354,7 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
     </div>
 
     <!-- Card 3: 06A 豪華露台 -->
-    <div class="cabin-card" data-type="verandah" data-status="available" id="card-2" onclick="openCabinIntroFromCard('06A')">
+    <div class="cabin-card" data-type="verandah" data-status="available" data-base-person="34000" id="card-2" onclick="openCabinIntroFromCard('06A')">
       <div class="card-left">
         <div class="card-left-img"></div>
         <div class="photo-count">
@@ -369,14 +368,14 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
           <span class="card-link" onclick="event.stopPropagation();openDetail('plan','06A・豪華海景露台客房')">方案詳情</span>
         </div>
         <div class="card-features">
-          <div class="card-feature-item">48 小時確認</div>
+          <div class="card-feature-item">48 小時內確認</div>
           <div class="card-feature-item">可自選房號</div>
           <div class="card-feature-item">有條件取消</div>
         </div>
         <div class="card-bottom-row">
           <div class="card-price-block">
-            <div class="card-price-per-room"><strong>$68,000</strong> 起/每房（未稅）</div>
-            <div class="card-price-per-pax">每人 $34,000 起</div>
+            <div class="card-price-per-room">每房（未稅）<strong>$68,000</strong></div>
+            <div class="card-price-per-pax" style="display:none;"></div>
           </div>
           <button class="card-select-btn" id="btn-2" onclick="event.stopPropagation();selectCabin(2,'自選房號','06A－豪華海景露台客房','68,000')">選擇</button>
         </div>
@@ -384,7 +383,7 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
     </div>
 
     <!-- Card 4: 04A 禮賓園景 -->
-    <div class="cabin-card" data-type="concierge" data-status="available" id="card-3" onclick="openCabinIntroFromCard('04A')">
+    <div class="cabin-card" data-type="concierge" data-status="available" data-base-person="29450" id="card-3" onclick="openCabinIntroFromCard('04A')">
       <div class="card-left">
         <div class="card-left-img"></div>
         <div class="photo-count">
@@ -401,12 +400,11 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
           <div class="card-feature-item">立即確認</div>
           <div class="card-feature-item">可自選房號</div>
           <div class="card-feature-item">有條件取消</div>
-          <button class="service-link" onclick="event.stopPropagation();openServicesSheet()">含其他服務</button>
         </div>
         <div class="card-bottom-row">
           <div class="card-price-block">
-            <div class="card-price-per-room"><strong>$117,800</strong> 起/每房（未稅）</div>
-            <div class="card-price-per-pax">每人 $29,450 起</div>
+            <div class="card-price-per-room">每房（未稅）<strong>$117,800</strong></div>
+            <div class="card-price-per-pax" style="display:none;"></div>
           </div>
           <button class="card-select-btn" id="btn-3" onclick="event.stopPropagation();selectCabin(3,'自選房號','04A－禮賓園景露台客房','117,800')">選擇</button>
         </div>
@@ -414,7 +412,7 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
     </div>
 
     <!-- Card 5: 11A 內艙 -->
-    <div class="cabin-card" data-type="interior" data-status="available" id="card-4" onclick="openCabinIntroFromCard('11A')">
+    <div class="cabin-card" data-type="interior" data-status="available" data-base-person="14450" id="card-4" onclick="openCabinIntroFromCard('11A')">
       <div class="card-left">
         <div class="card-left-img"></div>
         <div class="photo-count">
@@ -434,8 +432,8 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
         </div>
         <div class="card-bottom-row">
           <div class="card-price-block">
-            <div class="card-price-per-room"><strong>$28,900</strong> 起/每房（未稅）</div>
-            <div class="card-price-per-pax">每人 $14,450 起</div>
+            <div class="card-price-per-room">每房（未稅）<strong>$28,900</strong></div>
+            <div class="card-price-per-pax" style="display:none;"></div>
           </div>
           <button class="card-select-btn" id="btn-4" onclick="event.stopPropagation();selectCabin(4,'系統配發','11A－內艙房','28,900')">選擇</button>
         </div>
@@ -443,7 +441,7 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
     </div>
 
     <!-- Card 6: 07A 露台 - 已售完 -->
-    <div class="cabin-card" data-type="verandah" data-status="sold_out" id="card-5" onclick="openCabinIntroFromCard('07A')">
+    <div class="cabin-card" data-type="verandah" data-status="sold_out" data-base-person="29900" id="card-5" onclick="openCabinIntroFromCard('07A')">
       <div class="card-left">
         <div class="card-left-img"></div>
         <div class="photo-count">
@@ -463,8 +461,8 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
         </div>
         <div class="card-bottom-row">
           <div class="card-price-block">
-            <div class="card-price-per-room"><strong>$59,800</strong> 起/每房（未稅）</div>
-            <div class="card-price-per-pax">每人 $29,900 起</div>
+            <div class="card-price-per-room">每房（未稅）<strong>$59,800</strong></div>
+            <div class="card-price-per-pax" style="display:none;"></div>
           </div>
           <button class="card-select-btn sold-out" disabled>已售完</button>
         </div>
@@ -566,12 +564,6 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
     </div>
   </div>
   <div class="filter-section">
-    <div class="filter-sec-title">其他服務</div>
-    <div class="chip-row">
-      <div class="fchip" onclick="this.classList.toggle('on')">含其他服務</div>
-    </div>
-  </div>
-  <div class="filter-section">
     <div class="filter-sec-title">商品狀態</div>
     <div class="chip-row">
       <label class="filter-checkbox-row"><input type="checkbox" id="available-filter" onchange="applyAvailableFilter()">可訂購艙房</label>
@@ -612,21 +604,6 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
     <div class="overview-intro">迪士尼探險號擁有獨特的客房風格，提供 24 小時客房服務。以下依測試資料列出房型分類、入住人數、面積與配置。</div>
     <div class="overview-list" id="overview-list"></div>
   </div>
-</div>
-
-<!-- ═══ 含其他服務 Sheet ═══ -->
-<div class="bottom-sheet" id="services-sheet">
-  <div class="sheet-handle"></div>
-  <div class="sheet-header">
-    <div class="sheet-close" onclick="closeAllSheets()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg></div>
-    <div class="sheet-title">含其他服務</div>
-  </div>
-  <div class="detail-row"><div class="detail-val">船上基本 Wi-Fi</div></div>
-  <div class="detail-row"><div class="detail-val">指定餐廳餐食</div></div>
-  <div class="detail-row"><div class="detail-val">精選無酒精飲品</div></div>
-  <div class="detail-row"><div class="detail-val">船上娛樂活動</div></div>
-  <div class="detail-row"><div class="detail-val">客房清潔服務</div></div>
-  <div style="height:20px;"></div>
 </div>
 
 <!-- ═══ GTY 系統配發說明 Sheet ═══ -->
@@ -696,7 +673,7 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
     <div class="room-confirm-top" onclick="toggleRoomPriceBreakdown()">
       <div class="room-confirm-copy">
         <div class="room-confirm-info" id="selected-room-info">尚未選擇房號</div>
-        <div class="room-price-label" id="room-price-label-el">每房總價（含稅）</div>
+        <div class="room-price-label" id="room-price-label-el">每房（未稅）</div>
       </div>
       <div class="room-confirm-price" id="room-total-price"></div>
       <div class="room-confirm-arrow" id="room-price-arrow">
@@ -704,9 +681,7 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
       </div>
     </div>
     <div class="price-breakdown" id="room-price-breakdown">
-      <div class="price-breakdown-row"><span>乘客 1（大人）</span><span>$27,500</span></div>
-      <div class="price-breakdown-row"><span>乘客 2（小孩）</span><span>$27,500</span></div>
-      <div class="price-breakdown-row"><span>稅費及其他費用</span><span>$4,950</span></div>
+      <div class="price-breakdown-row"><span>每房（未稅）</span><span>—</span></div>
     </div>
     <button id="confirm-room-btn" style="width:100%;height:50px;background:#ccc;color:white;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:not-allowed;" disabled onclick="confirmRoomSelection()">確認</button>
   </div>
@@ -728,17 +703,15 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
     <div class="room-confirm-top" onclick="toggleSysPriceBreakdown()">
       <div class="room-confirm-copy">
         <div class="room-confirm-info">系統配發</div>
-        <div class="room-price-label">每房總價（含稅）</div>
+        <div class="room-price-label">每房（未稅）</div>
       </div>
-      <div class="room-confirm-price" id="sys-total-price">$59,950</div>
+      <div class="room-confirm-price" id="sys-total-price">$0</div>
       <div class="room-confirm-arrow" id="sys-price-arrow">
         <svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
     </div>
     <div class="price-breakdown" id="sys-price-breakdown">
-      <div class="price-breakdown-row"><span>乘客 1（大人）</span><span>$27,500</span></div>
-      <div class="price-breakdown-row"><span>乘客 2（小孩）</span><span>$27,500</span></div>
-      <div class="price-breakdown-row"><span>稅費及其他費用</span><span>$4,950</span></div>
+      <div class="price-breakdown-row"><span>每房（未稅）</span><span>—</span></div>
     </div>
     <button style="width:100%;height:50px;background:#111;color:white;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;" onclick="confirmSysDispatch()">確定</button>
   </div>
@@ -751,7 +724,7 @@ const roomPax = [
   { adults: 2, children: 0, infants: 0 },
   { adults: 2, children: 0, infants: 0 }
 ];
-let pendingCardIdx = -1, pendingCabinName = '', pendingCabinMode = '', pendingPrice = '';
+let pendingCardIdx = -1, pendingCabinName = '', pendingCabinMode = '', pendingPrice = '', pendingSlot = 0;
 let selectedRooms = [null];
 let currentFloor = 10, selectedRoomNum = null;
 let accessibleOnly = false;
@@ -770,6 +743,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('skeleton').classList.remove('show');
     document.getElementById('skeleton').style.display = 'none';
     document.getElementById('cabin-list').style.display = 'flex';
+    updateCabinPricesForCurrentRoom();
     applyAvailableFilter();
   }, 1200);
   window.addEventListener('scroll', updateCabinTabsSticky, {passive:true});
@@ -792,6 +766,69 @@ function applyP2Params() {
   roomPax[1].children = parseCount('r2c', 0);
   selectedRooms = Array.from({ length: roomsTotal }, () => null);
   document.body.dataset.selectedDate = date;
+}
+
+function getSelectingSlot() {
+  const emptySlot = selectedRooms.findIndex(room => room === null);
+  return emptySlot >= 0 ? emptySlot : Math.max(0, roomsTotal - 1);
+}
+
+function getRoomPaxTotal(slot) {
+  const pax = roomPax[slot] || { adults: 2, children: 0, infants: 0 };
+  return Math.max(1, (pax.adults || 0) + (pax.children || 0) + (pax.infants || 0));
+}
+
+function formatMoney(num) {
+  return `$${Number(num || 0).toLocaleString()}`;
+}
+
+function getCardBasePersonPrice(card) {
+  const price = Number(card?.dataset.basePerson || 0);
+  return Number.isFinite(price) && price > 0 ? price : 0;
+}
+
+function getRoomPriceFromBase(basePersonPrice, slot = getSelectingSlot()) {
+  return getCardBasePersonPrice({ dataset: { basePerson: String(basePersonPrice || 0) } }) * getRoomPaxTotal(slot);
+}
+
+function getRoomPriceForCard(card, slot = getSelectingSlot()) {
+  return getCardBasePersonPrice(card) * getRoomPaxTotal(slot);
+}
+
+function getPriceBreakdown(roomPrice, slot = pendingSlot) {
+  const pax = roomPax[slot] || { adults: 2, children: 0, infants: 0 };
+  const totalPax = getRoomPaxTotal(slot);
+  const perPaxPrice = totalPax > 0 ? Math.round(roomPrice / totalPax) : roomPrice;
+  const tax = Math.round(roomPrice * 0.086);
+  const rows = [];
+  let passengerNo = 1;
+  for (let i = 0; i < (pax.adults || 0); i++) {
+    rows.push({ label: `乘客 ${passengerNo++}（大人）`, amount: perPaxPrice });
+  }
+  for (let i = 0; i < (pax.children || 0); i++) {
+    rows.push({ label: `乘客 ${passengerNo++}（小孩）`, amount: perPaxPrice });
+  }
+  for (let i = 0; i < (pax.infants || 0); i++) {
+    rows.push({ label: `乘客 ${passengerNo++}（嬰兒）`, amount: perPaxPrice });
+  }
+  rows.push({ label: '稅費及其他費用', amount: tax });
+  return { rows, tax, totalWithTax: roomPrice + tax };
+}
+
+function buildPriceBreakdownRows(roomPrice, slot = pendingSlot) {
+  return getPriceBreakdown(roomPrice, slot).rows
+    .map(row => `<div class="price-breakdown-row"><span>${row.label}</span><span>${formatMoney(row.amount)}</span></div>`)
+    .join('');
+}
+
+function updateCabinPricesForCurrentRoom() {
+  const slot = getSelectingSlot();
+  document.querySelectorAll('.cabin-card').forEach(card => {
+    const price = getRoomPriceForCard(card, slot);
+    card.dataset.currentRoomPrice = String(price);
+    const strong = card.querySelector('.card-price-per-room strong');
+    if (strong) strong.textContent = formatMoney(price);
+  });
 }
 
 function saveP3State() {
@@ -867,14 +904,14 @@ function setSort(label, row) {
 }
 
 function getCabinCardPrice(card) {
-  const priceText = card.querySelector('.card-price-per-room strong')?.textContent || '';
-  const price = Number(priceText.replace(/[^\d]/g, ''));
+  const price = Number(card.dataset.currentRoomPrice || 0) || getRoomPriceForCard(card);
   return Number.isFinite(price) && price > 0 ? price : Number.MAX_SAFE_INTEGER;
 }
 
 function applyCurrentSort() {
   const list = document.getElementById('cabin-list');
   if (!list) return;
+  updateCabinPricesForCurrentRoom();
   Array.from(list.querySelectorAll('.cabin-card'))
     .map((card, index) => ({ card, index, price: getCabinCardPrice(card) }))
     .sort((a, b) => {
@@ -914,17 +951,15 @@ function openImgView(label) {
   saveP3State();
   window.location.href = `cabin-gallery.html?label=${encodeURIComponent(label)}`;
 }
-function openServicesSheet() { openSheet('services-sheet'); }
-
 // ── Cabin detail sheet ──
 const detailData = {
   plan: {
-    '06A・豪華海景露台客房': { content:'4 晚住宿 + 私人露台艙房', gift:'可樂限定品－每房贈送限定紀念品', extra:'特色餐廳－可加購付費主題餐廳席次' },
-    '11A・內艙房': { content:'4 晚住宿 + 系統配發內艙房', gift:'可樂旅遊限定行李束帶組－每房贈送 1 組', extra:'特色餐廳－可加購付費主題餐廳席次' },
-    '10B・豪華內艙': { content:'4 晚住宿 + 登船票券', gift:'可樂旅遊限定行李束帶組－每房贈送 1 組', extra:'特色餐廳－可加購付費主題餐廳席次' },
-    '08A・豪華海景客房': { content:'4 晚住宿 + 吃到飽專案餐券', gift:'可樂旅遊限定行李束帶組－每房贈送 1 組', extra:'SPA 療程－可加購船上舒壓療程' },
-    '04A・禮賓園景露台客房': { content:'4 晚禮賓級住宿 + 專屬禮賓服務', gift:'迪士尼限定精品禮盒－每房贈送 1 份', extra:'高級私廚晚宴－可加購禮賓級限定餐飲體驗' },
-    '07A・露台客房': { content:'4 晚住宿 + 系統配發露台客房', gift:'—', extra:'特色餐廳－可加購付費主題餐廳席次' }
+    '06A・豪華海景露台客房': { confirm:'48 小時內確認', cancel:'有條件取消＊', content:'4 晚住宿 + 私人露台艙房', gift:'可樂限定品－每房贈送限定紀念品', extra:'特色餐廳－可加購付費主題餐廳席次' },
+    '11A・內艙房': { confirm:'立即確認', cancel:'有條件取消＊', content:'4 晚住宿 + 系統配發內艙房', gift:'可樂旅遊限定行李束帶組－每房贈送 1 組', extra:'特色餐廳－可加購付費主題餐廳席次' },
+    '10B・豪華內艙': { confirm:'立即確認', cancel:'有條件取消＊', content:'4 晚住宿 + 登船票券', gift:'可樂旅遊限定行李束帶組－每房贈送 1 組', extra:'特色餐廳－可加購付費主題餐廳席次' },
+    '08A・豪華海景客房': { confirm:'立即確認', cancel:'不可取消、更改或退款', content:'4 晚住宿 + 吃到飽專案餐券', gift:'可樂旅遊限定行李束帶組－每房贈送 1 組', extra:'SPA 療程－可加購船上舒壓療程' },
+    '04A・禮賓園景露台客房': { confirm:'立即確認', cancel:'有條件取消＊', content:'4 晚禮賓級住宿 + 專屬禮賓服務', gift:'迪士尼限定精品禮盒－每房贈送 1 份', extra:'高級私廚晚宴－可加購禮賓級限定餐飲體驗' },
+    '07A・露台客房': { confirm:'立即確認', cancel:'不可取消、更改或退款', content:'4 晚住宿 + 系統配發露台客房', gift:'—', extra:'特色餐廳－可加購付費主題餐廳席次' }
   },
   room: {
     '06A': { name:'豪華海景露台客房 Deluxe Oceanview with Verandah', pax:'4 人', area:'253 sqft', config:'雙人床、雙人梳化床、私人露台、50 吋電視' },
@@ -1080,7 +1115,7 @@ function openDetail(type, key) {
         <div class="detail-val" style="display:flex;flex-direction:column;gap:14px;padding-top:6px;">
           <div>
             <div style="font-size:11px;color:var(--g3);margin-bottom:3px;">確認方式</div>
-            <div>立即確認<br>48 小時內確認</div>
+            <div>${d.confirm || '立即確認'}</div>
           </div>
           <div>
             <div style="font-size:11px;color:var(--g3);margin-bottom:3px;">方案有效期限</div>
@@ -1092,7 +1127,7 @@ function openDetail(type, key) {
           </div>
           <div>
             <div style="font-size:11px;color:var(--g3);margin-bottom:3px;">取消、更改與退款規定</div>
-            <div style="font-size:13px;line-height:1.6;">不可取消、更改或退款<br>有條件取消＊<br>出發前 45 天或以上：10% 取消手續費<br>出發前 44 至 30 天：50% 取消手續費<br>出發前 29 至 15 天：75% 取消手續費<br>出發前 14 天或以下：100% 取消手續費</div>
+            <div style="font-size:13px;line-height:1.6;">${d.cancel || '有條件取消＊'}${(d.cancel || '').includes('有條件') ? '<br>出發前 45 天或以上：10% 取消手續費<br>出發前 44 至 30 天：50% 取消手續費<br>出發前 29 至 15 天：75% 取消手續費<br>出發前 14 天或以下：100% 取消手續費' : ''}</div>
           </div>
         </div>
       </div>
@@ -1118,24 +1153,17 @@ function selectCabin(cardIdx, mode, name, price) {
   pendingCardIdx = cardIdx;
   pendingCabinMode = mode;
   pendingCabinName = name;
-  pendingPrice = price;
   const emptySlot = selectedRooms.findIndex(room => room === null);
   const slot = emptySlot >= 0 ? emptySlot : 0;
+  pendingSlot = slot;
+  const card = document.getElementById(`card-${cardIdx}`);
+  const roomPrice = getRoomPriceForCard(card, slot);
+  pendingPrice = String(roomPrice);
   if (mode === '系統配發' || mode === '系統配發') {
     document.getElementById('sys-cabin-name').textContent = name;
     document.getElementById('sys-dispatch-sheet').querySelector('.sheet-title').textContent = `選擇艙房`;
-    const priceNum = parseInt(price.replace(/,/g,''));
-    const pax = roomPax[slot] || { adults: 2, children: 0, infants: 0 };
-    const totalPax = (pax.adults || 0) + (pax.children || 0);
-    const perPaxAmt = totalPax > 0 ? Math.round(priceNum / totalPax) : priceNum;
-    const tax = Math.round(priceNum * 0.086);
-    document.getElementById('sys-total-price').textContent = `$${(priceNum + tax).toLocaleString()}`;
-    let sysRows = '';
-    let pidx = 1;
-    for (let i = 0; i < (pax.adults || 0); i++) sysRows += `<div class="price-breakdown-row"><span>乘客 ${pidx++}（大人）</span><span>$${perPaxAmt.toLocaleString()}</span></div>`;
-    for (let i = 0; i < (pax.children || 0); i++) sysRows += `<div class="price-breakdown-row"><span>乘客 ${pidx++}（小孩）</span><span>$${perPaxAmt.toLocaleString()}</span></div>`;
-    sysRows += `<div class="price-breakdown-row"><span>稅費及其他費用</span><span>$${tax.toLocaleString()}</span></div>`;
-    document.getElementById('sys-price-breakdown').innerHTML = sysRows;
+    document.getElementById('sys-total-price').textContent = formatMoney(roomPrice);
+    document.getElementById('sys-price-breakdown').innerHTML = buildPriceBreakdownRows(roomPrice, slot);
     sysPriceExpanded = false;
     document.getElementById('sys-price-breakdown').classList.remove('show');
     document.getElementById('sys-price-arrow').classList.remove('open');
@@ -1213,9 +1241,9 @@ function pickRoom(num, btn) {
   btn.classList.add('selected');
   selectedRoomNum = num;
   document.getElementById('selected-room-info').textContent = `已選 甲板 ${currentFloor} 樓、${num}`;
-  const priceNum = parseInt(pendingPrice.replace(/,/g,''));
-  const total = priceNum + Math.round(priceNum * 0.086);
-  document.getElementById('room-total-price').textContent = `$${total.toLocaleString()}`;
+  const priceNum = parseInt(String(pendingPrice).replace(/,/g,''));
+  document.getElementById('room-total-price').textContent = formatMoney(priceNum);
+  document.getElementById('room-price-breakdown').innerHTML = buildPriceBreakdownRows(priceNum, pendingSlot);
   document.getElementById('room-price-label-el').style.visibility = 'visible';
   document.getElementById('room-total-price').style.visibility = 'visible';
   document.getElementById('room-price-arrow').style.visibility = 'visible';
@@ -1258,13 +1286,16 @@ function finishRoomSelection(name, floor, roomNum, price) {
       prevBtn.textContent = '選擇';
     }
   }
-  selectedRooms[slot] = { name, floor, roomNum, price, cardIdx: pendingCardIdx };
+  const priceNum = parseInt(String(price).replace(/,/g,''), 10) || 0;
+  selectedRooms[slot] = { name, floor, roomNum, price: priceNum.toLocaleString(), cardIdx: pendingCardIdx };
   // Mark the newly selected card's button
   const newBtn = document.getElementById(`btn-${pendingCardIdx}`);
   if (newBtn && !newBtn.classList.contains('coming-soon') && !newBtn.classList.contains('sold-out')) {
     newBtn.textContent = '已選擇';
   }
   updateBottomArea();
+  updateCabinPricesForCurrentRoom();
+  applyCurrentSort();
 }
 
 // ── Bottom area (selected summary + CTA) ──
@@ -1342,27 +1373,25 @@ function renderSelExpand() {
         <div class="sel-room-name">尚未選擇</div>
       </div>`;
     } else {
-      const priceNum = parseInt(r.price.replace(/,/g,''));
-      const perPax = Math.round(priceNum / 2).toLocaleString();
-      const tax = Math.round(priceNum * 0.086).toLocaleString();
+      const roomPrice = parseInt(String(r.price).replace(/,/g,''), 10) || 0;
+      const breakdown = getPriceBreakdown(roomPrice, i);
+      const roomNo = r.roomNum === '系統配發' ? '系統派發' : r.roomNum;
+      const deckNo = String(r.floor || '').replace(/[^\d]/g, '');
+      const detailRows = breakdown.rows.map(row => `
+        <div class="sel-room-meta">${row.label}：${formatMoney(row.amount)}</div>
+      `).join('');
       html += `<div class="sel-room-block">
-        <div class="sel-room-label">房間 ${i+1}</div>
+        <div class="sel-room-label">房間 ${i+1}｜${roomNo}</div>
         <div class="sel-room-name">${r.name}</div>
-        <div class="sel-room-meta">${r.floor !== '—' ? '樓層：' + r.floor + '　' : ''}房號：${r.roomNum}</div>
-        <div class="sel-room-meta">每房價格：$${r.price}</div>
-        <div class="sel-room-meta">每人價格：$${perPax}</div>
-        <div class="sel-room-meta">稅費：$${tax}</div>
+        ${deckNo ? `<div class="sel-room-meta">甲板 ${deckNo} 樓</div>` : ''}
+        <div class="sel-room-price">每房總價（含稅）：${formatMoney(breakdown.totalWithTax)}</div>
+        ${detailRows}
         <div style="margin-top:4px;text-align:right;">
           <span style="font-size:12px;color:#999;text-decoration:underline;cursor:pointer;" onclick="reselect(${i})">重選艙房</span>
         </div>
       </div>`;
     }
   });
-  if (selectedRooms.filter(Boolean).length === roomsTotal) {
-    const subtotal = selectedRooms.reduce((sum, room) => sum + parseInt((room?.price || '0').replace(/,/g,''), 10), 0);
-    const tax = roomsTotal === 2 && subtotal === 96900 ? 18000 : Math.round(subtotal * 0.086);
-    html += `<div class="sel-room-block"><div class="sel-room-label">價格總計</div><div class="sel-room-meta">未稅總額：$${subtotal.toLocaleString()}</div><div class="sel-room-meta">稅費及其他費用：$${tax.toLocaleString()}</div><div class="sel-room-price">含稅總金額：$${(subtotal + tax).toLocaleString()}</div></div>`;
-  }
   document.getElementById('sel-expand').innerHTML = html;
 }
 
@@ -1386,6 +1415,8 @@ function reselect(slot) {
   selectedRooms[slot] = null;
   selExpanded = false;
   updateBottomArea();
+  updateCabinPricesForCurrentRoom();
+  applyCurrentSort();
   document.getElementById('cabin-list').scrollIntoView({ behavior: 'smooth' });
 }
 
