@@ -487,8 +487,8 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
   <!-- Expanded detail panel -->
   <div class="sel-expand" id="sel-expand"></div>
   <!-- CTA -->
-  <div class="bottom-cta-row" data-room-reminder="房間 1（2 大人）">
-    <button class="bottom-cta prompt" id="bottom-cta" onclick="handleCTA()" disabled>請選擇房間 1 艙房</button>
+  <div class="bottom-cta-row" data-room-reminder="第1間房（2大人）">
+    <button class="bottom-cta prompt" id="bottom-cta" onclick="handleCTA()" disabled>請選擇第1間房艙房</button>
   </div>
 </div>
 
@@ -735,6 +735,7 @@ let selExpanded = false;
 let roomPriceExpanded = false;
 let sysPriceExpanded = false;
 let currentSort = 'priceAsc';
+let roomSwitchLoadingTimer = null;
 
 // ── Init ──
 document.addEventListener('DOMContentLoaded', () => {
@@ -765,8 +766,10 @@ function applyP2Params() {
   roomsTotal = Math.max(1, Math.min(2, parseCount('rooms', 1)));
   roomPax[0].adults = parseCount('r1a', 2);
   roomPax[0].children = parseCount('r1c', 0);
-  roomPax[1].adults = parseCount('r2a', 2);
+  roomPax[0].infants = parseCount('r1b', 0);
+  roomPax[1].adults = parseCount('r2a', roomsTotal > 1 ? 2 : 0);
   roomPax[1].children = parseCount('r2c', 0);
+  roomPax[1].infants = parseCount('r2b', 0);
   selectedRooms = Array.from({ length: roomsTotal }, () => null);
   document.body.dataset.selectedDate = date;
 }
@@ -1311,14 +1314,32 @@ function finishRoomSelection(name, floor, roomNum, price) {
   }
   const priceNum = parseInt(String(price).replace(/,/g,''), 10) || 0;
   selectedRooms[slot] = { name, floor, roomNum, price: priceNum.toLocaleString(), cardIdx: pendingCardIdx };
-  // Mark the newly selected card's button
-  const newBtn = document.getElementById(`btn-${pendingCardIdx}`);
-  if (newBtn && !newBtn.classList.contains('coming-soon') && !newBtn.classList.contains('sold-out')) {
-    newBtn.textContent = '已選擇';
-  }
   updateBottomArea();
-  updateCabinPricesForCurrentRoom();
-  applyCurrentSort();
+  const hasNextRoom = selectedRooms.some(room => room === null);
+  if (hasNextRoom) {
+    showRoomSwitchLoading();
+  } else {
+    updateCabinPricesForCurrentRoom();
+    applyCurrentSort();
+  }
+}
+
+function showRoomSwitchLoading() {
+  const skeleton = document.getElementById('skeleton');
+  const list = document.getElementById('cabin-list');
+  if (!skeleton || !list) return;
+  window.clearTimeout(roomSwitchLoadingTimer);
+  list.style.display = 'none';
+  skeleton.style.display = 'flex';
+  skeleton.classList.add('show');
+  roomSwitchLoadingTimer = window.setTimeout(() => {
+    updateCabinPricesForCurrentRoom();
+    applyCurrentSort();
+    skeleton.classList.remove('show');
+    skeleton.style.display = 'none';
+    list.style.display = 'flex';
+    list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 2000);
 }
 
 // ── Bottom area (selected summary + CTA) ──
@@ -1335,7 +1356,7 @@ function updateBottomArea() {
     selExpanded = false;
     document.getElementById('sel-bar-arrow').classList.remove('open');
     cta.className = 'bottom-cta prompt';
-    cta.textContent = '請選擇房間 1 艙房';
+    cta.textContent = '請選擇第1間房艙房';
     cta.disabled = true;
     cta.parentElement.setAttribute('data-room-reminder', getRoomReminder(0));
   } else {
@@ -1347,7 +1368,7 @@ function updateBottomArea() {
     selBarText.innerHTML = `<span class="sel-label">已選</span>${summary}`;
     if (filled < roomsTotal) {
       cta.className = 'bottom-cta prompt';
-      cta.textContent = `請選擇房間 ${firstEmpty + 1} 艙房`;
+      cta.textContent = `請選擇第${firstEmpty + 1}間房艙房`;
       cta.disabled = true;
       cta.parentElement.setAttribute('data-room-reminder', getRoomReminder(firstEmpty));
     } else {
@@ -1362,15 +1383,15 @@ function updateBottomArea() {
 
 function getRoomReminder(idx) {
   const pax = roomPax[idx] || { adults: 0, children: 0 };
-  return `房間 ${idx + 1}（${formatPaxText(pax)}）`;
+  return `第${idx + 1}間房（${formatPaxText(pax)}）`;
 }
 
 function formatPaxText(pax) {
   const parts = [];
-  if (pax.adults > 0) parts.push(`${pax.adults} 大人`);
-  if (pax.children > 0) parts.push(`${pax.children} 小孩`);
-  if (pax.infants > 0) parts.push(`${pax.infants} 嬰兒`);
-  return parts.join('、') || '0 人';
+  if (pax.adults > 0) parts.push(`${pax.adults}大人`);
+  if (pax.children > 0) parts.push(`${pax.children}小孩`);
+  if (pax.infants > 0) parts.push(`${pax.infants}嬰兒`);
+  return parts.join('') || '0人';
 }
 
 function renderTopBarPax() {

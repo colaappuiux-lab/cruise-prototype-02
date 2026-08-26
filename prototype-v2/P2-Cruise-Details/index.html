@@ -268,6 +268,7 @@ body{font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;backgro
 .sheet-footer{display:flex;gap:12px;padding:16px;border-top:1px solid var(--border);}
 .sheet-clear-btn{flex:1;height:48px;border-radius:12px;border:1.5px solid var(--border);background:white;font-size:15px;color:var(--g1);cursor:pointer;}
 .sheet-apply-btn{flex:2;height:48px;border-radius:12px;border:none;background:var(--black);color:white;font-size:15px;font-weight:700;cursor:pointer;}
+.sheet-apply-btn:disabled{background:var(--g5);color:white;cursor:not-allowed;}
 
 /* Pax sheet */
 .pax-row{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--border);}
@@ -460,14 +461,6 @@ body{font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;backgro
     <div style="flex:1;">
       <div class="query-label">出發日期</div>
       <div class="query-val" id="q-date">2027/07/01 – 2027/08/31</div>
-    </div>
-    <div class="query-chevron"><svg viewBox="0 0 8 14" fill="none"><path d="M1 1L7 7L1 13" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  </div>
-  <div class="query-row" onclick="openSheet('pax-sheet')">
-    <div class="query-icon"><svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="6" r="3.5" stroke="#666" stroke-width="1.5"/><path d="M2 16C2 13.2 5.1 11 9 11C12.9 11 16 13.2 16 16" stroke="#666" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-    <div style="flex:1;">
-      <div class="query-label">房間／人數</div>
-      <div class="query-val" id="q-pax">共1間 · 2大人</div>
     </div>
     <div class="query-chevron"><svg viewBox="0 0 8 14" fill="none"><path d="M1 1L7 7L1 13" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   </div>
@@ -971,7 +964,7 @@ body{font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;backgro
   </div>
   <div class="sheet-footer">
     <button class="sheet-clear-btn" onclick="resetPax()">重設</button>
-    <button class="sheet-apply-btn" onclick="confirmPax()">確認</button>
+    <button class="sheet-apply-btn" id="pax-confirm-btn" onclick="confirmPax()">確認</button>
   </div>
 </div>
 
@@ -1344,7 +1337,7 @@ function renderVoyageSheetDates(dateLabels) {
   body.innerHTML = dateLabels.map((dateLabel, idx) => {
     const price = getSailingPriceSet(idx)[0].room;
     return `
-      <div class="voyage-item" onclick="selectVoyageDate('${dateLabel}')">
+      <div class="voyage-item" onclick="selectVoyageDate('${dateLabel}', event, true)">
         <div class="voyage-date">
           <div class="voyage-d">${dateLabel}</div>
         </div>
@@ -1368,7 +1361,7 @@ function selectVoyageDate(dateLabel, evt, shouldContinue) {
   selectedSailingDate = dateLabel;
   document.getElementById('q-date').textContent = dateLabel;
   closeAllSheets();
-  if (shouldContinue) gotoP3();
+  if (shouldContinue) openPaxAfterDate();
 }
 function openPriceDetailSheet() {
   openSheet('bottom-price-sheet');
@@ -1399,12 +1392,61 @@ function openSailingPriceSheet(dateLabel) {
 }
 function selectSailingAndContinue() {
   document.getElementById('q-date').textContent = selectedSailingDate;
-  gotoP3();
+  closeAllSheets();
+  openPaxAfterDate();
 }
 
 	// ── Pax ──
 let roomCount = 1;
 const pax = {a1:2,c1:0,b1:0,a2:2,c2:0,b2:0};
+function hydratePaxFromParams(params) {
+  const parseCount = (key, fallback) => {
+    const value = params.get(key);
+    if (value === null || value === '') return fallback;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  };
+  roomCount = Math.max(1, Math.min(2, parseCount('rooms', 1)));
+  pax.a1 = Math.max(1, parseCount('r1a', 2));
+  pax.c1 = Math.max(0, parseCount('r1c', 0));
+  pax.b1 = Math.max(0, parseCount('r1b', 0));
+  pax.a2 = roomCount > 1 ? Math.max(1, parseCount('r2a', 2)) : 2;
+  pax.c2 = roomCount > 1 ? Math.max(0, parseCount('r2c', 0)) : 0;
+  pax.b2 = roomCount > 1 ? Math.max(0, parseCount('r2b', 0)) : 0;
+  syncPaxUI();
+  validatePax();
+}
+function openPaxAfterDate() {
+  syncPaxUI();
+  validatePax();
+  window.setTimeout(() => openSheet('pax-sheet'), 120);
+}
+function getRoomTotal(roomNo) {
+  return pax['a' + roomNo] + pax['c' + roomNo] + pax['b' + roomNo];
+}
+function isPaxValid() {
+  if (roomCount < 1 || roomCount > 2) return false;
+  for (let i = 1; i <= roomCount; i++) {
+    if (pax['a' + i] < 1) return false;
+    const total = getRoomTotal(i);
+    if (total < 1 || total > 4) return false;
+  }
+  return true;
+}
+function validatePax() {
+  const btn = document.getElementById('pax-confirm-btn');
+  if (btn) btn.disabled = !isPaxValid();
+}
+function syncPaxUI() {
+  Object.keys(pax).forEach(k => {
+    const el = document.getElementById(k + '-num');
+    if (el) el.textContent = pax[k];
+  });
+  const countEl = document.getElementById('room-count-num');
+  if (countEl) countEl.textContent = roomCount;
+  const room2 = document.getElementById('room2-section');
+  if (room2) room2.style.display = roomCount === 2 ? 'block' : 'none';
+}
 function changePax(key, delta) {
   const room = key[1];
   const isR1 = room==='1';
@@ -1414,30 +1456,26 @@ function changePax(key, delta) {
   if ((key==='a1'||key==='a2') && delta<0 && pax[key]<=1) return;
   pax[key] = Math.max(0, pax[key]+delta);
   document.getElementById(key+'-num').textContent = pax[key];
+  validatePax();
 }
 function setRoomCount(count) {
   roomCount = Math.max(1, Math.min(2, count));
-  document.getElementById('room-count-num').textContent = roomCount;
-  document.getElementById('room2-section').style.display = roomCount === 2 ? 'block' : 'none';
+  if (roomCount === 1) Object.assign(pax, {a2:2,c2:0,b2:0});
+  syncPaxUI();
+  validatePax();
 }
 function changeRoomCount(delta) {
   setRoomCount(roomCount + delta);
 }
 function resetPax() {
   Object.assign(pax, {a1:2,c1:0,b1:0,a2:2,c2:0,b2:0});
-  Object.keys(pax).forEach(k => { const el = document.getElementById(k+'-num'); if (el) el.textContent = pax[k]; });
   setRoomCount(1);
 }
 function confirmPax() {
+  if (!isPaxValid()) return;
   const rooms = roomCount;
-  let txt = `共${rooms}間 · ${pax.a1+(rooms>1?pax.a2:0)}大人`;
-  const kids = pax.c1+(rooms>1?pax.c2:0);
-  const babies = pax.b1+(rooms>1?pax.b2:0);
-  if (kids>0) txt += ` · ${kids}小孩`;
-  if (babies>0) txt += ` · ${babies}嬰兒`;
-  document.getElementById('q-pax').textContent = txt;
   closeAllSheets();
-  reloadSailings();
+  gotoP3();
 }
 // ── Full-page date picker ──
 let fpState = { startDate: new Date(2026, 9, 1), endDate: new Date(2027, 9, 1), selecting: 'start' };
@@ -1588,6 +1626,7 @@ function applyP1SelectionData(params) {
     const personDetail = document.getElementById('price-person-detail');
     if (personDetail) personDetail.innerHTML = formatMoney(person) + '<span class="price-suffix">起</span>';
   }
+  hydratePaxFromParams(params);
 }
 function renderRouteTable(daysParam) {
   const body = document.getElementById('route-table-body');
@@ -1612,14 +1651,40 @@ function renderRouteTable(daysParam) {
   }).join('');
 }
 
+function getReturnDateLabel(dateLabel, nights) {
+  const match = String(dateLabel || '').match(/(\d{4})\/(\d{2})\/(\d{2})/);
+  if (!match) return '';
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  date.setDate(date.getDate() + (Number(nights) || 4));
+  const week = ['日','一','二','三','四','五','六'][date.getDay()];
+  return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')}（${week}）`;
+}
+
 function gotoP3() {
+  const priceSet = sailingPriceMap[selectedSailingDate] || sailingPrices;
+  const priceByCabin = Object.fromEntries(priceSet.map(item => [
+    item.cabin,
+    Number(String(item.room).replace(/[^\d]/g, '')) || 0
+  ]));
+  const interiorRoomPrice = priceByCabin['內艙房'] || currentMinimumRoomPrice || 28900;
+  const verandahRoomPrice = priceByCabin['陽台艙房'] || 68000;
   const params = new URLSearchParams({
+    title: document.getElementById('product-title')?.textContent || '迪士尼探險號｜新加坡出發 4 晚海上假期',
+    days: String(currentCruiseNights || 4),
     date: selectedSailingDate || '2027/07/15（四）',
-    rooms: String(roomCount || 2),
+    returnDate: getReturnDateLabel(selectedSailingDate, currentCruiseNights || 4),
+    time: '17:00',
+    rooms: String(roomCount || 1),
     adults: String(pax.a1 + (roomCount > 1 ? pax.a2 : 0)),
     children: String(pax.c1 + (roomCount > 1 ? pax.c2 : 0)),
-    r1a: String(pax.a1), r1c: String(pax.c1), r2a: String(pax.a2), r2c: String(pax.c2),
-    room1Price: '68000', room2Price: '28900', tax: '18000'
+    infants: String(pax.b1 + (roomCount > 1 ? pax.b2 : 0)),
+    r1a: String(pax.a1), r1c: String(pax.c1), r1b: String(pax.b1),
+    r2a: String(roomCount > 1 ? pax.a2 : 0), r2c: String(roomCount > 1 ? pax.c2 : 0), r2b: String(roomCount > 1 ? pax.b2 : 0),
+    interiorPersonPrice: String(Math.round(interiorRoomPrice / 2)),
+    verandahPersonPrice: String(Math.round(verandahRoomPrice / 2)),
+    room1Price: String(verandahRoomPrice),
+    room2Price: String(interiorRoomPrice),
+    tax: '18000'
   });
   window.location.href = '../P3-Cabin-Selection/index.html?' + params.toString();
 }
