@@ -37,17 +37,19 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
 .cabin-tabs { background: var(--white); display: flex; gap:8px; overflow-x: auto; scrollbar-width: none; padding:8px 12px; z-index:260; }
 .cabin-tabs.is-fixed { position:fixed; top:134px; left:0; width:375px; border-bottom:1px solid var(--border); }
 .cabin-tabs::-webkit-scrollbar { display: none; }
-.tab-btn { flex-shrink: 0; height: 30px; padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--g2); cursor: pointer; border: 1px solid var(--border); background: white; border-radius: 999px; white-space: nowrap; }
+.tab-btn { flex-shrink: 0; min-height: 44px; padding: 5px 12px; font-size: 12px; font-weight: 600; color: var(--g2); cursor: pointer; border: 1px solid var(--border); background: white; border-radius: 999px; white-space: nowrap; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
 .tab-btn.active { color: white; background:var(--black); border-color:var(--black); }
+.tab-name { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.tab-sub { font-size: 10px; font-weight: 400; opacity: 0.8; white-space: nowrap; }
 .cabin-tabs-spacer { height:0; }
 
 /* Page content — offset for nav(56) + announcement(38) + filter(40) */
 .page-content { padding-top: 134px; padding-bottom: 180px; }
 
 /* Announcement */
-.notif-banner { background: var(--g1); color: var(--white); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; cursor: pointer; position: fixed; top: 56px; left: 0; width: 375px; z-index: 290; }
+.notif-banner { background: var(--g6); color: var(--g1); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; cursor: pointer; position: fixed; top: 56px; left: 0; width: 375px; z-index: 290; }
 .notif-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.notif-right { display: flex; align-items: center; gap: 3px; flex-shrink: 0; font-size: 12px; color: var(--g4); }
+.notif-right { display: flex; align-items: center; gap: 3px; flex-shrink: 0; font-size: 12px; color: var(--g2); }
 .notif-right svg { width: 14px; height: 14px; }
 
 /* Skeleton */
@@ -120,7 +122,9 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
 
 /* CTA row */
 .bottom-cta-row { padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 16px)); }
-.bottom-cta-row::before { content: attr(data-room-reminder); display:block; font-size:12px; font-weight:600; color:var(--g2); margin-bottom:6px; }
+.room-reminder-strip { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 8px; }
+.room-switch-btn { padding: 4px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--white); font-size: 13px; font-weight: 600; color: var(--g2); cursor: pointer; transition: all 0.15s; }
+.room-switch-btn.active { background: var(--black); border-color: var(--black); color: var(--white); }
 .bottom-cta { width: 100%; height: 50px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; }
 .bottom-cta.prompt { background: var(--g5); color: var(--g3); cursor: not-allowed; }
 .bottom-cta.active { background: var(--g1); color: white; }
@@ -235,18 +239,42 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
 .sys-dispatch-box { margin: 16px; background: var(--g6); border-radius: 12px; padding: 16px; text-align: left; }
 .sys-dispatch-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
 .sys-dispatch-sub { font-size: 13px; color: var(--g2); line-height:1.7; }
+
+/* Pax sheet */
+.pax-row { display:flex; align-items:center; justify-content:space-between; padding:12px 20px; border-bottom:1px solid var(--border); }
+.pax-sheet { display:flex; flex-direction:column; overflow:hidden; }
+.pax-sheet-body { flex:1; overflow-y:auto; padding-bottom:88px; }
+.pax-sheet .sheet-footer { flex-shrink:0; background:white; position:sticky; bottom:0; }
+.pax-row-main { display:flex; align-items:center; justify-content:space-between; width:100%; }
+.pax-section-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:12px 20px 6px; border-top:6px solid var(--g6); }
+.pax-section-head-title { font-size:12px; color:var(--g3); font-weight:600; letter-spacing:0.5px; white-space:nowrap; }
+.pax-section-head-note { font-size:11px; color:var(--g3); line-height:1.4; text-align:right; }
+.pax-note { font-size:12px; color:var(--g3); line-height:1.5; padding:0 20px 10px; }
+.room-needs-block { border-bottom:none; }
+.room-count-row { display:flex; align-items:center; justify-content:space-between; padding:12px 20px 4px; border-bottom:none; }
+.room-stepper { display:flex; align-items:center; gap:14px; }
+.room-stepper-btn { width:32px; height:32px; border-radius:50%; border:1.5px solid var(--g5); background:white; font-size:18px; color:var(--black); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.room-stepper-num { font-size:16px; font-weight:700; color:var(--black); min-width:18px; text-align:center; }
+.pax-label { font-size:15px; color:var(--black); font-weight:500; }
+.pax-sublabel { font-size:12px; color:var(--g3); margin-top:2px; }
+.pax-control { display:flex; align-items:center; gap:16px; }
+.pax-btn { width:32px; height:32px; border-radius:50%; border:1.5px solid var(--g5); background:white; font-size:18px; color:var(--black); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.pax-num { font-size:16px; font-weight:600; color:var(--black); min-width:20px; text-align:center; }
+.nav-subtitle-wrap { display:inline-flex; align-items:center; gap:3px; cursor:pointer; }
 </style>
 </head>
 <body>
 
 <!-- Nav Bar (2-line) -->
 <div class="nav-bar">
-  <div class="nav-back" onclick="window.location.href='../P2-Cruise-Details/index.html'">
+  <div class="nav-back" onclick="window.history.back()">
     <svg viewBox="0 0 10 16" fill="none"><path d="M8.5 1L1.5 8L8.5 15" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </div>
   <div class="nav-center">
     <div class="nav-title" id="nav-title">選擇艙房(1房)</div>
-    <div class="nav-subtitle" id="nav-subtitle">2027/07/15　大人 2 位</div>
+    <div class="nav-subtitle" id="nav-subtitle" onclick="openPaxSheet()" style="cursor:pointer;">
+      <span class="nav-subtitle-wrap">2027/07/15　大人 2 位<svg width="11" height="11" viewBox="0 0 16 16" fill="none" style="margin-left:3px;vertical-align:middle;"><path d="M11.5 2.5L13.5 4.5L5 13H3V11L11.5 2.5Z" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </div>
   </div>
   <div class="nav-right"></div>
 </div>
@@ -279,16 +307,26 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
 
   <!-- Cabin Type Tabs -->
   <div class="cabin-tabs">
-    <button class="tab-btn active" onclick="switchTab('all',this)">全部艙房</button>
-    <button class="tab-btn" onclick="switchTab('interior',this)">內艙房</button>
-    <button class="tab-btn" onclick="switchTab('ocean',this)">海景艙房</button>
-    <button class="tab-btn" onclick="switchTab('verandah',this)">陽台艙房</button>
-    <button class="tab-btn" onclick="switchTab('concierge',this)">禮賓級艙房</button>
+    <button class="tab-btn active" onclick="switchTab('all',this)" data-type="all" data-label="全部艙房">
+      <span class="tab-name">全部艙房</span><span class="tab-sub"></span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('interior',this)" data-type="interior" data-label="內艙房">
+      <span class="tab-name">內艙房</span><span class="tab-sub"></span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('ocean',this)" data-type="ocean" data-label="海景艙房">
+      <span class="tab-name">海景艙房</span><span class="tab-sub"></span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('verandah',this)" data-type="verandah" data-label="陽台艙房">
+      <span class="tab-name">陽台艙房</span><span class="tab-sub"></span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('concierge',this)" data-type="concierge" data-label="禮賓級艙房">
+      <span class="tab-name">禮賓級艙房</span><span class="tab-sub"></span>
+    </button>
   </div>
   <div class="cabin-tabs-spacer" id="cabin-tabs-spacer"></div>
 
   <!-- Price Note -->
-  <div class="price-note">此頁顯示價格為每間艙房未稅價格，最終價格依付款頁面為準。</div>
+  <div class="price-note">此頁顯示價格為每間艙房未稅價格，最終價格依付款頁面為準。<br><span id="price-note-dates" style="color:var(--g3);"></span></div>
 
   <!-- Skeleton -->
   <div class="skeleton show" id="skeleton">
@@ -312,10 +350,11 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
         <div class="card-name">10-B－豪華內艙房</div>
         <div class="card-links">
           <span class="card-link" onclick="event.stopPropagation();openDetail('plan','10B・豪華內艙')">方案詳情</span>
+          <span class="card-link" onclick="event.stopPropagation();openDetail('room','10B・豪華內艙')">房型介紹</span>
         </div>
         <div class="card-features">
           <div class="card-feature-item">立即確認</div>
-          <div class="card-feature-item system-dispatch">系統派發<button class="info-icon-btn" onclick="event.stopPropagation();openSheet('gty-info-sheet')">i</button></div>
+          <div class="card-feature-item system-dispatch">系統配房<button class="info-icon-btn" onclick="event.stopPropagation();openSheet('gty-info-sheet')">i</button></div>
           <div class="card-feature-item">有條件取消</div>
         </div>
         <div class="card-bottom-row">
@@ -323,7 +362,7 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
             <div class="card-price-per-room">每房（未稅）<strong>$45,800</strong></div>
             <div class="card-price-per-pax">每人 $22,900 未稅</div>
           </div>
-          <button class="card-select-btn" id="btn-0" onclick="event.stopPropagation();selectCabin(0,'系統派發','10-B－豪華內艙房','45,800')">選擇</button>
+          <button class="card-select-btn" id="btn-0" onclick="event.stopPropagation();selectCabin(0,'系統配房','10-B－豪華內艙房','45,800')">選擇</button>
         </div>
       </div>
     </div>
@@ -337,14 +376,15 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
         </div>
       </div>
       <div class="card-right">
-        <div class="card-tag">吃到飽專案</div>
+        <div class="card-tag" style="display:none"></div>
         <div class="card-name">08A－豪華海景客房</div>
         <div class="card-links">
           <span class="card-link" onclick="event.stopPropagation();openDetail('plan','08A・豪華海景客房')">方案詳情</span>
+          <span class="card-link" onclick="event.stopPropagation();openDetail('room','08A・豪華海景客房')">房型介紹</span>
         </div>
         <div class="card-features">
           <div class="card-feature-item">立即確認</div>
-          <div class="card-feature-item system-dispatch">系統派發<button class="info-icon-btn" onclick="event.stopPropagation();openSheet('gty-info-sheet')">i</button></div>
+          <div class="card-feature-item system-dispatch">系統配房<button class="info-icon-btn" onclick="event.stopPropagation();openSheet('gty-info-sheet')">i</button></div>
           <div class="card-feature-item">不可退改</div>
         </div>
         <div class="card-bottom-row">
@@ -352,7 +392,7 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
             <div class="card-price-per-room">每房（未稅）<strong>$55,000</strong></div>
             <div class="card-price-per-pax">每人 $27,500 未稅</div>
           </div>
-          <button class="card-select-btn" id="btn-1" onclick="event.stopPropagation();selectCabin(1,'系統派發','08A－豪華海景客房','55,000')">選擇</button>
+          <button class="card-select-btn" id="btn-1" onclick="event.stopPropagation();selectCabin(1,'系統配房','08A－豪華海景客房','55,000')">選擇</button>
         </div>
       </div>
     </div>
@@ -370,6 +410,7 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
         <div class="card-name">06A－豪華海景露台客房</div>
         <div class="card-links">
           <span class="card-link" onclick="event.stopPropagation();openDetail('plan','06A・豪華海景露台客房')">方案詳情</span>
+          <span class="card-link" onclick="event.stopPropagation();openDetail('room','06A・豪華海景露台客房')">房型介紹</span>
         </div>
         <div class="card-features">
           <div class="card-feature-item">48 小時內確認</div>
@@ -399,6 +440,7 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
         <div class="card-name">04A－禮賓園景露台客房</div>
         <div class="card-links">
           <span class="card-link" onclick="event.stopPropagation();openDetail('plan','04A・禮賓園景露台客房')">方案詳情</span>
+          <span class="card-link" onclick="event.stopPropagation();openDetail('room','04A・禮賓園景露台客房')">房型介紹</span>
         </div>
         <div class="card-features">
           <div class="card-feature-item">立即確認</div>
@@ -428,10 +470,11 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
         <div class="card-name">11A－內艙房</div>
         <div class="card-links">
           <span class="card-link" onclick="event.stopPropagation();openDetail('plan','11A・內艙房')">方案詳情</span>
+          <span class="card-link" onclick="event.stopPropagation();openDetail('room','11A・內艙房')">房型介紹</span>
         </div>
         <div class="card-features">
           <div class="card-feature-item">立即確認</div>
-          <div class="card-feature-item system-dispatch">系統派發<button class="info-icon-btn" onclick="event.stopPropagation();openSheet('gty-info-sheet')">i</button></div>
+          <div class="card-feature-item system-dispatch">系統配房<button class="info-icon-btn" onclick="event.stopPropagation();openSheet('gty-info-sheet')">i</button></div>
           <div class="card-feature-item">有條件取消</div>
         </div>
         <div class="card-bottom-row">
@@ -439,7 +482,7 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
             <div class="card-price-per-room">每房（未稅）<strong>$28,900</strong></div>
             <div class="card-price-per-pax">每人 $14,450 未稅</div>
           </div>
-          <button class="card-select-btn" id="btn-4" onclick="event.stopPropagation();selectCabin(4,'系統派發','11A－內艙房','28,900')">選擇</button>
+          <button class="card-select-btn" id="btn-4" onclick="event.stopPropagation();selectCabin(4,'系統配房','11A－內艙房','28,900')">選擇</button>
         </div>
       </div>
     </div>
@@ -453,14 +496,15 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
         </div>
       </div>
       <div class="card-right">
-        <div class="card-tag">吃到飽專案</div>
+        <div class="card-tag" style="display:none"></div>
         <div class="card-name">07A－露台客房</div>
         <div class="card-links">
           <span class="card-link" onclick="event.stopPropagation();openDetail('plan','07A・露台客房')">方案詳情</span>
+          <span class="card-link" onclick="event.stopPropagation();openDetail('room','07A・露台客房')">房型介紹</span>
         </div>
         <div class="card-features">
           <div class="card-feature-item">立即確認</div>
-          <div class="card-feature-item">系統派發</div>
+          <div class="card-feature-item">系統配房</div>
           <div class="card-feature-item">不可退改</div>
         </div>
         <div class="card-bottom-row">
@@ -488,8 +532,9 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
   <!-- Expanded detail panel -->
   <div class="sel-expand" id="sel-expand"></div>
   <!-- CTA -->
-  <div class="bottom-cta-row" data-room-reminder="第1間房（2大人）">
-    <button class="bottom-cta prompt" id="bottom-cta" onclick="handleCTA()" disabled>請選擇第1間房艙房</button>
+  <div class="bottom-cta-row">
+    <div class="room-reminder-strip" id="room-reminder-strip"></div>
+    <button class="bottom-cta prompt" id="bottom-cta" onclick="handleCTA()" disabled>請選擇房間1艙房</button>
   </div>
 </div>
 
@@ -502,6 +547,96 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
   </div>
   <div class="intro-sheet-body">
     <div class="cabin-sheet-content active" id="cabin-intro-content"></div>
+  </div>
+</div>
+
+<!-- 房數／人數選擇 Sheet -->
+<div class="bottom-sheet pax-sheet" id="pax-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-close" onclick="closePaxSheet()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="sheet-title">房間／人數</div>
+  </div>
+  <div class="pax-sheet-body">
+    <div class="room-needs-block">
+      <div class="room-count-row">
+        <span class="pax-label">房間數</span>
+        <div class="room-stepper">
+          <button class="room-stepper-btn" onclick="changePaxRoomCount(-1)">－</button>
+          <span class="room-stepper-num" id="pax-room-count-num">1</span>
+          <button class="room-stepper-btn" onclick="changePaxRoomCount(1)">＋</button>
+        </div>
+      </div>
+      <div class="pax-note">最多只能選擇2間房</div>
+    </div>
+    <div class="pax-section-head">
+      <span class="pax-section-head-title">人數｜房間1</span>
+      <span class="pax-section-head-note">每間房最多4人，至少一位大人</span>
+    </div>
+    <div class="pax-row">
+      <div class="pax-row-main">
+        <div><div class="pax-label">大人</div><div class="pax-sublabel">18 歲以上（含）</div></div>
+        <div class="pax-control">
+          <button class="pax-btn" onclick="changePaxCount(0,'adults',-1)">－</button>
+          <span class="pax-num" id="p-a1-num">2</span>
+          <button class="pax-btn" onclick="changePaxCount(0,'adults',1)">＋</button>
+        </div>
+      </div>
+    </div>
+    <div class="pax-row">
+      <div><div class="pax-label">小孩</div><div class="pax-sublabel">1–17歲</div></div>
+      <div class="pax-control">
+        <button class="pax-btn" onclick="changePaxCount(0,'children',-1)">－</button>
+        <span class="pax-num" id="p-c1-num">0</span>
+        <button class="pax-btn" onclick="changePaxCount(0,'children',1)">＋</button>
+      </div>
+    </div>
+    <div class="pax-row">
+      <div><div class="pax-label">嬰兒</div><div class="pax-sublabel">未滿1歲</div></div>
+      <div class="pax-control">
+        <button class="pax-btn" onclick="changePaxCount(0,'infants',-1)">－</button>
+        <span class="pax-num" id="p-b1-num">0</span>
+        <button class="pax-btn" onclick="changePaxCount(0,'infants',1)">＋</button>
+      </div>
+    </div>
+    <div id="pax-room2-section" style="display:none;">
+      <div class="pax-section-head">
+        <span class="pax-section-head-title">人數｜房間2</span>
+        <span class="pax-section-head-note">每間房最多4人，至少一位大人</span>
+      </div>
+      <div class="pax-row">
+        <div class="pax-row-main">
+          <div><div class="pax-label">大人</div><div class="pax-sublabel">18 歲以上（含）</div></div>
+          <div class="pax-control">
+            <button class="pax-btn" onclick="changePaxCount(1,'adults',-1)">－</button>
+            <span class="pax-num" id="p-a2-num">2</span>
+            <button class="pax-btn" onclick="changePaxCount(1,'adults',1)">＋</button>
+          </div>
+        </div>
+      </div>
+      <div class="pax-row">
+        <div><div class="pax-label">小孩</div><div class="pax-sublabel">1–17歲</div></div>
+        <div class="pax-control">
+          <button class="pax-btn" onclick="changePaxCount(1,'children',-1)">－</button>
+          <span class="pax-num" id="p-c2-num">0</span>
+          <button class="pax-btn" onclick="changePaxCount(1,'children',1)">＋</button>
+        </div>
+      </div>
+      <div class="pax-row">
+        <div><div class="pax-label">嬰兒</div><div class="pax-sublabel">未滿1歲</div></div>
+        <div class="pax-control">
+          <button class="pax-btn" onclick="changePaxCount(1,'infants',-1)">－</button>
+          <span class="pax-num" id="p-b2-num">0</span>
+          <button class="pax-btn" onclick="changePaxCount(1,'infants',1)">＋</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sheet-footer">
+    <button class="sh-clear" onclick="resetPaxSheet()">重設</button>
+    <button class="sh-apply" id="pax-confirm-btn" onclick="confirmPaxSheet()">確認</button>
   </div>
 </div>
 
@@ -549,7 +684,6 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
     <div class="filter-sec-title">產品類型</div>
     <div class="chip-row">
       <div class="fchip" onclick="this.classList.toggle('on')">可樂獨家</div>
-      <div class="fchip" onclick="this.classList.toggle('on')">吃到飽專案</div>
       <div class="fchip" onclick="this.classList.toggle('on')">船司直營</div>
     </div>
   </div>
@@ -564,7 +698,7 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
     <div class="filter-sec-title">選房方式</div>
     <div class="chip-row">
       <div class="fchip" onclick="this.classList.toggle('on')">自選房號</div>
-      <div class="fchip" onclick="this.classList.toggle('on')">系統派發</div>
+      <div class="fchip" onclick="this.classList.toggle('on')">系統配房</div>
     </div>
   </div>
   <div class="filter-section">
@@ -700,13 +834,13 @@ html, body { width: 375px; min-height: 100vh; background: var(--g6); font-family
   </div>
   <div class="sys-dispatch-box">
     <div class="sys-dispatch-title" id="sys-cabin-name">—</div>
-    <div style="font-size:13px;color:#333;font-weight:600;margin-bottom:10px;">房號：系統派發</div>
+    <div style="font-size:13px;color:#333;font-weight:600;margin-bottom:10px;">房號：系統配房</div>
     <div class="sys-dispatch-sub">艙房號碼、層數及位置將由遊輪公司系統配發，無法提出要求，並以遊輪公司之最後安排為準，所派發之艙房號碼、層數及位置客人無法更改及異議。</div>
   </div>
   <div class="room-confirm-wrap">
     <div class="room-confirm-top" onclick="toggleSysPriceBreakdown()">
       <div class="room-confirm-copy">
-        <div class="room-confirm-info">已選 系統派發</div>
+        <div class="room-confirm-info">已選 系統配房</div>
         <div class="room-price-label">每房價格</div>
       </div>
       <div class="room-confirm-price" id="sys-total-price">$0</div>
@@ -753,6 +887,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }, 1200);
   window.addEventListener('scroll', updateCabinTabsSticky, {passive:true});
   renderCabinOverview();
+  // 進入P3時先彈出房數／人數選擇
+  openPaxSheet();
 });
 
 function applyP2Params() {
@@ -773,6 +909,8 @@ function applyP2Params() {
   roomPax[1].infants = parseCount('r2b', 0);
   selectedRooms = Array.from({ length: roomsTotal }, () => null);
   document.body.dataset.selectedDate = date;
+  const daysVal = parseCount('days', 4);
+  document.body.dataset.tripDays = String(daysVal);
 }
 
 function getSelectingSlot() {
@@ -838,8 +976,8 @@ function buildSheetPriceBreakdown(roomPrice, slot, options = {}) {
   `;
 }
 
-function updateCabinPricesForCurrentRoom() {
-  const slot = getSelectingSlot();
+function updateCabinPricesForCurrentRoom(slotOverride) {
+  const slot = (slotOverride !== undefined) ? slotOverride : getSelectingSlot();
   document.querySelectorAll('.cabin-card').forEach(card => {
     const price = getRoomPriceForCard(card, slot);
     card.dataset.currentRoomPrice = String(price);
@@ -849,13 +987,14 @@ function updateCabinPricesForCurrentRoom() {
     const pax = card.querySelector('.card-price-per-pax');
     if (pax) pax.textContent = `每人 ${formatMoney(Math.round(price / getRoomPaxTotal(slot)))} 未稅`;
   });
+  updateTabChips();
 }
 
 function saveP3State() {
   const activeTab = document.querySelector('.tab-btn.active');
   sessionStorage.setItem('p3State', JSON.stringify({
     scrollY: window.scrollY,
-    tabText: activeTab ? activeTab.textContent : '全部艙房'
+    tabType: activeTab ? activeTab.dataset.type : 'all'
   }));
 }
 function restoreP3State() {
@@ -863,7 +1002,7 @@ function restoreP3State() {
   if (!raw) return;
   try {
     const state = JSON.parse(raw);
-    const tab = [...document.querySelectorAll('.tab-btn')].find(btn => btn.textContent === state.tabText);
+    const tab = [...document.querySelectorAll('.tab-btn')].find(btn => btn.dataset.type === state.tabType);
     if (tab) tab.click();
     setTimeout(() => window.scrollTo(0, state.scrollY || 0), 80);
   } catch(e) {}
@@ -955,9 +1094,7 @@ function clearFilters() {
 function applyAvailableFilter() {
   const checked = document.getElementById('available-filter')?.checked;
   const activeTab = document.querySelector('.tab-btn.active');
-  const activeLabel = activeTab ? activeTab.textContent : '全部艙房';
-  const tabTypeMap = {'全部艙房':'all','內艙房':'interior','海景艙房':'ocean','陽台艙房':'verandah','禮賓級艙房':'concierge'};
-  const activeType = tabTypeMap[activeLabel] || 'all';
+  const activeType = activeTab ? (activeTab.dataset.type || 'all') : 'all';
   document.querySelectorAll('.cabin-card').forEach(card => {
     const matchType = activeType === 'all' || card.dataset.type === activeType;
     const matchStatus = !checked || card.dataset.status === 'available';
@@ -1179,12 +1316,12 @@ function selectCabin(cardIdx, mode, name, price) {
   const card = document.getElementById(`card-${cardIdx}`);
   const roomPrice = getRoomPriceForCard(card, slot);
   pendingPrice = String(roomPrice);
-  if (mode === '系統配發' || mode === '系統派發') {
+  if (mode === '系統配房' || mode === '系統配發' || mode === '系統派發') {
     document.getElementById('sys-cabin-name').textContent = name;
     document.getElementById('sys-dispatch-sheet').querySelector('.sheet-title').textContent = `選擇艙房`;
     document.getElementById('sys-total-price').textContent = formatMoney(roomPrice);
     document.getElementById('sys-price-breakdown').innerHTML = buildSheetPriceBreakdown(roomPrice, slot, {
-      roomNo: '系統派發',
+      roomNo: '系統配房',
       cabinName: name
     });
     sysPriceExpanded = false;
@@ -1299,7 +1436,7 @@ function confirmRoomSelection() {
 }
 
 function confirmSysDispatch() {
-  finishRoomSelection(pendingCabinName, '—', '系統派發', pendingPrice);
+  finishRoomSelection(pendingCabinName, '—', '系統配房', pendingPrice);
 }
 
 function finishRoomSelection(name, floor, roomNum, price) {
@@ -1350,6 +1487,10 @@ function updateBottomArea() {
   const selExpEl = document.getElementById('sel-expand');
   const cta = document.getElementById('bottom-cta');
   const selBarText = document.getElementById('sel-bar-text');
+  const strip = document.getElementById('room-reminder-strip');
+
+  // Update room reminder strip
+  updateRoomReminderStrip();
 
   if (filled === 0) {
     selBar.classList.remove('show');
@@ -1357,9 +1498,8 @@ function updateBottomArea() {
     selExpanded = false;
     document.getElementById('sel-bar-arrow').classList.remove('open');
     cta.className = 'bottom-cta prompt';
-    cta.textContent = '請選擇第1間房艙房';
+    cta.textContent = '請選擇房間1艙房';
     cta.disabled = true;
-    cta.parentElement.setAttribute('data-room-reminder', getRoomReminder(0));
   } else {
     selBar.classList.add('show');
     const firstEmpty = selectedRooms.findIndex(r => r === null);
@@ -1369,16 +1509,45 @@ function updateBottomArea() {
     selBarText.innerHTML = `<span class="sel-label">已選</span>${summary}`;
     if (filled < roomsTotal) {
       cta.className = 'bottom-cta prompt';
-      cta.textContent = `請選擇第${firstEmpty + 1}間房艙房`;
+      cta.textContent = `請選擇房間${firstEmpty + 1}艙房`;
       cta.disabled = true;
-      cta.parentElement.setAttribute('data-room-reminder', getRoomReminder(firstEmpty));
     } else {
       cta.className = 'bottom-cta confirm';
-      cta.textContent = '訂購';
+      cta.textContent = '下一步';
       cta.disabled = false;
-      cta.parentElement.setAttribute('data-room-reminder', '已選擇完成');
     }
     renderSelExpand();
+  }
+}
+
+function updateRoomReminderStrip() {
+  const strip = document.getElementById('room-reminder-strip');
+  if (!strip) return;
+  if (roomsTotal === 1) {
+    // Single room: just show reminder text
+    const pax = roomPax[0] || { adults: 0, children: 0, infants: 0 };
+    strip.innerHTML = `<span style="font-size:14px;font-weight:700;color:var(--g1);text-align:center;">第1間房（${formatPaxText(pax)}）</span>`;
+  } else {
+    // Multi-room: show switchable tabs
+    const currentSlot = getSelectingSlot();
+    strip.innerHTML = Array.from({ length: roomsTotal }, (_, i) => {
+      const pax = roomPax[i] || { adults: 0, children: 0, infants: 0 };
+      const isActive = i === currentSlot;
+      return `<button class="room-switch-btn${isActive ? ' active' : ''}" onclick="switchRoomSlot(${i})">第${i+1}間房（${formatPaxText(pax)}）</button>`;
+    }).join('');
+  }
+}
+
+function switchRoomSlot(idx) {
+  // Only switch if that room is not yet selected (or allow re-view)
+  if (idx < roomsTotal) {
+    // Force the "current selecting" slot to this index by temporarily clearing
+    // We switch view to that room index
+    const btns = document.querySelectorAll('.room-switch-btn');
+    btns.forEach((b, i) => b.classList.toggle('active', i === idx));
+    // Update the pending slot so next selectCabin goes to this room
+    pendingSlot = idx;
+    updateCabinPricesForCurrentRoom(idx);
   }
 }
 
@@ -1396,17 +1565,34 @@ function formatPaxText(pax) {
 }
 
 function renderTopBarPax() {
-  document.getElementById('nav-title').textContent = `選擇艙房(${roomsTotal}房)`;
+  document.getElementById('nav-title').textContent = '選擇艙房';
   const total = roomPax.slice(0, roomsTotal).reduce((acc, item) => {
     acc.adults += item.adults || 0;
     acc.children += item.children || 0;
+    acc.infants += item.infants || 0;
     return acc;
-  }, { adults: 0, children: 0 });
-  const parts = [];
-  if (total.adults > 0) parts.push(`大人 ${total.adults}`);
-  if (total.children > 0) parts.push(`小孩 ${total.children}`);
-  if (total.infants > 0) parts.push(`嬰兒 ${total.infants}`);
-  document.getElementById('nav-subtitle').textContent = `${(document.body.dataset.selectedDate || '2027/07/15（四）').replace(/（.*?）/,'')}　${parts.join('・') || '0 人'}`;
+  }, { adults: 0, children: 0, infants: 0 });
+  const parts = [`${roomsTotal}房`];
+  if (total.adults > 0) parts.push(`大人${total.adults}`);
+  if (total.children > 0) parts.push(`小孩${total.children}`);
+  if (total.infants > 0) parts.push(`嬰兒${total.infants}`);
+  const paxStr = parts.join(', ');
+  document.getElementById('nav-subtitle').innerHTML = `<span class="nav-subtitle-wrap">${paxStr}<svg width="11" height="11" viewBox="0 0 16 16" fill="none" style="margin-left:4px;vertical-align:middle;"><path d="M11.5 2.5L13.5 4.5L5 13H3V11L11.5 2.5Z" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+  renderPriceNoteDates();
+}
+
+function renderPriceNoteDates() {
+  const el = document.getElementById('price-note-dates');
+  if (!el) return;
+  const days = Number(document.body.dataset.tripDays || 4);
+  const rawDate = (document.body.dataset.selectedDate || '2027/07/15（四）').replace(/（.*?）/, '').trim();
+  // Parse YYYY/MM/DD
+  const parts = rawDate.split('/').map(Number);
+  const depart = new Date(parts[0], parts[1] - 1, parts[2]);
+  const returnD = new Date(depart);
+  returnD.setDate(returnD.getDate() + days);
+  const fmt = d => `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+  el.textContent = `${fmt(depart)}出發, ${fmt(returnD)}回程`;
 }
 
 function renderSelExpand() {
@@ -1420,7 +1606,7 @@ function renderSelExpand() {
     } else {
       const roomPrice = parseInt(String(r.price).replace(/,/g,''), 10) || 0;
       const breakdown = getPriceBreakdown(roomPrice, i);
-      const roomNo = (r.roomNum === '系統配發' || r.roomNum === '系統派發') ? '系統派發' : `房號${r.roomNum}`;
+      const roomNo = (r.roomNum === '系統配房' || r.roomNum === '系統配發' || r.roomNum === '系統派發') ? '系統配房' : `房號${r.roomNum}`;
       const deckNo = String(r.floor || '').replace(/[^\d]/g, '');
       const passengerRows = breakdown.rows.map(row => `
         <div class="sel-price-row">
@@ -1479,6 +1665,94 @@ function handleCTA() {
   } else {
     document.getElementById('cabin-list').scrollIntoView({ behavior: 'smooth' });
   }
+}
+
+// ── 艙型 Chips 數量＋最低價 ──
+function updateTabChips() {
+  const cards = Array.from(document.querySelectorAll('.cabin-card'));
+  document.querySelectorAll('.tab-btn[data-type]').forEach(btn => {
+    const type = btn.dataset.type;
+    const label = btn.dataset.label || '';
+    const matching = type === 'all' ? cards : cards.filter(c => c.dataset.type === type);
+    const count = matching.length;
+    const prices = matching
+      .map(c => parseFloat(c.dataset.currentRoomPrice) || (parseFloat(c.dataset.basePerson || 0) * 2))
+      .filter(p => p > 0);
+    const minPrice = prices.length ? Math.min(...prices) : 0;
+    const nameEl = btn.querySelector('.tab-name');
+    const subEl  = btn.querySelector('.tab-sub');
+    if (nameEl) nameEl.textContent = `${label}（${count}）`;
+    if (subEl)  subEl.textContent  = minPrice > 0 ? `最低${formatMoney(minPrice)}` : '';
+  });
+}
+
+// ── 房數／人數選擇 Sheet ──
+function openPaxSheet() {
+  syncPaxSheetUI();
+  validatePaxSheet();
+  document.getElementById('overlay').classList.add('active');
+  document.getElementById('pax-sheet').classList.add('open');
+}
+function closePaxSheet() {
+  document.getElementById('pax-sheet').classList.remove('open');
+  if (!document.querySelector('.bottom-sheet.open:not(#pax-sheet)')) {
+    document.getElementById('overlay').classList.remove('active');
+  }
+}
+function syncPaxSheetUI() {
+  document.getElementById('pax-room-count-num').textContent = roomsTotal;
+  document.getElementById('p-a1-num').textContent = roomPax[0].adults;
+  document.getElementById('p-c1-num').textContent = roomPax[0].children;
+  document.getElementById('p-b1-num').textContent = roomPax[0].infants;
+  document.getElementById('p-a2-num').textContent = roomPax[1].adults;
+  document.getElementById('p-c2-num').textContent = roomPax[1].children;
+  document.getElementById('p-b2-num').textContent = roomPax[1].infants;
+  document.getElementById('pax-room2-section').style.display = roomsTotal === 2 ? 'block' : 'none';
+}
+function validatePaxSheet() {
+  let valid = true;
+  for (let i = 0; i < roomsTotal; i++) {
+    const p = roomPax[i] || { adults:2, children:0, infants:0 };
+    const total = (p.adults||0) + (p.children||0) + (p.infants||0);
+    if ((p.adults||0) < 1 || total < 1 || total > 4) { valid = false; break; }
+  }
+  const btn = document.getElementById('pax-confirm-btn');
+  if (btn) btn.disabled = !valid;
+}
+function changePaxCount(roomIdx, field, delta) {
+  const p = roomPax[roomIdx] || { adults:2, children:0, infants:0 };
+  const total = (p.adults||0) + (p.children||0) + (p.infants||0);
+  if (delta > 0 && total >= 4) return;
+  if (delta < 0 && (p[field]||0) <= 0) return;
+  if (field === 'adults' && delta < 0 && (p.adults||0) <= 1) return;
+  p[field] = Math.max(0, (p[field]||0) + delta);
+  const idMap = { adults: ['p-a1-num','p-a2-num'], children: ['p-c1-num','p-c2-num'], infants: ['p-b1-num','p-b2-num'] };
+  const el = document.getElementById(idMap[field][roomIdx]);
+  if (el) el.textContent = p[field];
+  validatePaxSheet();
+}
+function changePaxRoomCount(delta) {
+  const newCount = Math.max(1, Math.min(2, roomsTotal + delta));
+  roomsTotal = newCount;
+  if (roomsTotal === 1) roomPax[1] = { adults:2, children:0, infants:0 };
+  syncPaxSheetUI();
+  validatePaxSheet();
+}
+function resetPaxSheet() {
+  roomsTotal = 1;
+  roomPax[0] = { adults:2, children:0, infants:0 };
+  roomPax[1] = { adults:2, children:0, infants:0 };
+  syncPaxSheetUI();
+  validatePaxSheet();
+}
+function confirmPaxSheet() {
+  const btn = document.getElementById('pax-confirm-btn');
+  if (btn && btn.disabled) return;
+  selectedRooms = Array.from({ length: roomsTotal }, () => null);
+  closePaxSheet();
+  renderTopBarPax();
+  updateBottomArea();
+  updateCabinPricesForCurrentRoom();
 }
 </script>
 </body>

@@ -33,6 +33,30 @@
   .page-content { padding-bottom: 40px; }
 
   /* Search Card */
+  .product-tabs {
+    display: flex; gap: 8px; padding: 16px 16px 0;
+  }
+  .product-tab {
+    flex: 1; height: 40px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--white); color: var(--g2); font-size: 15px; font-weight: 500;
+    cursor: pointer;
+  }
+  .product-tab.active {
+    background: var(--black); border-color: var(--black); color: var(--white);
+    font-weight: 600;
+  }
+  .cabin-note {
+    display: flex; align-items: flex-start; gap: 8px;
+    margin: 12px 16px 0; padding: 10px 12px;
+    border-radius: 10px; background: var(--g6); color: var(--g2);
+    font-size: 13px; line-height: 1.45;
+  }
+  .cabin-note.hidden { display: none; }
+  .note-icon {
+    width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--g3);
+    color: var(--g2); display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+  }
   .search-card {
     margin: 16px 16px 0; border: 1px solid var(--border);
     border-radius: 16px; overflow: hidden; background: var(--white);
@@ -50,6 +74,24 @@
   .field-value { font-size: 15px; font-weight: 500; color: var(--black); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .field-chevron { color: var(--g3); flex-shrink: 0; }
   .field-chevron svg { width: 8px; height: 14px; }
+  .package-only { display: none; }
+  .page-content.package-mode .cabin-note { display: none; }
+  .page-content.package-mode .package-only { display: flex; }
+  .page-content.package-mode .search-field { cursor: default; }
+  .package-checklist {
+    margin: 12px 16px 0; padding: 12px 14px;
+    border: 1px solid var(--border); border-radius: 12px; background: var(--white);
+    gap: 14px; align-items: center;
+  }
+  .package-check {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--g1); font-size: 14px; font-weight: 500;
+  }
+  .package-check-icon {
+    width: 16px; height: 16px; border-radius: 4px; background: var(--black);
+    color: var(--white); display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; line-height: 1; flex-shrink: 0;
+  }
 
   /* Search Button */
   .search-btn {
@@ -150,7 +192,7 @@
   .promo-img { width: 260px; height: 130px; background: var(--g5); position: relative; overflow: hidden; }
   .promo-body { padding: 10px 12px 12px; }
   .promo-name { font-size: 13px; font-weight: 600; color: var(--black); margin-bottom: 4px; line-height: 1.4; }
-  .promo-price-row { display: flex; align-items: center; justify-content: space-between; }
+  .promo-price-row { display: flex; align-items: center; justify-content: flex-end; }
   .promo-tag-label { font-size: 10px; font-weight: 600; color: var(--g1); background: var(--g5); border-radius: 4px; padding: 2px 7px; }
   .promo-price-right { display: flex; align-items: baseline; gap: 2px; }
   .promo-price { font-size: 17px; font-weight: 700; color: var(--black); }
@@ -192,6 +234,21 @@
   .opt-name { font-size: 15px; font-weight: 500; }
   .opt-check svg { width: 18px; height: 18px; }
   .sheet-cat-label { font-size: 12px; color: var(--g3); font-weight: 500; padding: 12px 20px 8px; }
+  .dest-sheet-tabs {
+    display: flex; gap: 8px; padding: 12px 20px 4px;
+    border-bottom: 1px solid var(--g5);
+  }
+  .dest-sheet-tab {
+    flex: 1; height: 36px; border: 1px solid var(--border); border-radius: 9px;
+    background: var(--white); color: var(--g2); font-size: 14px; font-weight: 500;
+    cursor: pointer;
+  }
+  .dest-sheet-tab.active {
+    background: var(--black); border-color: var(--black); color: var(--white);
+    font-weight: 600;
+  }
+  .dest-panel { display: none; }
+  .dest-panel.active { display: block; }
 
   /* Full-Page Date Picker */
   .date-fullpage {
@@ -293,12 +350,23 @@
 <div class="header-spacer"></div>
 
 <!-- Page Content -->
-<div class="page-content">
+<div class="page-content" id="page-content">
+
+  <!-- 產品類型頁籤 -->
+  <div class="product-tabs">
+    <button class="product-tab active" data-type="cabin" onclick="switchProductType('cabin')">純艙房</button>
+    <button class="product-tab" data-type="package" onclick="switchProductType('package')">套裝遊</button>
+  </div>
+
+  <div class="cabin-note" id="cabin-note">
+    <span class="note-icon">i</span>
+    <span>僅含郵輪船票，不含機票、導遊及遊覽車接送</span>
+  </div>
 
   <!-- Search Card -->
   <div class="search-card">
     <!-- 出發地 -->
-    <div class="search-field" onclick="openSheet('dept-sheet')">
+    <div class="search-field" id="dept-field" onclick="handleDeptFieldClick()">
       <div class="field-icon">
         <svg viewBox="0 0 20 20" fill="none">
           <circle cx="10" cy="10" r="8" stroke="#666" stroke-width="1.5"/>
@@ -314,7 +382,7 @@
       </div>
     </div>
     <!-- 目的地 -->
-    <div class="search-field" onclick="openSheet('dest-sheet')">
+    <div class="search-field" id="dest-field" onclick="handleDestFieldClick()">
       <div class="field-icon">
         <svg viewBox="0 0 20 20" fill="none">
           <path d="M10 2C6.7 2 4 4.7 4 8C4 12 10 18 10 18C10 18 16 12 16 8C16 4.7 13.3 2 10 2Z" stroke="#666" stroke-width="1.5"/>
@@ -330,7 +398,7 @@
       </div>
     </div>
     <!-- 理想出發區間 (single field) -->
-    <div class="search-field" onclick="openDatePage()">
+    <div class="search-field" id="date-field" onclick="handleDateFieldClick()">
       <div class="field-icon">
         <svg viewBox="0 0 20 20" fill="none">
           <rect x="2" y="4" width="16" height="14" rx="2" stroke="#666" stroke-width="1.5"/>
@@ -346,6 +414,28 @@
         <svg viewBox="0 0 8 14" fill="none"><path d="M1 1L7 7L1 13" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
     </div>
+    <!-- 旅遊型態 -->
+    <div class="search-field package-only" id="travel-type-field">
+      <div class="field-icon">
+        <svg viewBox="0 0 20 20" fill="none">
+          <rect x="3" y="5" width="14" height="11" rx="2" stroke="#666" stroke-width="1.5"/>
+          <path d="M7 5V4C7 3.4 7.4 3 8 3H12C12.6 3 13 3.4 13 4V5" stroke="#666" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M3 10H17" stroke="#666" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="field-content">
+        <div class="field-label">旅遊型態</div>
+        <div class="field-value">請選擇</div>
+      </div>
+      <div class="field-chevron">
+        <svg viewBox="0 0 8 14" fill="none"><path d="M1 1L7 7L1 13" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="package-checklist package-only" id="package-checklist">
+    <div class="package-check"><span class="package-check-icon">✓</span><span>可報名</span></div>
+    <div class="package-check"><span class="package-check-icon">✓</span><span>保證出團</span></div>
   </div>
 
   <!-- Search CTA -->
@@ -415,7 +505,6 @@
       <div class="promo-body">
         <div class="promo-name">迪士尼探險號｜新加坡出發 3 晚海上假期</div>
         <div class="promo-price-row">
-          <span class="promo-tag-label">可樂推薦</span>
           <div class="promo-price-right"><span class="promo-price">$28,800</span><span class="promo-unit">起/每房</span></div>
         </div>
       </div>
@@ -425,7 +514,6 @@
       <div class="promo-body">
         <div class="promo-name">迪士尼探險號｜新加坡出發 3 晚海上假期</div>
         <div class="promo-price-row">
-          <span class="promo-tag-label">親子首選</span>
           <div class="promo-price-right"><span class="promo-price">$32,500</span><span class="promo-unit">起/每房</span></div>
         </div>
       </div>
@@ -435,7 +523,6 @@
       <div class="promo-body">
         <div class="promo-name">迪士尼探險號｜新加坡出發 3 晚海上假期</div>
         <div class="promo-price-row">
-          <span class="promo-tag-label">可樂推薦</span>
           <div class="promo-price-right"><span class="promo-price">$45,200</span><span class="promo-unit">起/每房</span></div>
         </div>
       </div>
@@ -471,10 +558,23 @@
     </div>
     <div class="sheet-title">選擇目的地</div>
   </div>
-  <div class="sheet-cat-label">主題郵輪</div>
-  <div class="opt-row" onclick="selectDest('迪士尼探險號'); closeAllSheets()">
-    <span class="opt-name">迪士尼探險號</span>
-    <div class="opt-check"><svg viewBox="0 0 18 18" fill="none"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="dest-sheet-tabs">
+    <button class="dest-sheet-tab active" data-dest-tab="theme" onclick="switchDestTab('theme')">主題郵輪</button>
+    <button class="dest-sheet-tab" data-dest-tab="route" onclick="switchDestTab('route')">航線</button>
+  </div>
+  <div class="dest-panel active" data-dest-panel="theme">
+    <div class="sheet-cat-label">迪士尼郵輪</div>
+    <div class="opt-row" onclick="selectDest('迪士尼探險號'); closeAllSheets()">
+      <span class="opt-name">迪士尼探險號</span>
+      <div class="opt-check"><svg viewBox="0 0 18 18" fill="none"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+  </div>
+  <div class="dest-panel" data-dest-panel="route">
+    <div class="sheet-cat-label">亞洲航線</div>
+    <div class="opt-row" onclick="selectDest('新加坡·馬來西亞·越南·泰國'); closeAllSheets()">
+      <span class="opt-name">新加坡·馬來西亞·越南·泰國</span>
+      <div class="opt-check"><svg viewBox="0 0 18 18" fill="none"><path d="M3 9L7 13L15 5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
   </div>
   <div style="height: 28px;"></div>
 </div>
@@ -565,6 +665,34 @@ function renderHistory() {
 }
 renderHistory();
 
+function switchProductType(type) {
+  document.querySelectorAll('.product-tab').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.type === type);
+  });
+  const page = document.getElementById('page-content');
+  page.classList.toggle('package-mode', type === 'package');
+  if (type === 'package') {
+    document.getElementById('dept-display').textContent = '不限';
+    document.getElementById('dest-display').textContent = '請選擇';
+  } else {
+    document.getElementById('dept-display').textContent = '海外登船';
+    document.getElementById('dest-display').textContent = '迪士尼探險號';
+  }
+}
+
+function isPackageMode() {
+  return document.getElementById('page-content')?.classList.contains('package-mode');
+}
+function handleDeptFieldClick() {
+  if (!isPackageMode()) openSheet('dept-sheet');
+}
+function handleDestFieldClick() {
+  if (!isPackageMode()) openSheet('dest-sheet');
+}
+function handleDateFieldClick() {
+  if (!isPackageMode()) openDatePage();
+}
+
 function updateDmDots() {
   const carousel = document.getElementById('dm-carousel');
   const dots = document.querySelectorAll('#dm-dots .dm-dot');
@@ -599,6 +727,14 @@ function closeAllSheets() {
 }
 function selectDept(val) { document.getElementById('dept-display').textContent = val; }
 function selectDest(val) { document.getElementById('dest-display').textContent = val; }
+function switchDestTab(tabName) {
+  document.querySelectorAll('.dest-sheet-tab').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.destTab === tabName);
+  });
+  document.querySelectorAll('.dest-panel').forEach(panel => {
+    panel.classList.toggle('active', panel.dataset.destPanel === tabName);
+  });
+}
 
 // Full-page date picker
 function openDatePage() {

@@ -184,19 +184,41 @@ body{font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;backgro
 .promo-card svg{flex-shrink:0;}
 
 /* Sailing date cards */
-.sailing-scroll{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:8px;margin-right:-16px;padding-right:16px;}
-.sailing-scroll::-webkit-scrollbar{display:none;}
-.sailing-card{flex:0 0 128px;border:1px solid var(--border);border-radius:12px;background:white;padding:10px 8px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 14px rgba(0,0,0,0.03);cursor:pointer;}
-.sailing-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}
-.sailing-date-main{font-size:12px;font-weight:700;color:var(--black);white-space:nowrap;}
-.sailing-card-arrow{font-size:18px;color:var(--g3);line-height:1;flex-shrink:0;}
-.sailing-price-row{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--g2);border-top:1px solid var(--g6);padding-top:7px;}
-.sailing-price-row:first-of-type{border-top:none;padding-top:0;}
+.sailing-list{display:flex;flex-direction:column;gap:10px;}
+.sailing-card{border:1px solid var(--border);border-radius:12px;background:white;padding:12px;box-shadow:0 8px 16px rgba(0,0,0,0.04);}
+.sailing-card.is-soldout{background:#fafafa;}
+.sailing-card-main{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;row-gap:6px;align-items:center;}
+.sailing-date-main{grid-column:1;grid-row:1;min-width:0;font-size:13px;font-weight:700;color:var(--black);line-height:1.45;white-space:nowrap;overflow-x:auto;scrollbar-width:none;text-align:left;}
+.sailing-date-main::-webkit-scrollbar{display:none;}
+.sailing-price-area{grid-column:1;grid-row:2;display:flex;align-items:center;justify-content:flex-start;}
+.sailing-action-row{grid-column:2;grid-row:1 / span 2;display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.sailing-price-toggle{display:inline-flex;align-items:center;gap:3px;border:none;background:none;color:var(--black);font-size:14px;font-weight:700;cursor:pointer;padding:4px 0;white-space:nowrap;}
+.sailing-price-toggle.soldout{color:var(--g4);}
+.sailing-price-toggle svg{width:14px;height:14px;transition:transform .2s;}
+.sailing-card.open .sailing-price-toggle svg{transform:rotate(180deg);}
+.sailing-card-detail{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.sailing-card.open .sailing-card-detail{display:block;}
+.sailing-price-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;}
+.sailing-price-row{display:flex;align-items:baseline;gap:4px;min-width:0;font-size:12px;color:var(--g2);line-height:1.4;}
 .sailing-price-row strong{font-size:13px;color:var(--black);font-weight:400;}
+.sailing-price-row .soldout{color:var(--g4);}
+.sailing-select-btn{min-height:32px;padding:6px 12px;border-radius:8px;background:white;border:1px solid var(--black);color:var(--black);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.sailing-select-btn:disabled{background:var(--g6);color:var(--g4);cursor:default;}
+.sailing-more-btn{width:100%;height:42px;margin-top:12px;border:1px solid var(--black);border-radius:10px;background:white;color:var(--black);font-size:14px;font-weight:700;cursor:pointer;}
+.sailing-more-btn[hidden]{display:none;}
+.sailing-filter-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px 0 12px;}
+.sailing-filter-tabs::-webkit-scrollbar{display:none;}
+.sailing-filter-tabs.sheet-filter{padding:12px 12px 0;margin:0;}
+.sailing-filter-btn{flex:0 0 auto;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:white;color:var(--g2);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.sailing-filter-btn.active{background:var(--black);border-color:var(--black);color:white;}
+.sailing-night-tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;background:var(--g6);color:var(--g1);font-size:11px;font-weight:600;margin-right:6px;}
+#voyage-date-list{padding:12px;}
+#voyage-sheet{left:0;right:0;width:100%;height:100vh;max-height:100vh;border-radius:0;}
+.cabin-price-sheet{z-index:320;}
 .price-suffix{font-size:10px;color:var(--g3);margin-left:2px;}
 .sailing-loading{display:flex;align-items:center;justify-content:center;min-height:188px;color:var(--g3);font-size:13px;}
 .sailing-loading[hidden]{display:none;}
-.sailing-note{font-size:11px;color:var(--g4);line-height:1.5;text-align:left;margin-top:6px;}
+.sailing-note{font-size:12px;color:var(--g4);line-height:1.5;text-align:left;margin:4px 0 0;}
 .loading-dots::after{content:'';display:inline-block;width:18px;text-align:left;animation:loadingDots 1s steps(4,end) infinite;}
 @keyframes loadingDots{0%{content:'';}25%{content:'.';}50%{content:'..';}75%,100%{content:'...';}}
 
@@ -364,7 +386,7 @@ body{font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;backgro
 
 <!-- Nav Bar -->
 <div class="nav-bar">
-  <div class="nav-back" onclick="window.history.back()">
+  <div class="nav-back" onclick="window.location.href='../P1-Cruise-Search-Results/index.html'">
     <svg width="10" height="18" viewBox="0 0 10 18" fill="none"><path d="M9 1L1 9L9 17" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </div>
   <div class="nav-title">迪士尼探險號</div>
@@ -451,7 +473,7 @@ body{font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;backgro
   <button class="anchor-btn" onclick="goSection('sec-prereq',this)">行前須知</button>
   <button class="anchor-btn" onclick="goSection('sec-route-info',this)">航線資訊</button>
   <button class="anchor-btn" onclick="goSection('sec-highlights',this)">行程特色</button>
-  <button class="anchor-btn" onclick="goSection('sec-cabin',this)">艙房資訊</button>
+  <button class="anchor-btn" onclick="goSection('sec-cabin',this)">艙房介紹</button>
 </div>
 <div id="anchor-spacer" style="height:0;"></div>
 
@@ -469,40 +491,11 @@ body{font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;backgro
 
 <div class="sailings-section">
   <div class="section-title">可訂購日期</div>
+  <div class="sailing-filter-tabs" id="sailing-filter-tabs"></div>
   <div class="sailing-loading" id="sailing-loading" hidden><span class="loading-dots">正在讀取</span></div>
-  <div class="sailing-scroll" id="sailing-list">
-    <div class="sailing-card" onclick="openSailingPriceSheet('2027/07/15（四）')">
-      <div class="sailing-card-top">
-        <div class="sailing-date-main">2027/07/15（四）</div>
-        <div class="sailing-card-arrow">›</div>
-      </div>
-      <div class="sailing-price-row"><span>內艙房</span><strong>$28,900<span class="price-suffix">起</span></strong></div>
-      <div class="sailing-price-row"><span>海景艙房</span><strong>$34,900<span class="price-suffix">起</span></strong></div>
-      <div class="sailing-price-row"><span>陽台艙房</span><strong>$68,000<span class="price-suffix">起</span></strong></div>
-      <div class="sailing-price-row"><span>禮賓級艙房</span><strong>$96,000<span class="price-suffix">起</span></strong></div>
-    </div>
-    <div class="sailing-card" onclick="openSailingPriceSheet('2026/10/26（一）')">
-      <div class="sailing-card-top">
-        <div class="sailing-date-main">2026/10/26（一）</div>
-        <div class="sailing-card-arrow">›</div>
-      </div>
-      <div class="sailing-price-row"><span>內艙房</span><strong>$29,900<span class="price-suffix">起</span></strong></div>
-      <div class="sailing-price-row"><span>海景艙房</span><strong>$35,900<span class="price-suffix">起</span></strong></div>
-      <div class="sailing-price-row"><span>陽台艙房</span><strong>$69,000<span class="price-suffix">起</span></strong></div>
-      <div class="sailing-price-row"><span>禮賓級艙房</span><strong>$97,000<span class="price-suffix">起</span></strong></div>
-    </div>
-    <div class="sailing-card" onclick="openSailingPriceSheet('2026/10/29（四）')">
-      <div class="sailing-card-top">
-        <div class="sailing-date-main">2026/10/29（四）</div>
-        <div class="sailing-card-arrow">›</div>
-      </div>
-      <div class="sailing-price-row"><span>內艙房</span><strong>$30,900<span class="price-suffix">起</span></strong></div>
-      <div class="sailing-price-row"><span>海景艙房</span><strong>$36,900<span class="price-suffix">起</span></strong></div>
-      <div class="sailing-price-row"><span>陽台艙房</span><strong>$70,000<span class="price-suffix">起</span></strong></div>
-      <div class="sailing-price-row"><span>禮賓級艙房</span><strong>$98,000<span class="price-suffix">起</span></strong></div>
-    </div>
-  </div>
-  <div class="sailing-note">價格未含港務稅、服務費與指定艙房附加費，實際金額依所選房型而異</div>
+  <div class="sailing-list" id="sailing-list"></div>
+  <div class="sailing-note">＊價格為該艙等平均兩人一室之每位大人參考價格</div>
+  <button class="sailing-more-btn" id="sailing-more-btn" onclick="openAllVoyagesSheet()" hidden>查看更多</button>
 </div>
 
 <!-- 訂購須知 -->
@@ -677,7 +670,7 @@ body{font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;backgro
 
 <!-- 艙房資訊 -->
 <div class="cabin-section" id="sec-cabin">
-  <div class="section-title">艙房資訊</div>
+  <div class="section-title">艙房介紹</div>
   <div class="cabin-lr-card" onclick="gotoCabin(0)">
     <div class="cabin-lr-img"><div class="img-ph">內艙房</div></div>
     <div class="cabin-lr-info">
@@ -729,13 +722,13 @@ body{font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;backgro
     <div>聯絡客服</div>
   </div>
   <div class="bottom-price" id="bottom-price-trigger" onclick="openPriceDetailSheet()">
-    <div class="bottom-price-label">每房（未稅）</div>
+    <div class="bottom-price-label">2人/每房(未稅)</div>
     <div class="bottom-price-num" id="bottom-room-price">
       $28,900<span class="price-suffix">起</span>
       <svg class="bottom-price-arrow" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
   </div>
-  <button class="bottom-cta" onclick="openSheet('voyage-sheet')">查看可訂日期</button>
+  <button class="bottom-cta" onclick="openAllVoyagesSheet()">查看可訂日期</button>
 </div>
 
 <!-- Overlay -->
@@ -815,51 +808,29 @@ body{font-family:-apple-system,'PingFang TC','Helvetica Neue',sans-serif;backgro
 </div>
 
 <!-- 查看可訂日期 Sheet -->
-<div class="bottom-sheet" id="voyage-sheet">
-  <div class="sheet-handle"></div>
+<div class="bottom-sheet full-sheet" id="voyage-sheet">
   <div class="sheet-header">
     <div class="sheet-close" onclick="closeAllSheets()">
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>
     </div>
     <div class="sheet-title">可訂購日期</div>
   </div>
-  <div class="sheet-body" id="voyage-date-list">
-    <div class="voyage-item">
-      <div class="voyage-date">
-        <div class="voyage-d">2027/07/15（四）</div>
-      </div>
-      <div class="voyage-price">$22,900<span class="price-suffix">起／每房</span></div>
-      <button class="voyage-select-btn" onclick="selectVoyageDate('2027/07/15（四）', event, true)">選擇日期</button>
-    </div>
-    <div class="voyage-item">
-      <div class="voyage-date">
-        <div class="voyage-d">2026/10/26（一）</div>
-      </div>
-      <div class="voyage-price">$24,300<span class="price-suffix">起／每房</span></div>
-      <button class="voyage-select-btn" onclick="selectVoyageDate('2026/10/26（一）', event, true)">選擇日期</button>
-    </div>
-    <div class="voyage-item">
-      <div class="voyage-date">
-        <div class="voyage-d">2026/10/29（四）</div>
-      </div>
-      <div class="voyage-price">$25,800<span class="price-suffix">起／每房</span></div>
-      <button class="voyage-select-btn" onclick="selectVoyageDate('2026/10/29（四）', event, true)">選擇日期</button>
-    </div>
-    <div style="height:20px;"></div>
+  <div class="full-sheet-body">
+    <div class="sailing-filter-tabs sheet-filter" id="voyage-filter-tabs"></div>
+    <div class="sheet-body sailing-list" id="voyage-date-list"></div>
   </div>
 </div>
 
-<!-- 航次價格明細 Sheet -->
-<div class="bottom-sheet" id="sailing-price-sheet">
+<!-- 艙房價格 Sheet -->
+<div class="bottom-sheet cabin-price-sheet" id="sailing-price-sheet">
   <div class="sheet-handle"></div>
   <div class="sheet-header">
-    <div class="sheet-close" onclick="closeAllSheets()">
+    <div class="sheet-close" onclick="closeSheet('sailing-price-sheet')">
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2L16 16M16 2L2 16" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>
     </div>
-    <div class="sheet-title" id="sailing-price-title">2027/07/15（四）</div>
+    <div class="sheet-title" id="sailing-price-title">艙房價格</div>
   </div>
   <div class="price-detail-list" id="sailing-price-list"></div>
-  <button class="sheet-main-cta" onclick="selectSailingAndContinue()">選擇日期</button>
 </div>
 
 <!-- 價格明細 Sheet -->
@@ -1282,6 +1253,15 @@ function openSheet(id) {
   document.getElementById(id).classList.add('open');
   document.getElementById('bottom-price-trigger')?.classList.toggle('open', id === 'bottom-price-sheet');
 }
+function closeSheet(id) {
+  const sheet = document.getElementById(id);
+  if (sheet) sheet.classList.remove('open');
+  if (id === 'bottom-price-sheet') document.getElementById('bottom-price-trigger')?.classList.remove('open');
+  const hasOpenSheet = Array.from(document.querySelectorAll('.bottom-sheet')).some(s => s.classList.contains('open'));
+  if (!hasOpenSheet && !document.getElementById('date-fullpage').classList.contains('show')) {
+    document.getElementById('overlay').classList.remove('active');
+  }
+}
 function closeAllSheets() {
   document.getElementById('overlay').classList.remove('active');
   document.querySelectorAll('.bottom-sheet').forEach(s => s.classList.remove('open'));
@@ -1289,15 +1269,24 @@ function closeAllSheets() {
   document.getElementById('date-fullpage').classList.remove('show');
 }
 
-	// ── Pax ──
+	// ── Sailings ──
+const cabinPriceTemplate = [
+  { cabin: '內艙房', key: 'interior', offset: 0 },
+  { cabin: '海景艙房', key: 'ocean', offset: 6000 },
+  { cabin: '陽台艙房', key: 'verandah', offset: 39100 },
+  { cabin: '禮賓級艙房', key: 'concierge', offset: 67100 }
+];
 const sailingPrices = [
-  { cabin: '內艙房', room: '$28,900', person: '$14,450' },
-  { cabin: '海景艙房', room: '$34,900', person: '$17,450' },
-  { cabin: '陽台艙房', room: '$68,000', person: '$34,000' },
-  { cabin: '禮賓級艙房', room: '$96,000', person: '$48,000' }
+  { cabin: '內艙房', room: '$28,900', person: '$14,450', soldout: false },
+  { cabin: '海景艙房', room: '$34,900', person: '$17,450', soldout: false },
+  { cabin: '陽台艙房', room: '$68,000', person: '$34,000', soldout: false },
+  { cabin: '禮賓級艙房', room: '$96,000', person: '$48,000', soldout: false }
 ];
 let sailingLoadingTimer = null;
 let selectedSailingDate = '2027/07/15（四）';
+let selectedVoyage = null;
+let allVoyages = [];
+let activeVoyageYearFilter = 'all';
 const sailingPriceMap = {};
 let currentCruiseNights = 4;
 let currentMinimumRoomPrice = 28900;
@@ -1309,68 +1298,176 @@ function getCruiseNights(title, fallback) {
 function getRoomPriceByNights(nights) {
   return 28900 + (Math.max(4, nights) - 4) * 4000;
 }
+function parseDateLabel(dateLabel) {
+  const match = String(dateLabel || '').match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+  if (!match) return null;
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+function formatDateWithWeek(date) {
+  const week = ['日','一','二','三','四','五','六'][date.getDay()];
+  return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')}（${week}）`;
+}
+function addDays(date, days) {
+  const next = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  next.setDate(next.getDate() + days);
+  return next;
+}
 function getSailingPriceSet(index) {
   const base = currentMinimumRoomPrice || getRoomPriceByNights(currentCruiseNights);
   const step = Math.max(0, index || 0) * 1000;
-  const interior = base + step;
-  const ocean = base + 6000 + step;
-  const verandah = 68000 + step;
-  const concierge = 96000 + step;
+  return cabinPriceTemplate.map((item) => {
+    const value = base + item.offset + step;
+    return {
+      cabin: item.cabin,
+      room: '$' + value.toLocaleString('en-US'),
+      person: '$' + Math.round(value / 2).toLocaleString('en-US'),
+      soldout: false
+    };
+  });
+}
+function getDefaultVoyageStarts() {
   return [
-    { cabin: '內艙房', room: '$' + interior.toLocaleString('en-US'), person: '$' + Math.round(interior / 2).toLocaleString('en-US') },
-    { cabin: '海景艙房', room: '$' + ocean.toLocaleString('en-US'), person: '$' + Math.round(ocean / 2).toLocaleString('en-US') },
-    { cabin: '陽台艙房', room: '$' + verandah.toLocaleString('en-US'), person: '$' + Math.round(verandah / 2).toLocaleString('en-US') },
-    { cabin: '禮賓級艙房', room: '$' + concierge.toLocaleString('en-US'), person: '$' + Math.round(concierge / 2).toLocaleString('en-US') }
+    '2026/10/29','2026/11/12','2026/12/24','2027/01/07','2027/02/05',
+    '2027/03/12','2027/04/16','2027/05/27','2027/07/08','2027/07/15',
+    '2027/07/22','2027/08/05','2027/08/12','2027/08/19','2027/09/02',
+    '2027/09/09','2027/09/16','2027/09/30',
+    '2027/10/07','2027/10/14','2027/10/28','2027/11/04','2027/11/11',
+    '2027/11/25','2027/12/02','2027/12/09','2027/12/23','2027/12/30'
   ];
+}
+function buildVoyages(dateLabels) {
+  const starts = (dateLabels || []).map(parseDateLabel).filter(Boolean);
+  getDefaultVoyageStarts().map(parseDateLabel).forEach(date => {
+    if (starts.length < 20 && !starts.some(item => item.toDateString() === date.toDateString())) starts.push(date);
+  });
+  while (starts.length < 20) {
+    starts.push(addDays(starts[starts.length - 1] || new Date(2027, 6, 8), 7));
+  }
+  return starts.slice(0, 24).map((startDate, idx) => {
+    const prices = getSailingPriceSet(idx);
+    if (idx === 2) prices[2].soldout = true;
+    if (idx === 8) prices.forEach(item => { item.soldout = true; });
+    const returnDate = addDays(startDate, currentCruiseNights || 4);
+    const startLabel = formatDateWithWeek(startDate);
+    const endLabel = formatDateWithWeek(returnDate);
+    const voyage = {
+      id: `voyage-${idx}`,
+      startLabel,
+      endLabel,
+      rangeLabel: `${startLabel}–${endLabel}`,
+      prices
+    };
+    sailingPriceMap[startLabel] = prices;
+    return voyage;
+  }).filter(voyage => getVoyageMinPrice(voyage) !== null);
+}
+function getVoyageMinPrice(voyage) {
+  const available = (voyage?.prices || []).filter(item => !item.soldout);
+  if (!available.length) return null;
+  return available.reduce((min, item) => {
+    const value = Number(String(item.room).replace(/[^\d]/g, '')) || Infinity;
+    return value < min ? value : min;
+  }, Infinity);
+}
+function renderVoyageCard(voyage) {
+  const minPrice = getVoyageMinPrice(voyage);
+  const isSoldout = minPrice === null;
+  const priceText = isSoldout ? '售完' : `<span class="sailing-night-tag">${currentCruiseNights}晚</span>$` + minPrice.toLocaleString('en-US') + '<span class="price-suffix">起/房</span>';
+  return `
+    <div class="sailing-card ${isSoldout ? 'is-soldout' : ''}" data-voyage-id="${voyage.id}">
+      <div class="sailing-card-main">
+        <div class="sailing-date-main">${voyage.rangeLabel}</div>
+        <div class="sailing-price-area">
+          <button class="sailing-price-toggle ${isSoldout ? 'soldout' : ''}" onclick="toggleVoyagePrices('${voyage.id}', event)">
+            <span>${priceText}</span>
+            <svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="sailing-action-row">
+          <button class="sailing-select-btn" onclick="selectVoyage('${voyage.id}', event)" ${isSoldout ? 'disabled' : ''}>選擇</button>
+        </div>
+      </div>
+      <div class="sailing-card-detail">
+        <div class="sailing-price-grid">
+          ${voyage.prices.map(item => `
+            <div class="sailing-price-row">
+              <span>${item.cabin}</span>
+              ${item.soldout ? '<strong class="soldout">售完</strong>' : `<strong>${item.room}<span class="price-suffix">起/房</span></strong>`}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+function renderVoyageFilters(containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const filters = [
+    { value: 'all', label: '全部' },
+    { value: '2026', label: '2026年' },
+    { value: '2027', label: '2027年' }
+  ];
+  container.innerHTML = filters.map(item => `
+    <button class="sailing-filter-btn ${activeVoyageYearFilter === item.value ? 'active' : ''}" onclick="setVoyageYearFilter('${item.value}')">${item.label}</button>
+  `).join('');
+}
+function getFilteredVoyages() {
+  if (activeVoyageYearFilter === 'all') return allVoyages;
+  return allVoyages.filter(voyage => voyage.startLabel.startsWith(activeVoyageYearFilter + '/'));
+}
+function renderVoyageLists() {
+  const filtered = getFilteredVoyages();
+  const list = document.getElementById('sailing-list');
+  if (list) list.innerHTML = filtered.slice(0, 6).map(renderVoyageCard).join('');
+  const body = document.getElementById('voyage-date-list');
+  if (body) body.innerHTML = filtered.map(renderVoyageCard).join('') + '<div style="height:20px;"></div>';
+  renderVoyageFilters('sailing-filter-tabs');
+  renderVoyageFilters('voyage-filter-tabs');
+  const moreBtn = document.getElementById('sailing-more-btn');
+  if (moreBtn) {
+    moreBtn.hidden = filtered.length <= 6;
+    moreBtn.textContent = `查看所有日期（+${filtered.length}）`;
+  }
+}
+function setVoyageYearFilter(year) {
+  activeVoyageYearFilter = year;
+  renderVoyageLists();
 }
 function renderSailingCards(dateLabels, selectedDate) {
   const list = document.getElementById('sailing-list');
-  if (!list || !dateLabels.length) return;
-  dateLabels.forEach((dateLabel, idx) => { sailingPriceMap[dateLabel] = getSailingPriceSet(idx); });
-  list.innerHTML = dateLabels.map((dateLabel, idx) => {
-    const prices = getSailingPriceSet(idx);
-    return `
-      <div class="sailing-card" onclick="openSailingPriceSheet('${dateLabel}')">
-        <div class="sailing-card-top">
-          <div class="sailing-date-main">${dateLabel}</div>
-          <div class="sailing-card-arrow">›</div>
-        </div>
-        ${prices.map(item => `<div class="sailing-price-row"><span>${item.cabin}</span><strong>${item.room}<span class="price-suffix">房/起</span></strong></div>`).join('')}
-      </div>
-    `;
-  }).join('');
+  if (!list) return;
+  allVoyages = buildVoyages(dateLabels);
+  selectedVoyage = allVoyages.find(item => item.startLabel === selectedDate) || allVoyages[0] || null;
+  selectedSailingDate = selectedVoyage?.startLabel || selectedDate || selectedSailingDate;
+  renderVoyageLists();
 }
-function renderVoyageSheetDates(dateLabels) {
-  const body = document.getElementById('voyage-date-list');
-  if (!body || !dateLabels.length) return;
-  body.innerHTML = dateLabels.map((dateLabel, idx) => {
-    const price = getSailingPriceSet(idx)[0].room;
-    return `
-      <div class="voyage-item" onclick="selectVoyageDate('${dateLabel}', event, true)">
-        <div class="voyage-date">
-          <div class="voyage-d">${dateLabel}</div>
-        </div>
-        <div class="voyage-price">${price}<span class="price-suffix">起／每房</span></div>
-        <button class="voyage-select-btn" onclick="selectVoyageDate('${dateLabel}', event, true)">選擇日期</button>
-      </div>
-    `;
-  }).join('') + '<div style="height:20px;"></div>';
-}
-function getVisibleSailingDateLabels() {
-  return Array.from(document.querySelectorAll('#sailing-list .sailing-date-main'))
-    .map(el => el.textContent.trim())
-    .filter(Boolean);
+function renderVoyageSheetDates() {
+  renderVoyageLists();
 }
 function syncVoyageSheetWithSailingCards() {
-  const dates = getVisibleSailingDateLabels();
-  if (dates.length) renderVoyageSheetDates(dates);
+  renderVoyageSheetDates();
 }
-function selectVoyageDate(dateLabel, evt, shouldContinue) {
+function toggleVoyagePrices(voyageId, evt) {
   if (evt) evt.stopPropagation();
-  selectedSailingDate = dateLabel;
-  document.getElementById('q-date').textContent = dateLabel;
+  document.querySelectorAll(`.sailing-card[data-voyage-id="${voyageId}"]`).forEach(card => {
+    card.classList.toggle('open');
+  });
+}
+function selectVoyage(voyageId, evt) {
+  if (evt) evt.stopPropagation();
+  const voyage = allVoyages.find(item => item.id === voyageId);
+  if (!voyage || getVoyageMinPrice(voyage) === null) return;
+  selectedVoyage = voyage;
+  selectedSailingDate = voyage.startLabel;
+  const qDate = document.getElementById('q-date');
+  if (qDate) qDate.textContent = voyage.rangeLabel;
   closeAllSheets();
-  if (shouldContinue) openPaxAfterDate();
+  gotoP3();
+}
+function openAllVoyagesSheet() {
+  renderVoyageSheetDates();
+  openSheet('voyage-sheet');
 }
 function openPriceDetailSheet() {
   openSheet('bottom-price-sheet');
@@ -1389,12 +1486,25 @@ function reloadSailings() {
 }
 function openSailingPriceSheet(dateLabel) {
   selectedSailingDate = dateLabel;
-  document.getElementById('sailing-price-title').textContent = dateLabel;
+  document.getElementById('sailing-price-title').textContent = '艙房價格';
   document.getElementById('sailing-price-list').innerHTML = (sailingPriceMap[dateLabel] || sailingPrices).map(item => `
     <div class="price-detail-row">
       <div class="price-detail-cabin">${item.cabin}</div>
-      <div class="price-detail-line"><span>每房（未稅）</span><strong>${item.room}<span class="price-suffix">起</span></strong></div>
-      <div class="price-detail-line"><span>每人（未稅）</span><strong>${item.person}<span class="price-suffix">起</span></strong></div>
+      <div class="price-detail-line"><span>最低每房價格</span><strong>${item.soldout ? '售完' : `${item.room}<span class="price-suffix">起／房</span>`}</strong></div>
+    </div>
+  `).join('');
+  openSheet('sailing-price-sheet');
+}
+function openCabinPriceSheet(voyageId) {
+  const voyage = allVoyages.find(item => item.id === voyageId);
+  if (!voyage) return;
+  document.getElementById('sailing-price-title').textContent = '艙房價格';
+  document.getElementById('sailing-price-list').innerHTML = voyage.prices.map(item => `
+    <div class="price-detail-row">
+      <div class="price-detail-line">
+        <span>${item.cabin}</span>
+        <strong>${item.soldout ? '售完' : `${item.room}<span class="price-suffix">起／房</span>`}</strong>
+      </div>
     </div>
   `).join('');
   openSheet('sailing-price-sheet');
@@ -1402,7 +1512,7 @@ function openSailingPriceSheet(dateLabel) {
 function selectSailingAndContinue() {
   document.getElementById('q-date').textContent = selectedSailingDate;
   closeAllSheets();
-  openPaxAfterDate();
+  gotoP3();
 }
 
 	// ── Pax ──
@@ -1595,7 +1705,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }, 50);
   }
   if (params.get('openVoyage') === '1') {
-    setTimeout(() => openSheet('voyage-sheet'), 120);
+    setTimeout(() => openAllVoyagesSheet(), 120);
   }
 });
 
@@ -1623,13 +1733,15 @@ function applyP1SelectionData(params) {
   renderRouteTable(currentCruiseNights);
   if (selectedDate) {
     const qDate = document.getElementById('q-date');
-    if (qDate) qDate.textContent = selectedDate;
+    if (qDate) qDate.textContent = selectedVoyage?.rangeLabel || selectedDate;
   }
-  if (room) {
-    const roomText = `${formatMoney(room)}<span class="price-suffix">起</span>`;
+  const currentMinPrice = selectedVoyage ? getVoyageMinPrice(selectedVoyage) : null;
+  const roomPriceForDisplay = currentMinPrice || Number(room) || currentMinimumRoomPrice;
+  if (roomPriceForDisplay) {
+    const roomText = `${formatMoney(roomPriceForDisplay)}<span class="price-suffix">起</span>`;
     document.getElementById('bottom-room-price').innerHTML = `${roomText}<svg class="bottom-price-arrow" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     const roomDetail = document.getElementById('price-room-detail');
-    if (roomDetail) roomDetail.innerHTML = `${formatMoney(room)}<span class="price-suffix">起</span>`;
+    if (roomDetail) roomDetail.innerHTML = `${formatMoney(roomPriceForDisplay)}<span class="price-suffix">起</span>`;
   }
   if (person) {
     const personDetail = document.getElementById('price-person-detail');
@@ -1681,7 +1793,7 @@ function gotoP3() {
     title: document.getElementById('product-title')?.textContent || '迪士尼探險號｜新加坡出發 4 晚海上假期',
     days: String(currentCruiseNights || 4),
     date: selectedSailingDate || '2027/07/15（四）',
-    returnDate: getReturnDateLabel(selectedSailingDate, currentCruiseNights || 4),
+    returnDate: selectedVoyage?.endLabel || getReturnDateLabel(selectedSailingDate, currentCruiseNights || 4),
     time: '17:00',
     rooms: String(roomCount || 1),
     adults: String(pax.a1 + (roomCount > 1 ? pax.a2 : 0)),

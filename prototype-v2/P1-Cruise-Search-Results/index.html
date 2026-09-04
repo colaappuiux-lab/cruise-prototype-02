@@ -170,14 +170,13 @@
   }
   .dates-row::-webkit-scrollbar { display: none; }
   .date-tile {
-    flex-shrink: 0; padding: 4px 6px;
-    border-radius: 6px; border: 1px solid var(--border);
-    text-align: center; line-height: 1.25; min-width: 44px;
+    flex-shrink: 0; padding: 2px 4px;
+    text-align: center; line-height: 1.25; min-width: 40px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     cursor: pointer;
   }
   .date-tile .tile-md { font-size: 11px; font-weight: 600; color: var(--black); }
-  .date-tile .tile-week { font-size: 10px; font-weight: 500; color: var(--g3); margin-top: 2px; }
+  .date-tile .tile-week { font-size: 10px; font-weight: 500; color: var(--g3); margin-top: 1px; }
   .dates-more {
     flex-shrink: 0; font-size: 11px; color: var(--g3);
     padding: 5px 2px; white-space: nowrap; align-self: center;
@@ -422,8 +421,7 @@
       </div>
     </div>
     <div class="card-footer">
-      <div class="price-main">$22,900<span class="price-unit">起／每房（未稅）</span></div>
-      <div class="price-sub">$11,450<span class="price-unit">起／每人（未稅）</span></div>
+      <div class="price-main">$22,900<span class="price-unit">2人/每房(未稅)</span></div>
     </div>
   </div>
 
@@ -446,8 +444,7 @@
       </div>
     </div>
     <div class="card-footer">
-      <div class="price-main">$28,900<span class="price-unit">起／每房（未稅）</span></div>
-      <div class="price-sub">$14,450<span class="price-unit">起／每人（未稅）</span></div>
+      <div class="price-main">$28,900<span class="price-unit">2人/每房(未稅)</span></div>
     </div>
   </div>
 
@@ -470,8 +467,7 @@
       </div>
     </div>
     <div class="card-footer">
-      <div class="price-main">$30,900<span class="price-unit">起／每房（未稅）</span></div>
-      <div class="price-sub">$15,450<span class="price-unit">起／每人（未稅）</span></div>
+      <div class="price-main">$30,900<span class="price-unit">2人/每房(未稅)</span></div>
     </div>
   </div>
 
@@ -494,8 +490,7 @@
       </div>
     </div>
     <div class="card-footer">
-      <div class="price-main">$34,900<span class="price-unit">起／每房（未稅）</span></div>
-      <div class="price-sub">$17,450<span class="price-unit">起／每人（未稅）</span></div>
+      <div class="price-main">$34,900<span class="price-unit">2人/每房(未稅)</span></div>
     </div>
   </div>
 
@@ -563,13 +558,8 @@
     <button class="sheet-action-right" onclick="clearFilters()">清除</button>
   </div>
   <div class="filter-section">
-    <div class="filter-section-title">行程天數</div>
-    <div class="filter-chips">
-      <div class="filter-chip" data-filter-group="days" data-filter-value="1-5" onclick="toggleFilterChip(this)">1–5 天</div>
-      <div class="filter-chip" data-filter-group="days" data-filter-value="6-8" onclick="toggleFilterChip(this)">6–8 天</div>
-      <div class="filter-chip" data-filter-group="days" data-filter-value="9-11" onclick="toggleFilterChip(this)">9–11 天</div>
-      <div class="filter-chip" data-filter-group="days" data-filter-value="12+" onclick="toggleFilterChip(this)">12 天以上</div>
-    </div>
+    <div class="filter-section-title">行程晚數</div>
+    <div class="filter-chips" id="nights-chips"></div>
   </div>
   <div class="sheet-footer">
     <button class="sheet-apply-btn" onclick="closeAllSheets()">確定</button>
@@ -641,6 +631,7 @@ document.addEventListener('DOMContentLoaded', function() {
     sk.classList.remove('show');
     sk.style.display = 'none';
     document.getElementById('product-list').style.display = 'flex';
+    buildNightsChips();
     updateResults();
   }, 1400);
 });
@@ -669,14 +660,6 @@ function getCardPrice(card) {
   return parseInt(card.dataset.room || '0', 10);
 }
 
-function isInDayRange(days, value) {
-  if (value === '1-5') return days >= 1 && days <= 5;
-  if (value === '6-8') return days >= 6 && days <= 8;
-  if (value === '9-11') return days >= 9 && days <= 11;
-  if (value === '12+') return days >= 12;
-  return true;
-}
-
 function getSelectedFilterValues(group) {
   return Array.from(document.querySelectorAll('.filter-chip.selected[data-filter-group="' + group + '"]')).map(function(el) {
     return el.dataset.filterValue;
@@ -684,10 +667,24 @@ function getSelectedFilterValues(group) {
 }
 
 function cardMatchesFilters(card) {
-  var selectedDays = getSelectedFilterValues('days');
-  var days = parseInt(card.dataset.days || '0', 10);
-  var matchDays = !selectedDays.length || selectedDays.some(function(v) { return isInDayRange(days, v); });
-  return matchDays;
+  var selectedNights = getSelectedFilterValues('nights');
+  var days = String(parseInt(card.dataset.days || '0', 10));
+  var matchNights = !selectedNights.length || selectedNights.indexOf(days) !== -1;
+  return matchNights;
+}
+
+function buildNightsChips() {
+  var nights = [];
+  document.querySelectorAll('.product-card').forEach(function(card) {
+    var d = parseInt(card.dataset.days || '0', 10);
+    if (d > 0 && nights.indexOf(d) === -1) nights.push(d);
+  });
+  nights.sort(function(a, b) { return a - b; });
+  var container = document.getElementById('nights-chips');
+  if (!container) return;
+  container.innerHTML = nights.map(function(n) {
+    return '<div class="filter-chip" data-filter-group="nights" data-filter-value="' + n + '" onclick="toggleFilterChip(this)">' + n + ' 晚</div>';
+  }).join('');
 }
 
 function sortCards(cards) {
